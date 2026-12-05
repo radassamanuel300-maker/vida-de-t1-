@@ -36,6 +36,9 @@ LOG = RAIZ / "memoria" / "teste_api.md"
 
 ENDPOINT = "https://api-sg.aliexpress.com/sync"
 LOTE = 20  # links por pedido
+INTERVALO_API = 1.5
+MAX_TENTATIVAS_API = 3
+_ultima_chamada_api = None
 
 
 # ---------------------------------------------------------------- segredos
@@ -101,27 +104,56 @@ def assinar(params, segredo):
     return hmac.new(segredo.encode(), base.encode(), hashlib.sha256).hexdigest().upper()
 
 
+def codigo_erro_api(dados):
+    erro = dados.get("error_response") if isinstance(dados, dict) else None
+    return erro.get("code") if isinstance(erro, dict) else None
+
+
+def esperar_intervalo_api():
+    global _ultima_chamada_api
+    agora = time.monotonic()
+    if _ultima_chamada_api is not None:
+        restante = INTERVALO_API - (agora - _ultima_chamada_api)
+        if restante > 0:
+            time.sleep(restante)
+    _ultima_chamada_api = time.monotonic()
+
+
 def chamar(metodo, extra, segredos):
-    params = {
-        "app_key": segredos["ALIEXPRESS_APP_KEY"],
-        "timestamp": str(int(time.time() * 1000)),
-        "sign_method": "sha256",
-        "method": metodo,
-    }
-    params.update(extra)
-    params["sign"] = assinar(params, segredos["ALIEXPRESS_APP_SECRET"])
-    corpo = urllib.parse.urlencode(params).encode()
-    pedido = urllib.request.Request(
-        ENDPOINT,
-        data=corpo,
-        headers={"Content-Type": "application/x-www-form-urlencoded;charset=utf-8"},
-    )
-    try:
-        with urllib.request.urlopen(pedido, timeout=30) as r:
-            return json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        texto = e.read().decode("utf-8", "replace")
-        raise RuntimeError(f"HTTP {e.code}: {redigir(texto, segredos)}")
+    for tentativa in range(MAX_TENTATIVAS_API):
+        esperar_intervalo_api()
+        params = {
+            "app_key": segredos["ALIEXPRESS_APP_KEY"],
+            "timestamp": str(int(time.time() * 1000)),
+            "sign_method": "sha256",
+            "method": metodo,
+        }
+        params.update(extra)
+        params["sign"] = assinar(params, segredos["ALIEXPRESS_APP_SECRET"])
+        corpo = urllib.parse.urlencode(params).encode()
+        pedido = urllib.request.Request(
+            ENDPOINT,
+            data=corpo,
+            headers={"Content-Type": "application/x-www-form-urlencoded;charset=utf-8"},
+        )
+        try:
+            with urllib.request.urlopen(pedido, timeout=30) as r:
+                dados = json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            texto = e.read().decode("utf-8", "replace")
+            try:
+                dados = json.loads(texto)
+            except json.JSONDecodeError:
+                raise RuntimeError(f"HTTP {e.code}: {redigir(texto, segredos)}") from e
+            if codigo_erro_api(dados) == "ApiCallLimit":
+                if tentativa + 1 < MAX_TENTATIVAS_API:
+                    time.sleep(2)
+                    continue
+            raise RuntimeError(f"HTTP {e.code}: {redigir(texto, segredos)}") from e
+        if codigo_erro_api(dados) == "ApiCallLimit" and tentativa + 1 < MAX_TENTATIVAS_API:
+            time.sleep(2)
+            continue
+        return dados
 
 
 def achar(obj, chave):
@@ -172,6 +204,7 @@ def gerar_links(ids, segredos):
         erro = erro_da_resposta(dados)
         if erro:
             raise RuntimeError("link.generate: " + redigir(erro, segredos))
+        links_lote = 0
         for item in como_lista(achar(dados, "promotion_link")):
             if not isinstance(item, dict):
                 continue
@@ -180,6 +213,13 @@ def gerar_links(ids, segredos):
             pid = id_produto(origem)
             if pid and link:
                 resultado[pid] = link
+                links_lote += 1
+        if not links_lote:
+            resposta = json.dumps(dados, ensure_ascii=False)
+            raise RuntimeError(
+                "link.generate: resposta sem links de afiliado: "
+                + redigir(resposta, segredos)
+            )
     return resultado
 
 
