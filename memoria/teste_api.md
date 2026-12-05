@@ -1,7 +1,7 @@
-# Teste da API da AliExpress (2026-12-05 21:22 UTC)
+# Teste da API da AliExpress (2026-12-05 21:28 UTC)
 
 - Links lidos de site/produtos_entrada.txt: 1
-- ERRO ao gerar links: link.generate: InvalidAppKey: The specified App Key is invalid
-- Aviso ao ler detalhes (continua sem eles): productdetail.get: InvalidAppKey: The specified App Key is invalid
-- Aviso ao ler encomendas (continua sem elas): order.list: InvalidAppKey: The specified App Key is invalid
+- Links de afiliado gerados: 0 de 1
+- Detalhes lidos: 0 de 1
+- Encomendas nos últimos 30 dias: 0
 - site/produtos.json não foi alterado (nenhum link gerado).
