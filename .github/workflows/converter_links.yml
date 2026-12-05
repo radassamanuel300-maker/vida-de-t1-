@@ -22,7 +22,11 @@ jobs:
           ALIEXPRESS_APP_KEY: ${{ secrets.ALIEXPRESS_APP_KEY }}
           ALIEXPRESS_APP_SECRET: ${{ secrets.ALIEXPRESS_APP_SECRET }}
           ALIEXPRESS_TRACKING_ID: ${{ secrets.ALIEXPRESS_TRACKING_ID }}
-        run: python agentes/programador/converter_links.py
+        run: |
+          export ALIEXPRESS_APP_KEY="$(printf '%s' "$ALIEXPRESS_APP_KEY" | tr -d '[:space:]')"
+          export ALIEXPRESS_APP_SECRET="$(printf '%s' "$ALIEXPRESS_APP_SECRET" | tr -d '[:space:]')"
+          export ALIEXPRESS_TRACKING_ID="$(printf '%s' "$ALIEXPRESS_TRACKING_ID" | tr -d '[:space:]')"
+          python agentes/programador/converter_links.py
 
       - name: Guardar resultados no repositório
         if: always()
