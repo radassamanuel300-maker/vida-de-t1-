@@ -1,7 +1,7 @@
-# Teste da API da AliExpress (2026-12-05 22:16 UTC)
+# Teste da API da AliExpress (2026-12-05 22:24 UTC)
 
 - Links lidos de site/produtos_entrada.txt: 1
-- ERRO ao gerar links: link.generate: resposta sem links de afiliado: {"aliexpress_affiliate_link_generate_response": {"resp_result": {"resp_code": 402, "resp_msg": "TrackingId input parameter error"}, "request_id": "2151e4fa17965089821347047", "_trace_id_": "214114e317965089821328429e0d64"}}
-- Detalhes lidos: 0 de 1
+- Links de afiliado gerados: 1 de 1
+- Aviso ao ler detalhes (continua sem eles): productdetail.get: {"error_response": {"type": "ISV", "code": "ApiCallLimit", "msg": "Api access frequency exceeds the limit. this ban will last 1 seconds", "request_id": "212a6b7f17965094387358748", "_trace_id_": "2151fca717965094387341909e0cfc"}}
 - Encomendas nos últimos 30 dias: 0
-- site/produtos.json não foi alterado (nenhum link gerado).
+- site/produtos.json atualizado com 1 produto(s).
