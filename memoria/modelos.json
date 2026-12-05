@@ -1,0 +1,21 @@
+{
+  "ordem": ["gemini", "openrouter", "nvidia"],
+  "fornecedores": {
+    "gemini": {
+      "url_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "chave": "GEMINI_API_KEY",
+      "modelos": ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    },
+    "openrouter": {
+      "url_base": "https://openrouter.ai/api/v1",
+      "chave": "OPENROUTER_API_KEY",
+      "modelos": ["openrouter/free"]
+    },
+    "nvidia": {
+      "url_base": "https://integrate.api.nvidia.com/v1",
+      "chave": "NVIDIA_API_KEY",
+      "modelos": ["nvidia/nemotron-3-super-120b-a12b"]
+    }
+  },
+  "nota": "Os nomes dos modelos mudam e os grátis desaparecem. [VERIFICAR] cada nome na documentação do fornecedor. O Diretor de Soluções atualiza este ficheiro (pode usar descobrir_modelos() em agentes/comum/llm.py para ver os modelos que existem)."
+}

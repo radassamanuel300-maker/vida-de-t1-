@@ -1,0 +1,10 @@
+{
+  "programa_em_vigor": "AliExpress",
+  "programa_reserva": "Temu",
+  "meta_atual_eur": 10,
+  "escada_de_metas_eur": [10, 20, 30, 50, 100],
+  "comissao_confirmada_eur": 0,
+  "comissao_pendente_eur": 0,
+  "valor_levantavel_eur": 0,
+  "nota": "Só conta comissão confirmada. Confirmar mínimo de levantamento e taxas no painel [VERIFICAR]."
+}
