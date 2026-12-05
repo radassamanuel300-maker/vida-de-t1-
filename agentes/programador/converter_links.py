@@ -120,7 +120,7 @@ def chamar(metodo, extra, segredos):
         with urllib.request.urlopen(pedido, timeout=30) as r:
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        texto = e.read().decode("utf-8", "replace")[:500]
+        texto = e.read().decode("utf-8", "replace")
         raise RuntimeError(f"HTTP {e.code}: {redigir(texto, segredos)}")
 
 
@@ -150,7 +150,7 @@ def como_lista(x):
 def erro_da_resposta(dados):
     e = dados.get("error_response")
     if e:
-        return f"{e.get('code')}: {e.get('msg')}"
+        return json.dumps(dados, ensure_ascii=False)
     return None
 
 
