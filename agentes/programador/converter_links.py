@@ -36,8 +36,9 @@ LOG = RAIZ / "memoria" / "teste_api.md"
 
 ENDPOINT = "https://api-sg.aliexpress.com/sync"
 LOTE = 20  # links por pedido
-INTERVALO_API = 1.5
-MAX_TENTATIVAS_API = 3
+INTERVALO_API = 5
+ESPERA_API_LIMITES = 10
+MAX_TENTATIVAS_API = 4
 _ultima_chamada_api = None
 
 
@@ -112,7 +113,9 @@ def codigo_erro_api(dados):
 def esperar_intervalo_api():
     global _ultima_chamada_api
     agora = time.monotonic()
-    if _ultima_chamada_api is not None:
+    if _ultima_chamada_api is None:
+        time.sleep(INTERVALO_API)
+    else:
         restante = INTERVALO_API - (agora - _ultima_chamada_api)
         if restante > 0:
             time.sleep(restante)
@@ -147,11 +150,11 @@ def chamar(metodo, extra, segredos):
                 raise RuntimeError(f"HTTP {e.code}: {redigir(texto, segredos)}") from e
             if codigo_erro_api(dados) == "ApiCallLimit":
                 if tentativa + 1 < MAX_TENTATIVAS_API:
-                    time.sleep(2)
+                    time.sleep(ESPERA_API_LIMITES)
                     continue
             raise RuntimeError(f"HTTP {e.code}: {redigir(texto, segredos)}") from e
         if codigo_erro_api(dados) == "ApiCallLimit" and tentativa + 1 < MAX_TENTATIVAS_API:
-            time.sleep(2)
+            time.sleep(ESPERA_API_LIMITES)
             continue
         return dados
 
@@ -224,7 +227,7 @@ def gerar_links(ids, segredos):
 
 
 def ler_detalhes(ids, segredos):
-    """Título, imagem e comissão (melhor esforço). Não guarda preços."""
+    """Título, imagem, descrição e comissão (melhor esforço). Não guarda preços."""
     detalhes = {}
     for i in range(0, len(ids), LOTE):
         lote = ids[i:i + LOTE]
@@ -247,6 +250,7 @@ def ler_detalhes(ids, segredos):
                 detalhes[str(p["product_id"])] = {
                     "titulo": p.get("product_title"),
                     "imagem": p.get("product_main_image_url"),
+                    "descricao": p.get("product_description") or p.get("product_desc") or p.get("description"),
                     "comissao": p.get("commission_rate") or p.get("hot_product_commission_rate"),
                 }
     return detalhes
@@ -304,7 +308,15 @@ def main():
     ids = list(produtos)
     sucesso = False
 
-    # 1) Links de afiliado (o essencial)
+    # 1) Título, imagem, descrição e comissão (opcional)
+    try:
+        detalhes = ler_detalhes(ids, segredos)
+        log.append(f"- Detalhes lidos: {len(detalhes)} de {len(ids)}")
+    except Exception as e:
+        detalhes = {}
+        log.append(f"- Aviso ao ler detalhes (continua sem eles): {redigir(e, segredos)}")
+
+    # 2) Links de afiliado (essencial, mesmo que os detalhes falhem)
     try:
         links = gerar_links(ids, segredos)
         log.append(f"- Links de afiliado gerados: {len(links)} de {len(ids)}")
@@ -312,14 +324,6 @@ def main():
     except Exception as e:
         links = {}
         log.append(f"- ERRO ao gerar links: {redigir(e, segredos)}")
-
-    # 2) Título, imagem e comissão (opcional)
-    try:
-        detalhes = ler_detalhes(ids, segredos)
-        log.append(f"- Detalhes lidos: {len(detalhes)} de {len(ids)}")
-    except Exception as e:
-        detalhes = {}
-        log.append(f"- Aviso ao ler detalhes (continua sem eles): {redigir(e, segredos)}")
 
     # 3) Encomendas dos últimos 30 dias (opcional)
     try:
@@ -338,6 +342,7 @@ def main():
             "id": pid,
             "titulo": d.get("titulo"),
             "imagem": d.get("imagem"),
+            "descricao": d.get("descricao"),
             "comissao": d.get("comissao"),
             "armazem": produtos[pid].get("armazem"),
             "link_afiliado": links[pid],

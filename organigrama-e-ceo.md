@@ -549,7 +549,7 @@ Cada cargo tem uma pasta de código em `agentes/` e uma pasta de skills em `skil
 3. Gerar o link de afiliado com a API da AliExpress (`aliexpress.affiliate.link.generate`) e o `ALIEXPRESS_TRACKING_ID`. Se falhar, usar o link promocional devolvido pela pesquisa de produtos. **[VERIFICAR]** os nomes dos campos na documentação atual.
 4. Guardar o link curto (`s.click.aliexpress.com/...`).
 5. **Nunca abrir nem clicar nos links de afiliado.** Validar só pela resposta da API.
-6. Escrever o resultado em `site/produtos.json` (id, título, imagem, comissão, link) e registar falhas em `memoria/teste_api.md`.
+6. Ler os detalhes do produto antes de gerar o link; escrever em `site/produtos.json` (id, título, imagem, descrição, comissão, link) e registar falhas em `memoria/teste_api.md`.
 7. Dar prioridade a produtos com armazém na Europa (por exemplo `ship_from` = FR).
 8. Não escrever chaves em ficheiros nem em logs.
 
