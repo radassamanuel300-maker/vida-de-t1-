@@ -8,6 +8,7 @@ on:
       - "site/redes.json"
       - "site/epoca.json"
       - "site/produtos.json"
+      - "site/mascote.jpg"
       - ".github/workflows/site.yml"
   workflow_run:
     workflows: ["Converter links AliExpress"]
@@ -34,7 +35,7 @@ jobs:
       - name: Preparar so os ficheiros publicos
         run: |
           mkdir _public
-          cp site/index.html site/redes.json site/epoca.json site/produtos.json _public/
+          cp site/index.html site/redes.json site/epoca.json site/produtos.json site/mascote.jpg _public/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
