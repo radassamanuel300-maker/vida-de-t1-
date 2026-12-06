@@ -91,10 +91,30 @@ def ler_entrada():
         linha = linha.strip()
         if not linha or linha.startswith("#"):
             continue
-        pid = id_produto(linha)
+        campos = [campo.strip() for campo in linha.split("|")]
+        url = campos[0]
+        pid = id_produto(url)
         if pid and pid not in produtos:
-            produtos[pid] = {"id": pid, "armazem": armazem(linha)}
+            produtos[pid] = {
+                "id": pid,
+                "armazem": armazem(url),
+                "categoria": campos[1] if len(campos) > 1 else "",
+                "destaque": any(campo.casefold() == "quente" for campo in campos[2:]),
+            }
     return produtos
+
+
+def ler_produtos_existentes():
+    if not SAIDA.exists():
+        return {}
+    dados = json.loads(SAIDA.read_text(encoding="utf-8"))
+    if not isinstance(dados, list):
+        raise ValueError("site/produtos.json deve conter uma lista de produtos")
+    return {
+        str(produto["id"]): produto
+        for produto in dados
+        if isinstance(produto, dict) and produto.get("id") is not None
+    }
 
 
 # ------------------------------------------------------------------- API
@@ -306,6 +326,7 @@ def main():
         return 0
 
     ids = list(produtos)
+    existentes = ler_produtos_existentes()
     sucesso = False
 
     # 1) Título, imagem, descrição e comissão (opcional)
@@ -338,6 +359,7 @@ def main():
         if pid not in links:
             continue
         d = detalhes.get(pid, {})
+        categoria = produtos[pid].get("categoria") or existentes.get(pid, {}).get("categoria", "")
         saida.append({
             "id": pid,
             "titulo": d.get("titulo"),
@@ -345,6 +367,8 @@ def main():
             "descricao": d.get("descricao"),
             "comissao": d.get("comissao"),
             "armazem": produtos[pid].get("armazem"),
+            "categoria": categoria,
+            "destaque": produtos[pid].get("destaque", False),
             "link_afiliado": links[pid],
         })
     if saida:
