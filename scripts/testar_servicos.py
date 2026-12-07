@@ -9,8 +9,8 @@ import urllib.request
 PEDIDO = "responde so: ok"
 
 TESTES = [
-    ("Gemini", "GEMINI_API_KEY", "gemini-2.5-flash"),
-    ("Gemini", "GEMINI_API_KEY", "gemini-2.5-flash-lite"),
+    ("Gemini", "GEMINI_API_KEY", "gemini-3.5-flash-lite"),
+    ("Gemini", "GEMINI_API_KEY", "gemini-3.8-flash"),
     ("Gemini", "GEMINI_API_KEY", "gemini-flash-latest"),
     ("OpenRouter", "OPENROUTER_API_KEY", "openrouter/free"),
     ("NVIDIA", "NVIDIA_API_KEY", "nvidia/nemotron-3-super-120b-a12b"),
