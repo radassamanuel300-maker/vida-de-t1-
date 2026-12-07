@@ -1,0 +1,3 @@
+| data | modelo | pilar | formato | produto | afiliado |
+|---|---|---|---|---|---|
+| 2026-12-07 | openrouter/openrouter/free | achados | achado do dia | 1005008489710437 | sim |
