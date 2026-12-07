@@ -1,5 +1,5 @@
 {
-  "ordem": ["gemini", "openrouter", "nvidia"],
+  "ordem": ["openrouter", "nvidia", "gemini"],
   "fornecedores": {
     "gemini": {
       "url_base": "https://generativelanguage.googleapis.com/v1beta/openai",
