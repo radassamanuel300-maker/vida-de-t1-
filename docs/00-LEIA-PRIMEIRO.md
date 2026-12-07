@@ -26,6 +26,7 @@ Esta pasta explica o projeto todo, detalhe por detalhe. Cada ficheiro é curto e
 | 12-decisoes-e-historico.md | Porque escolhemos cada coisa |
 | 13-por-verificar-e-proximas-fases.md | O que falta confirmar e fazer |
 | 14-glossario.md | Palavras difíceis explicadas |
+| 15-registo-de-alteracoes.md | O que mudou, commit a commit |
 
 ## Estado atual (5 de dezembro de 2026, fim do dia)
 | Parte | Estado |
@@ -34,8 +35,8 @@ Esta pasta explica o projeto todo, detalhe por detalhe. Cada ficheiro é curto e
 | Chaves (Secrets) | GUARDADAS: AliExpress (3), Buffer, Gemini, NVIDIA e OpenRouter |
 | Fase 2: conversão de links da AliExpress | FUNCIONA de ponta a ponta no GitHub Actions (1 de 1 detalhes, 1 de 1 links). Falta só a descrição do produto |
 | Roteador de modelos de IA | ESCRITO E TESTADO SEM REDE. Falta o teste real e confirmar os nomes dos modelos |
-| Pasta `docs` | ESCRITA. Falta enviá-la para o GitHub |
-| Fase 3: site e página de links | POR FAZER. É o próximo passo |
+| Pasta `docs` | NO GITHUB. O ficheiro 15 tem o registo de alterações |
+| Fase 3: site e página de links | FEITO: loja versão 2 no GitHub Pages (amarelo e branco, mascote Mikey, categorias). Domínio próprio por decidir |
 | Fase 4: os agentes (CEO e restantes) | POR FAZER |
 | Fase 5: vídeo e publicação no Buffer | POR FAZER |
 | Fase 6: ciclos diário e semanal automáticos | POR FAZER |
