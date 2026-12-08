@@ -1,0 +1,54 @@
+{
+  "data": "2026-12-08",
+  "estado": "aprovado",
+  "pilar": "achados",
+  "formato": "pergunta e resposta",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "titulo": "Achados do T1: Perguntas & Respostas",
+  "gancho": "Mikey, o que encontraste hoje debaixo do sofá?",
+  "linhas": [
+    "Mikey, o que encontraste hoje debaixo do sofá?",
+    "Um comando, duas meias desencontradas e um mistério.",
+    "Como evitas que o T1 vire armazém?",
+    "Uma caixa de «talvez» e a regra dos 15 minutos.",
+    "Qual o melhor achado grátis para organizar?",
+    "Frascos de vidro, caixas de sapatos e imaginação.",
+    "Mikey aprova: tudo tem lugar, menos as migalhas.",
+    "Segue para mais dicas de T1 com personalidade."
+  ],
+  "legenda": "Pequenos achados, grande diferença no dia a dia. Segue para mais truques de T1!\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#VidaDeT1",
+    "#MorarSozinho",
+    "#Organizacao",
+    "#MikeyOPombo",
+    "#DicasPortugal"
+  ],
+  "modelos": {
+    "roteirista": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "humanizador": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "conformidade": "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+  },
+  "alteracoes_humanizador": [
+    "Encurtou frases e tornou o tom mais direto.",
+    "Ajustou pontuação para fluidez.",
+    "Manteve todos os factos e número de linhas."
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": true,
+      "motivos": [
+        "Sem referências a produto específico",
+        "Sem preços, descontos ou estatísticas",
+        "Sem alegações de teste ou compra",
+        "Sem promessas de resultados"
+      ]
+    }
+  ]
+}
