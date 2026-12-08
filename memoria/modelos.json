@@ -9,12 +9,12 @@
     "openrouter": {
       "url_base": "https://openrouter.ai/api/v1",
       "chave": "OPENROUTER_API_KEY",
-      "modelos": ["openrouter/free", "nvidia/nemotron-3.5-lightning:free", "google/gemma-4-31b-it:free"]
+      "modelos": ["openrouter/free", "nvidia/nemotron-3.5-lightning:free"]
     },
     "nvidia": {
       "url_base": "https://integrate.api.nvidia.com/v1",
       "chave": "NVIDIA_API_KEY",
-      "modelos": ["nvidia/nemotron-3.5-lightning-30b-a3b", "z-ai/glm-5.3-flash", "nvidia/nemotron-3-ultra-550b-a55b"]
+      "modelos": ["nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b"]
     }
   },
   "nota": "Atualizado a 7 de dezembro de 2026 a partir do fluxo 'Listar modelos' (lista do que cada fornecedor oferece, nao prova que cada modelo responde nem os limites gratis). O Gemini devolveu 'Please pass a valid API key': a chave tem de ser renovada. O Diretor de Solucoes atualiza este ficheiro (pode usar descobrir_modelos() em agentes/comum/llm.py)."
