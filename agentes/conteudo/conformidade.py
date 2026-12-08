@@ -3,7 +3,8 @@ Se as regras fixas falham, devolve logo (poupa uma chamada). Em duvida, NAO apro
 import json
 import re
 
-from agentes.comum import llm, texto
+from agentes.comum import motor, texto
+from tools.conformidade import validar_conteudo
 
 SISTEMA_PADRAO = "És o agente de Conformidade do canal Vida de T1. Reprovas qualquer afirmação não sustentada."
 PROIBIDO = [
@@ -50,7 +51,8 @@ def revisar_modelo(guiao, tarefa, produto):
         '{"aprovado": true/false, "motivos": [frases curtas]}.\n\n'
         + json.dumps({"produto": produto, "guiao": guiao["linhas"], "legenda": guiao["legenda"], "pilar": tarefa.get("pilar")}, ensure_ascii=False)
     )
-    bruto, modelo = llm.completar(
+    bruto, modelo = motor.executar_agente(
+        "conformidade",
         [{"role": "system", "content": texto.skill("conformidade", SISTEMA_PADRAO)}, {"role": "user", "content": pedido}],
         temperatura=0.0, max_tokens=500,
     )
@@ -65,6 +67,9 @@ def rever(guiao, tarefa, produto):
     if motivos:
         return guiao, False, motivos, "", []
     guiao, adicionados = acrescentar_avisos(guiao, bool(tarefa.get("com_afiliado")))
+    veto = validar_conteudo(guiao, bool(tarefa.get("com_afiliado")))
+    if not veto["aprovado"]:
+        return guiao, False, veto["motivos"], "", adicionados
     try:
         aprovado, motivos, modelo = revisar_modelo(guiao, tarefa, produto)
     except (RuntimeError, ValueError, KeyError, TypeError) as e:  # em duvida, nao aprova

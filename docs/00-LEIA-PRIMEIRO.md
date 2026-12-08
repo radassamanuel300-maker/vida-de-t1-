@@ -1,45 +1,43 @@
 # LEIA PRIMEIRO: Vida de T1
 
-Esta pasta explica o projeto todo, detalhe por detalhe. Cada ficheiro é curto e trata de uma coisa só.
+Este índice descreve o estado atual do código e liga aos guias do projeto.
+O plano de cargos e regras continua em `organigrama-e-ceo.md`.
 
-## O projeto em 5 linhas
-- Um canal de animação 2D flat chamado **Vida de T1** sobre morar sozinho em Portugal.
-- Publica 5 vídeos por dia no Instagram, TikTok e X, através do Buffer.
-- Ganha dinheiro com comissões de afiliado da AliExpress (a Temu fica como reserva).
-- Tudo corre sozinho no GitHub Actions, com agentes de IA que têm cargos (CEO, Roteirista, etc.).
-- Orçamento zero: só ferramentas grátis.
+## O projeto
+- Canal de animação 2D flat sobre morar sozinho em Portugal, em português de Portugal.
+- AliExpress é o programa de afiliados ativo; Facebook e Reddit estão fora.
+- As ferramentas são gratuitas e só leem Secrets do ambiente quando necessário.
+- O motor usa Tool Calling com permissões por cargo e Skills em `skills/`.
 
-## Como ler
+## Guias
 | Ficheiro | Para que serve |
 |---|---|
-| 01-visao-geral.md | O que é o projeto e o que se quer alcançar |
-| 02-dia-a-dia.md | O que acontece cada dia e cada semana |
-| 03-cargos.md | Os 14 cargos, um a um |
-| 04-dinheiro-e-metas.md | Como se ganha dinheiro e as metas |
-| 05-aliexpress-api-e-links.md | A API e a conversão de links de afiliado |
-| 06-redes-e-site.md | As redes sociais, as bios e o site |
-| 07-modelos-de-ia.md | Gemini, OpenRouter e NVIDIA |
-| 08-seguranca-e-regras.md | Chaves, regras e o que nunca se faz |
-| 09-epocas-e-tendencias.md | Natal, Ano Novo, Black Friday e tendências |
-| 10-setup-passo-a-passo.md | Os passos do dono, um a um |
-| 11-problemas-e-solucoes.md | O que fazer quando algo falha |
-| 12-decisoes-e-historico.md | Porque escolhemos cada coisa |
-| 13-por-verificar-e-proximas-fases.md | O que falta confirmar e fazer |
-| 14-glossario.md | Palavras difíceis explicadas |
-| 15-registo-de-alteracoes.md | O que mudou, commit a commit |
+| 01-visao-geral.md | Missão e limites do projeto |
+| 02-dia-a-dia.md | Ciclo diário e semanal previsto |
+| 03-cargos.md | Os 14 cargos, Skills e permissões |
+| 04-dinheiro-e-metas.md | Receita, métricas e metas |
+| 05-aliexpress-api-e-links.md | API e conversão de links |
+| 06-redes-e-site.md | Redes sociais, Buffer e site |
+| 07-modelos-de-ia.md | Fallback e Tool Calling |
+| 08-seguranca-e-regras.md | Secrets, permissões e veto |
+| 09-epocas-e-tendencias.md | Calendário sazonal |
+| 11-problemas-e-solucoes.md | Falhas, limites e lições |
+| 12-decisoes-e-historico.md | Decisões anteriores |
+| 13-por-verificar-e-proximas-fases.md | Estado e verificações pendentes |
+| 14-glossario.md | Termos do projeto |
+| 15-registo-de-alteracoes.md | Histórico de alterações |
+| arquivo/ | Guias substituídos ou de setup concluído |
 
-## Estado atual (5 de dezembro de 2026, fim do dia)
+## Estado técnico
 | Parte | Estado |
 |---|---|
-| Fase 1: estrutura de pastas, regras e memória | FEITO e no GitHub (19 ficheiros) |
-| Chaves (Secrets) | GUARDADAS: AliExpress (3), Buffer, Gemini, NVIDIA e OpenRouter |
-| Fase 2: conversão de links da AliExpress | FUNCIONA de ponta a ponta no GitHub Actions (1 de 1 detalhes, 1 de 1 links). Falta só a descrição do produto |
-| Roteador de modelos de IA | ESCRITO E TESTADO SEM REDE. Falta o teste real e confirmar os nomes dos modelos |
-| Pasta `docs` | NO GITHUB. O ficheiro 15 tem o registo de alterações |
-| Fase 3: site e página de links | FEITO: loja versão 2 no GitHub Pages (amarelo e branco, mascote Mikey, categorias). Domínio próprio por decidir |
-| Fase 4: os agentes (CEO e restantes) | POR FAZER |
-| Fase 5: vídeo e publicação no Buffer | POR FAZER |
-| Fase 6: ciclos diário e semanal automáticos | POR FAZER |
+| AliExpress | Conversor compatível com a entrada antiga, implementação em `tools/aliexpress.py` |
+| Motor e permissões | Tool Calling, Skills carregadas pelo motor e matriz para 14 cargos |
+| Conformidade | Veto local para afirmações numéricas, preços, alegações pessoais e avisos |
+| Vídeo | Storyboard 9:16 de quatro cenas; ainda não existe renderizador MP4 no ciclo |
+| Buffer | Cliente GraphQL preparado; publicação exige aprovação do dono, guião conforme e URL HTTPS de vídeo |
+| Workflows | Preservados sem alterações nesta refatoração |
 
-## Regra de conflito
-O ficheiro `organigrama-e-ceo.md` (na raiz do repositório) é o plano técnico completo. Se algum ficheiro desta pasta disser outra coisa, o organigrama manda.
+O Buffer não recebe publicações enquanto não houver uma aprovação explícita
+do dono em `memoria/aprovacoes_dono/` e um vídeo renderizado associado ao
+guião. Não se presume que Secrets estejam configurados.

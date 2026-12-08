@@ -1,19 +1,19 @@
 # 02. O dia a dia da empresa
 
-Isto descreve o que a empresa vai fazer quando estiver completa (Fases 4 a 6). Hoje só a conversão de links está escrita.
+Este é o ciclo pretendido. O workflow diário existente não foi alterado nesta refatoração.
 
 ## Todos os dias (automático, no GitHub Actions)
 1. O **CEO** lê a memória e os resultados de ontem.
-2. O CEO confirma que a fila do Buffer tem pelo menos 2 dias de posts.
-3. O **Diretor de Conteúdo** escolhe o produto e o formato do dia.
+2. O CEO consulta a memória e regista a decisão do dia.
+3. O **Diretor de Conteúdo** organiza o tema e o formato.
 4. O **Roteirista** escreve o guião (20 a 30 segundos, gancho nos 2 primeiros segundos).
 5. O **Humanizador** revê o texto para soar natural, sem mudar factos.
-6. A **Conformidade** verifica: aviso de afiliado, sem preços inventados, sem "eu testei" falso.
-7. O **Diretor de Arte** cria as cenas em estilo flat 2D (SVG).
-8. O **Editor de Vídeo** junta cenas, voz, legendas e música, em formato 9:16.
-9. O **Gestor de Publicação** põe os vídeos na fila do Buffer.
-10. A memória é atualizada (`memoria/`).
-11. Se precisar do dono, escreve em `PENDENTE_HUMANO.md` (máximo 3 passos) e continua com outra tarefa.
+6. O **Diretor de Arte** prepara quatro batidas visuais 9:16, com cerca de 30 segundos.
+7. A **Conformidade** veta números não verificados, preços, alegações pessoais e falta de avisos.
+8. O **Editor de Vídeo** ainda precisa de um renderizador MP4 para concluir o ficheiro.
+9. O dono revê cada guião e regista a aprovação em `memoria/aprovacoes_dono/`; só então o **Gestor de Publicação** pode agendá-lo no Buffer, se tiver vídeo HTTPS associado. No X, no máximo um post com link em cada três.
+10. A memória e as lições são atualizadas (`memoria/`).
+11. Se um passo falhar três vezes, regista a lição e pára esse passo; não repete indefinidamente.
 
 ## Todos os domingos
 1. O **Analista** escreve o relatório semanal (10 linhas).
@@ -29,4 +29,9 @@ Isto descreve o que a empresa vai fazer quando estiver completa (Fases 4 a 6). H
 - Nenhum vídeo parecido com os dos últimos 7 dias: varia guião, imagem e ritmo.
 
 ## O que o dono faz
-Nada no dia a dia, depois do setup. Opcionalmente, 2 minutos por dia a ver se `PENDENTE_HUMANO.md` está vazio e 10 minutos ao domingo a ler o relatório.
+Rever os guiões do dia e criar um registo separado em
+`memoria/aprovacoes_dono/` para cada publicação que aprovar. O registo tem
+de indicar `aprovado_pelo_dono: true` e o caminho do guião. Um estado
+“aprovado” pela Conformidade não substitui esta decisão humana. O workflow
+diário ainda não agenda no Buffer; a publicação também depende de um MP4
+renderizado e de um URL HTTPS.

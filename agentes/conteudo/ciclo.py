@@ -3,8 +3,9 @@ Le memoria/tarefas_hoje.json (do CEO). Escreve memoria/guioes/AAAA-MM-DD.json.
 Estados: aprovado (pronto para a fase seguinte) ou rejeitado (fica registado em licoes.md)."""
 import sys
 
-from agentes.comum import controlo, llm, texto
+from agentes.comum import controlo, texto
 from agentes.conteudo import conformidade, humanizador, roteirista
+from tools import executar_tool
 
 MEM = texto.MEM
 SITE = texto.SITE
@@ -42,6 +43,9 @@ def main():
         try:
             guiao, m_rot = roteirista.gerar(tarefa, produto, feedback)
             guiao, m_hum, alteracoes = humanizador.humanizar(guiao)
+            guiao["storyboard"] = executar_tool(
+                "diretor-arte", "video_prep_storyboard", {"guiao": guiao}
+            )
             guiao, aprovado, motivos, m_conf, avisos = conformidade.rever(guiao, tarefa, produto)
         except (RuntimeError, ValueError, KeyError, TypeError) as e:
             print(f"Ronda {ronda}: sem resultado ({str(e)[:200]}). Nada guardado.")
@@ -51,10 +55,12 @@ def main():
             break
         feedback = motivos
     estado = "aprovado" if aprovado else "rejeitado"
+    storyboard = guiao.get("storyboard") if aprovado else None
     texto.gravar_json(caminho, {
         "data": dia, "estado": estado, "pilar": tarefa.get("pilar"), "formato": tarefa.get("formato"),
         "produto_id": produto["id"] if produto else None, "com_afiliado": produto is not None,
         "hora_publicacao": tarefa.get("hora_publicacao"), **guiao,
+        "storyboard": storyboard,
         "modelos": {"roteirista": m_rot, "humanizador": m_hum, "conformidade": m_conf},
         "alteracoes_humanizador": alteracoes, "avisos_adicionados": avisos, "rondas": historico,
     })

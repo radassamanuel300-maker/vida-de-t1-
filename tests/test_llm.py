@@ -1,0 +1,84 @@
+import io
+import os
+import unittest
+import urllib.error
+from unittest.mock import patch
+
+from agentes.comum import llm
+
+
+class LlmTest(unittest.TestCase):
+    def test_fallback_preserva_tool_calls_e_redige_credencial(self):
+        config = {
+            "ordem": ["primeiro", "reserva"],
+            "fornecedores": {
+                "primeiro": {
+                    "url_base": "https://example.invalid/v1",
+                    "chave": "PRIMEIRO_TESTE",
+                    "modelos": ["modelo-a"],
+                },
+                "reserva": {
+                    "url_base": "https://example.invalid/v1",
+                    "chave": "RESERVA_TESTE",
+                    "modelos": ["modelo-b"],
+                },
+            },
+        }
+        erro = urllib.error.HTTPError(
+            "https://example.invalid",
+            503,
+            "indisponivel",
+            {},
+            io.BytesIO(b'{"error":"valor-teste"}'),
+        )
+        resposta = {
+            "choices": [{
+                "message": {
+                    "content": None,
+                    "tool_calls": [{
+                        "id": "call-1",
+                        "type": "function",
+                        "function": {"name": "memoria_ler", "arguments": "{}"},
+                    }],
+                }
+            }]
+        }
+
+        with patch.dict(
+            os.environ,
+            {"PRIMEIRO_TESTE": "valor-teste", "RESERVA_TESTE": "credencial-reserva"},
+        ):
+            with patch.object(llm, "_pedir", side_effect=[erro, resposta]):
+                with self.assertLogs("agentes.comum.llm", level="WARNING") as logs:
+                    mensagem, fornecedor_modelo = llm.completar_com_ferramentas(
+                        [{"role": "user", "content": "teste"}],
+                        [{"type": "function", "function": {"name": "memoria_ler"}}],
+                        config=config,
+                    )
+
+        self.assertEqual(fornecedor_modelo, "reserva/modelo-b")
+        self.assertEqual(mensagem["tool_calls"][0]["function"]["name"], "memoria_ler")
+        self.assertNotIn("valor-teste", "\n".join(logs.output))
+
+    def test_completar_mantem_resposta_de_texto(self):
+        config = {
+            "ordem": ["fornecedor"],
+            "fornecedores": {
+                "fornecedor": {
+                    "url_base": "https://example.invalid/v1",
+                    "chave": "CHAVE_TESTE",
+                    "modelos": ["modelo"],
+                }
+            },
+        }
+        resposta = {"choices": [{"message": {"content": "  texto  "}}]}
+        with patch.dict(os.environ, {"CHAVE_TESTE": "placeholder"}):
+            with patch.object(llm, "_pedir", return_value=resposta):
+                self.assertEqual(
+                    llm.completar([{"role": "user", "content": "teste"}], config=config),
+                    ("texto", "fornecedor/modelo"),
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()

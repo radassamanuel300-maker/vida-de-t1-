@@ -10,8 +10,10 @@
 | Reddit | Fora | n/a |
 | YouTube | Não usado | n/a |
 
-## Buffer (plano grátis)
-Segundo a ajuda do Buffer: 3 canais ligados ao mesmo tempo, 10 posts agendados por canal, acesso à API com 1 chave. **[VERIFICAR]** os limites atuais. O Instagram pode exigir uma Página do Facebook ligada: se pedir, cria uma só para essa ligação, sem publicar nela.
+## Buffer
+A API pública documentada usa GraphQL no endpoint `https://api.buffer.com` e autenticação Bearer. O cliente do projeto lista canais e agenda posts originais; não implementa respostas, gostos ou mensagens automáticas. **[VERIFICAR com a conta]** os limites atuais do plano e os canais realmente ligados. O Instagram pode exigir uma Página do Facebook ligada: se pedir, cria uma só para essa ligação, sem publicar nela.
+
+O Gestor só agenda uma publicação com aprovação humana explícita: o dono cria um ficheiro separado em `memoria/aprovacoes_dono/`, com `aprovado_pelo_dono: true` e o caminho para o guião. O guião também tem de estar aprovado pela Conformidade e ter um vídeo renderizado num URL HTTPS. Os agentes não têm permissão para escrever na pasta de aprovações. O storyboard, por si só, não é um vídeo. No X, o código limita posts com link a no máximo um em cada três.
 
 ## Regras do X
 - Agendar posts originais pelo Buffer é aceite.

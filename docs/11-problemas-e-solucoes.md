@@ -4,26 +4,24 @@
 O objetivo nunca muda, o caminho muda. Uma API bloqueada ou uma ferramenta que desaparece é um problema de caminho, não de objetivo. A empresa nunca pára por causa de uma ferramenta.
 
 ## A escada de soluções (o Diretor de Soluções, por ordem)
-1. **Repetir** com espera (o erro pode ser temporário).
-2. **Reserva:** usar a alternativa já registada.
-3. **Pesquisar:** procurar ferramentas grátis novas para a mesma função, ler a documentação atual e testar em pequeno.
-4. **Outra rota** para o mesmo resultado (por exemplo, agendador oficial em vez de API).
-5. **Redesenhar o passo** para deixar de depender daquilo que falha.
-6. **Pedir código novo:** o dono pede ao assistente de chat, que corrige e devolve o ficheiro.
-7. **Só depois**, se o bloqueio passar de 48 horas, abre uma Issue (o GitHub envia e-mail ao dono).
+1. Tentar novamente apenas dentro do limite finito específico da ferramenta.
+2. Se persistir, registar a falha em `memoria/licoes.md` e parar esse passo.
+3. O Diretor de Soluções pode escolher uma alternativa já registada, sem contornar bloqueios ou regras.
+4. Pesquisar documentação atual antes de introduzir uma ferramenta nova.
+5. Se o bloqueio continuar, preparar a tarefa técnica para o Engenheiro; não repetir indefinidamente.
 
 Entretanto, o resto da empresa continua a trabalhar.
 
 ## Livro de alternativas
 | Se falhar | Tentar por ordem |
 |---|---|
-| Modelo de IA | Outro modelo, depois outro fornecedor (Gemini, OpenRouter, NVIDIA). Espalhar pedidos pelo dia. Guardar respostas repetíveis |
+| Modelo de IA | Fallback segundo `memoria/modelos.json` (atualmente OpenRouter, NVIDIA, Gemini). Registar erros sem credenciais |
 | Buffer (limite ou TikTok não publica) | Meta Business Suite para Facebook e Instagram. Para o TikTok, pesquisar agendadores com integração oficial. Concentrar nas redes que funcionam |
 | Voz (TTS) | Alternar vozes grátis. Se todas falharem, vídeo só com legendas e música |
 | Imagens | Cenas SVG próprias (não dependem de ninguém) |
 | Edição de vídeo | Alternar ferramentas de código aberto |
 | GitHub Actions sem minutos | Reduzir a frequência, juntar tarefas, repositório público |
-| Candidatura Temu recusada | Outro programa da Temu, ou outras redes de afiliados |
+| Candidatura ao programa de afiliados | Registar o bloqueio e pedir decisão do dono; não trocar automaticamente para Temu |
 | Alcance a cair | Mudar gancho, formato e hora, mais posts de valor sem link |
 | Ferramenta desaparece | Pesquisar a substituta, testar e registar |
 

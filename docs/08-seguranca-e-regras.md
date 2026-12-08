@@ -13,7 +13,7 @@ Guardam-se **só** como Secrets do GitHub (Settings, Secrets and variables, Acti
 | `NVIDIA_API_KEY` | Modelo de IA (reserva) |
 | `BUFFER_API_KEY` | Publicar no Buffer |
 
-Estão todas guardadas, menos as que ainda não tenhas gerado. Depois de guardado, o GitHub não mostra o valor outra vez. Se uma chave ficar visível em algum sítio, gera uma nova no serviço e substitui-a.
+Não se presume que algum Secret esteja configurado. O valor deve existir apenas nas definições privadas do GitHub Actions; não é lido, impresso ou guardado pelo código.
 
 ## Cuidado com ferramentas que mexem no repositório
 O Copilot e outros assistentes podem alterar ficheiros sem ser pedido. Depois de cada sessão com um deles, vê o que mudou (GitHub Desktop, aba History ou Changes) e confirma que não há chaves nem alterações inesperadas.
@@ -31,6 +31,13 @@ Qualquer pessoa pode ler o código e a estratégia, mas não as chaves. Por isso
 7. Sem contornar CAPTCHAs, verificações de identidade nem bloqueios de plataformas.
 8. Sem cosmética nem skincare.
 9. Nada de promessas de saúde.
+
+## Ferramentas por cargo
+- O motor lê a Skill e filtra schemas com a matriz `agentes/comum/permissoes.py`; o executor aplica a mesma matriz.
+- O Programador é o único cargo com AliExpress. O Gestor só acede ao Buffer; antes de publicar, exige aprovação separada do dono, revalidação da Conformidade e vídeo HTTPS.
+- Os agentes não podem escrever em `memoria/aprovacoes_dono/`. O dono cria ali um registo explícito para cada publicação que autorizar.
+- `memoria/PAUSA` bloqueia o motor e não pode ser alterado por ferramentas de agente.
+- A Conformidade bloqueia moeda, percentagens, números sem fonte, alegações de experiência pessoal e falta dos avisos de afiliado/IA.
 
 ## Porque "contornar" não é permitido
 A criatividade da empresa é sobre ferramentas, rotas e formatos. Nunca é esconder-se de proteções. Uma conta banida perde o público inteiro e todas as comissões. Se o obstáculo for uma regra, a solução é mudar o que a empresa faz (outro formato, outra rede, outro programa).

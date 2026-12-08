@@ -1,7 +1,7 @@
 """Humanizador: ajusta a VOZ do guiao sem mudar factos (UMA chamada). Se mexer em numeros, descarta."""
 import json
 
-from agentes.comum import llm, texto
+from agentes.comum import motor, texto
 
 SISTEMA_PADRAO = "És o Humanizador do canal Vida de T1. Ajustas a voz sem mudar factos."
 
@@ -19,7 +19,8 @@ def humanizar(guiao):
         + json.dumps({"voz": voz, "linhas": guiao["linhas"], "legenda": guiao["legenda"]}, ensure_ascii=False)
     )
     try:
-        bruto, modelo = llm.completar(
+        bruto, modelo = motor.executar_agente(
+            "humanizador",
             [{"role": "system", "content": texto.skill("humanizador", SISTEMA_PADRAO)}, {"role": "user", "content": pedido}],
             temperatura=0.7, max_tokens=900,
         )

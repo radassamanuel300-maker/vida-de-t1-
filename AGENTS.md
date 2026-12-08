@@ -11,21 +11,31 @@ Meta inicial: 10 € de comissão confirmada, depois 20, 30, 50, 100.
 Facebook e Reddit estão fora.
 
 ## Cargos e pastas
-Cada cargo tem código em `agentes/<cargo>/` e skills em `skills/<cargo>/`
-(mapa completo na secção 14 do organigrama).
+Cada cargo tem uma Skill em `skills/<cargo>/`; os acessos a ferramentas
+estão definidos para os 14 cargos em `agentes/comum/permissoes.py`.
+As implementações específicas existentes ficam sob `agentes/`.
 
 ## Segredos (só como Secrets do GitHub)
 ALIEXPRESS_APP_KEY, ALIEXPRESS_APP_SECRET, ALIEXPRESS_TRACKING_ID,
 GEMINI_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY, BUFFER_API_KEY.
 Nunca em ficheiros, código, logs ou pedidos de alteração.
 
-## Modelos de IA
-Todos os agentes chamam `agentes/comum/llm.py` (função `completar`).
-Ordem: Gemini, depois OpenRouter, depois NVIDIA, definida em
-`memoria/modelos.json`. Se um falhar, passa ao seguinte. O Diretor de
-Soluções atualiza os nomes dos modelos quando algum desaparecer.
+## Modelos e ferramentas
+Os agentes executam através de `agentes/comum/motor.py`, que lê a Skill do
+cargo, oferece apenas os schemas permitidos em
+`agentes/comum/permissoes.py` e revalida cada chamada no executor. O motor
+usa `agentes/comum/llm.py`; a ordem dos fornecedores e modelos vem de
+`memoria/modelos.json` (atualmente OpenRouter, NVIDIA, Gemini). Falhas são
+registadas sem valores de Secrets e o motor para após um limite finito.
 Nunca enviar chaves nem dados pessoais nos pedidos (os modelos grátis
 podem guardar os prompts): só guiões e textos públicos.
+
+Programador é o único cargo com a ferramenta AliExpress. O Gestor de
+Publicação só usa Buffer e apenas agenda guião aprovado pela Conformidade,
+com um registo separado de aprovação explícita do dono.
+Roteirista e Humanizador só têm ferramentas de memória. A Conformidade tem
+veto determinístico; `memoria/PAUSA` impede a execução e não pode ser
+alterado por agentes.
 
 ## Regras
 - Só ferramentas grátis e sem cartão. Nunca gastar dinheiro.

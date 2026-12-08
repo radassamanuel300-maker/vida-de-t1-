@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-from agentes.comum import controlo, llm
+from agentes.comum import controlo, motor
 
 RAIZ = Path(__file__).resolve().parents[2]
 MEM = RAIZ / "memoria"
@@ -140,7 +140,8 @@ def pedir_ao_modelo(estrategia, prods, historico, dia):
         '"hora_publicacao" ("HH:MM"), "nota" (uma frase). Não inventes preços, descontos nem resultados.\n\n'
         + json.dumps(contexto, ensure_ascii=False)
     )
-    texto, modelo = llm.completar(
+    texto, modelo = motor.executar_agente(
+        "ceo",
         [{"role": "system", "content": sistema}, {"role": "user", "content": pedido}],
         temperatura=0.8, max_tokens=700,
     )

@@ -1,4 +1,4 @@
-"""Roteador de modelos: Gemini, depois OpenRouter, depois NVIDIA.
+"""Roteador de modelos na ordem configurada em memoria/modelos.json.
 
 Os três falam o mesmo formato (compatível com OpenAI), por isso um só código
 serve para todos. Se um modelo falhar (limite diário, modelo retirado, erro
@@ -14,6 +14,7 @@ Regras:
 """
 
 import json
+import logging
 import os
 import urllib.error
 import urllib.request
@@ -21,6 +22,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 CONFIG = RAIZ / "memoria" / "modelos.json"
+_LOGGER = logging.getLogger(__name__)
 
 
 def carregar_config(caminho=CONFIG):
@@ -50,13 +52,9 @@ def _pedir(metodo, url, chave, corpo=None, timeout=60):
         return json.loads(r.read().decode("utf-8"))
 
 
-def completar(mensagens, temperatura=0.7, max_tokens=1024, config=None):
-    """Devolve (texto, "fornecedor/modelo") ou levanta RuntimeError se todos falharem.
-
-    mensagens: lista de {"role": "system"|"user"|"assistant", "content": "..."}
-    """
+def _resposta_modelo(mensagens, temperatura, max_tokens, config, ferramentas=None):
     cfg = config or carregar_config()
-    chaves = [os.environ.get(f["chave"], "") for f in cfg["fornecedores"].values()]
+    chaves = [os.environ.get(f["chave"], "").strip() for f in cfg["fornecedores"].values()]
     tentativas = []
 
     for nome in cfg["ordem"]:
@@ -65,7 +63,9 @@ def completar(mensagens, temperatura=0.7, max_tokens=1024, config=None):
             continue
         chave = os.environ.get(forn["chave"], "").strip()
         if not chave:
-            tentativas.append(f"{nome}: sem chave ({forn['chave']})")
+            erro = "credencial em falta"
+            _LOGGER.warning("Fornecedor %s indisponível: %s", nome, erro)
+            tentativas.append(f"{nome}: {erro}")
             continue
 
         for modelo in forn["modelos"]:
@@ -75,21 +75,65 @@ def completar(mensagens, temperatura=0.7, max_tokens=1024, config=None):
                 "temperature": temperatura,
                 "max_tokens": max_tokens,
             }
+            if ferramentas:
+                corpo["tools"] = ferramentas
             try:
                 dados = _pedir("POST", forn["url_base"] + "/chat/completions", chave, corpo)
-                texto = dados["choices"][0]["message"]["content"]
-                if texto and texto.strip():
-                    return texto.strip(), f"{nome}/{modelo}"
-                tentativas.append(f"{nome}/{modelo}: resposta vazia")
+                resposta = dados["choices"][0]["message"]
+                if not isinstance(resposta, dict):
+                    raise ValueError("resposta do modelo sem mensagem")
+                chamadas = resposta.get("tool_calls") or []
+                conteudo = resposta.get("content")
+                if chamadas or (isinstance(conteudo, str) and conteudo.strip()):
+                    return resposta, f"{nome}/{modelo}"
+                raise ValueError("resposta vazia")
             except urllib.error.HTTPError as e:
                 detalhe = _redigir(e.read().decode("utf-8", "replace")[:200], chaves)
-                tentativas.append(f"{nome}/{modelo}: HTTP {e.code} {detalhe}")
+                erro = f"HTTP {e.code} {detalhe}"
+                _LOGGER.warning("Falha do fornecedor %s/%s: %s", nome, modelo, erro)
+                tentativas.append(f"{nome}/{modelo}: {erro}")
                 if e.code in (401, 403):
                     break  # chave inválida: salta o fornecedor inteiro
-            except Exception as e:  # rede, JSON, tempo esgotado...
-                tentativas.append(f"{nome}/{modelo}: {_redigir(e, chaves)}")
+            except (
+                urllib.error.URLError,
+                TimeoutError,
+                json.JSONDecodeError,
+                KeyError,
+                IndexError,
+                TypeError,
+                ValueError,
+            ) as e:
+                erro = _redigir(e, chaves)
+                _LOGGER.warning("Falha do fornecedor %s/%s: %s", nome, modelo, erro)
+                tentativas.append(f"{nome}/{modelo}: {erro}")
 
     raise RuntimeError("Todos os modelos falharam: " + " | ".join(tentativas))
+
+
+def completar(mensagens, temperatura=0.7, max_tokens=1024, config=None):
+    """Devolve (texto, fornecedor/modelo); mantém a interface dos agentes existentes."""
+    resposta, fornecedor_modelo = _resposta_modelo(
+        mensagens, temperatura, max_tokens, config
+    )
+    texto = resposta.get("content")
+    if not isinstance(texto, str) or not texto.strip():
+        raise RuntimeError("O modelo não devolveu texto.")
+    return texto.strip(), fornecedor_modelo
+
+
+def completar_com_ferramentas(
+    mensagens, ferramentas, temperatura=0.7, max_tokens=1024, config=None
+):
+    """Devolve a mensagem OpenAI completa e o fornecedor/modelo que respondeu."""
+    if not isinstance(ferramentas, list) or not ferramentas:
+        raise ValueError("Indica pelo menos um schema de ferramenta.")
+    return _resposta_modelo(
+        mensagens,
+        temperatura,
+        max_tokens,
+        config,
+        ferramentas=ferramentas,
+    )
 
 
 def descobrir_modelos(fornecedor, config=None):
@@ -98,6 +142,6 @@ def descobrir_modelos(fornecedor, config=None):
     forn = cfg["fornecedores"][fornecedor]
     chave = os.environ.get(forn["chave"], "").strip()
     if not chave:
-        raise RuntimeError(f"Sem chave {forn['chave']}")
+        raise RuntimeError(f"Sem credencial configurada para {fornecedor}")
     dados = _pedir("GET", forn["url_base"] + "/models", chave)
     return [m.get("id") for m in dados.get("data", []) if m.get("id")]

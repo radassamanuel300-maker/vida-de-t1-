@@ -13,25 +13,27 @@ A AliExpress oferece uma API para afiliados. Com ela, os agentes geram links de 
 O Tracking ID encontra-se no painel de afiliados (portals.aliexpress.com), em Settings, Tracking ID (ou Account, Tracking ID). Podem criar-se vários. Com vários, escolhe-se um para o script usar.
 
 ## Conversão de links, passo a passo
-Ficheiro: `agentes/programador/converter_links.py`. Corre com o botão **Converter links AliExpress** na aba Actions.
+Implementação: `tools/aliexpress.py`. A entrada de compatibilidade
+`agentes/programador/converter_links.py` continua a ser usada pelo workflow
+existente **Converter links AliExpress**.
 
 1. **Entrada:** lê `site/produtos_entrada.txt`, um link normal por linha.
 2. **Limpar:** o que identifica o produto é o número depois de `/item/`. O resto do link (pvid, scm, spm...) é rastreio e deita-se fora. O link limpo é `https://pt.aliexpress.com/item/<número>.html`.
 3. **Armazém:** lê de onde o produto é enviado (por exemplo FR). Armazém na Europa chega mais depressa.
-4. **Detalhes (primeiro):** chama `aliexpress.affiliate.productdetail.get` para título, imagem e comissão. Não guarda preços. Se falhar, o script continua.
+4. **Detalhes (primeiro):** chama `aliexpress.affiliate.productdetail.get` para título, imagem, descrição opcional e comissão. A descrição em falta fica `null`; não guarda preços. Se falhar, o script continua.
 5. **Gerar link de afiliado:** chama o método `aliexpress.affiliate.link.generate` com o Tracking ID. O resultado é um link curto como `s.click.aliexpress.com/e/...`. Gera o link mesmo que os detalhes tenham falhado.
 6. **Encomendas:** chama `aliexpress.affiliate.order.list` para contar as encomendas dos últimos 30 dias.
 7. **Saída:** escreve `site/produtos.json` (id, título, imagem, comissão, armazém, link de afiliado) e `memoria/teste_api.md` (o que correu bem e mal).
 
 O passo 4 (detalhes) e o passo 6 (encomendas) são opcionais: se falharem, o script continua e regista um aviso.
 
-**Melhorias feitas no repositório** (a versão do GitHub é a que manda): o fluxo limpa espaços e quebras de linha das três chaves antes de correr; o script mostra a resposta completa da AliExpress quando algo falha (com o segredo escondido); espera entre pedidos e repete até 4 vezes quando a AliExpress responde `ApiCallLimit`.
+O pedido usa o endpoint `/sync`, assina os parâmetros ordenados com HMAC-SHA256 e redige credenciais nas respostas de erro. Há um intervalo de 5 segundos entre pedidos e até quatro tentativas para `ApiCallLimit`, com espera de 10 segundos entre tentativas.
 
 ## Como o pedido é assinado (simples)
 A AliExpress exige que cada pedido leve uma assinatura. O script ordena os dados, junta-os, e calcula uma assinatura com o App Secret (HMAC-SHA256). O segredo nunca viaja no pedido, só a assinatura.
 
 ## Regras
-- **Os agentes nunca abrem nem clicam** nos links de afiliado. O script valida só pela resposta da API. O dono pode abrir o link **uma vez**, só para ver que leva ao produto certo, e **nunca deve comprar por um link seu**. **[VERIFICAR]** as regras do programa sobre cliques e compras nos próprios links.
+- **Ninguém no fluxo abre nem clica** nos links de afiliado. A validade confirma-se pela resposta da API ou no painel, sem visitar o destino.
 - Só usar links gerados pela API ou pelo painel. Nunca mexer na estrutura do link.
 - **Sem preços fixos** no site. Se se mostrar preço, tem de ser atualizado todos os dias e indicar a data.
 - O script nunca escreve chaves em ficheiros nem em logs (tudo passa por uma função que as esconde).

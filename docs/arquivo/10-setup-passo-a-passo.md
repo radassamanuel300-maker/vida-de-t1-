@@ -1,4 +1,8 @@
-# 10. Setup passo a passo (para o dono)
+# Arquivo: 10. Setup passo a passo (para o dono)
+
+Este guia é um registo histórico do setup inicial. Os passos e o estado de
+contas/Secrets podem ter mudado; não o uses para inferir se algum Secret está
+atualmente configurado.
 
 Faz **um passo de cada vez**. Se te perderes, diz só o número do passo e manda uma captura de ecrã.
 

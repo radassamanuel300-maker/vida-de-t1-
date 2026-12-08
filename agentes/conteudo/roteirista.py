@@ -1,7 +1,7 @@
 """Roteirista: escreve o guiao do dia a partir da decisao do CEO (UMA chamada ao modelo)."""
 import json
 
-from agentes.comum import llm, texto
+from agentes.comum import motor, texto
 
 SISTEMA_PADRAO = "És o Roteirista do canal Vida de T1 (animação 2D, PT-PT). Escreves guiões curtos sem inventar factos."
 
@@ -22,7 +22,8 @@ def gerar(tarefa, produto, feedback=None):
         "Não uses preços, percentagens, descontos, nem 'eu testei/comprei'. Não inventes números nem estatísticas.\n\n"
         + json.dumps(contexto, ensure_ascii=False)
     )
-    bruto, modelo = llm.completar(
+    bruto, modelo = motor.executar_agente(
+        "roteirista",
         [{"role": "system", "content": texto.skill("roteirista", SISTEMA_PADRAO)}, {"role": "user", "content": pedido}],
         temperatura=0.8, max_tokens=900,
     )

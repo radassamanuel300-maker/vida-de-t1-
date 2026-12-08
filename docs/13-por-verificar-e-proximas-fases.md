@@ -1,12 +1,8 @@
 # 13. Por verificar e próximas fases
 
-## Tarefas pendentes do dono (5 de dezembro de 2026)
-1. No GitHub Desktop, **Fetch origin** e **Pull origin**.
-2. Abrir o link de afiliado **uma vez** no navegador, para confirmar que leva ao produto certo (sem comprar).
-3. Enviar a pasta `docs` para o GitHub (ficheiro 10, Parte 1).
-4. **Rever o que o Copilot alterou** em `organigrama-e-ceo.md` e na pasta `memoria`, porque não foi pedido e não foi revisto. No GitHub Desktop, a aba History mostra o que mudou em cada commit.
-5. Trocar a Callback URL da app na AliExpress quando o site existir.
-6. Descrição do produto: pedir ao agente de texto, mais tarde.
+## Pendências que exigem o dono
+As ações estão agrupadas em, no máximo, três passos em `PENDENTE_HUMANO.md`.
+Não se deve abrir nem clicar em links de afiliado; confirma-se a validade pela API ou painel.
 
 ## Por verificar (confirmar na fonte oficial antes de contar com isto)
 **AliExpress**
@@ -39,16 +35,16 @@
 **Programa Temu (reserva)**
 - Se o canal de vídeo se enquadra no programa de afiliados ou no de influencers.
 
-## Próximas fases
+## Estado das fases
 | Fase | O que faz |
 |---|---|
-| 3 | **Próximo passo.** O Programador cria o site estático, com a página `/links` primeiro, e publica-o no GitHub Pages |
-| 4 | O CEO e os restantes agentes, uma skill por cargo. Skills da comunidade só depois da auditoria |
-| 5 | Produção de vídeo 2D flat (SVG, voz grátis, legendas, ffmpeg) e publicação pelo Buffer em Instagram, TikTok e X |
-| 6 | Ciclos diário e semanal no GitHub Actions, com memória, relatório semanal e o protocolo autodidata |
+| 3 | Site e loja versão 2 existentes; domínio próprio por decidir |
+| 4 | Skills, motor Tool Calling, permissões e ferramentas locais implementados; agentes ainda não têm todos um fluxo de trabalho autónomo próprio |
+| 5 | Storyboard e cliente Buffer preparados; aprovação humana obrigatória; falta renderizador de vídeo e associação de URL de MP4 |
+| 6 | Workflow existente preservado; não foi ligado à publicação Buffer nesta alteração |
 
-## Ponto por decidir na Fase 5: os vídeos
-O GitHub tem limites de tamanho e não é bom armazém de vídeo. O plano é gerar os vídeos no Actions, entregá-los ao Buffer e apagá-los do repositório depois de publicados, guardando só os últimos dias.
+## Bloqueio de publicação
+O storyboard não cria um MP4. A ferramenta Buffer recusa agendar sem um registo de aprovação separado do dono em `memoria/aprovacoes_dono/`, um guião conforme e um URL HTTPS de vídeo. A escolha de renderizador e alojamento gratuito continua por verificar; não se inventou uma integração nem se alterou o workflow.
 
 ## Risco: agendamento parado
 O GitHub pode desligar fluxos agendados em repositórios públicos sem atividade durante muito tempo. Como a empresa grava memória todos os dias, deve manter-se ativa. **[VERIFICAR]**.
