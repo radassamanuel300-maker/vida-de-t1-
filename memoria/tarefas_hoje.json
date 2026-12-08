@@ -1,12 +1,12 @@
 {
   "pilar": "achados",
-  "formato": "achado do dia",
-  "ideia": "Apresentar o caixote de lixo automático como achado para cozinha pequena, focando no espaço que poupa e no gesto de abrir sem tocar com as mãos sujas.",
-  "produto_id": "1005008489710437",
-  "com_afiliado": true,
-  "hora_publicacao": "20:00",
-  "nota": "Primeiro post do dia e único com afiliado (1 de 3), sem preços, descontos ou resultados inventados.",
-  "data": "2026-12-07",
-  "modelo": "openrouter/openrouter/free",
-  "origem": "modelo"
+  "formato": "pergunta e resposta",
+  "ideia": "",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "nota": "decisão de reserva (modelo indisponível)",
+  "data": "2026-12-08",
+  "modelo": "reserva",
+  "origem": "reserva"
 }
