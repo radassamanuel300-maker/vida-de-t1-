@@ -35,9 +35,9 @@ O plano de cargos e regras continua em `organigrama-e-ceo.md`.
 | Motor e permissões | Tool Calling, Skills carregadas pelo motor e matriz para 14 cargos |
 | Conformidade | Veto local para afirmações numéricas, preços, alegações pessoais e avisos |
 | Vídeo | Storyboard 9:16 de quatro cenas; ainda não existe renderizador MP4 no ciclo |
-| Buffer | Cliente GraphQL preparado; publicação exige aprovação do dono, guião conforme e URL HTTPS de vídeo |
+| Buffer | Cliente GraphQL preparado; publicação exige guião conforme, URL HTTPS de MP4, deduplicação e limites do X |
 | Workflows | Preservados sem alterações nesta refatoração |
 
-O Buffer não recebe publicações enquanto não houver uma aprovação explícita
-do dono em `memoria/aprovacoes_dono/` e um vídeo renderizado associado ao
-guião. Não se presume que Secrets estejam configurados.
+O Buffer valida novamente cada guião aprovado pela Conformidade antes de
+enviar e só recebe publicações com um URL HTTPS de MP4 renderizado. Não se
+presume que Secrets estejam configurados.

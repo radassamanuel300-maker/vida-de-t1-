@@ -116,35 +116,28 @@ def listar_canais():
     return canais
 
 
-def _ler_publicacao_aprovada(caminho):
-    caminho_aprovacao = str(caminho).strip().replace("\\", "/")
-    partes_aprovacao = caminho_aprovacao.split("/")
-    if (
-        not caminho_aprovacao.startswith("aprovacoes_dono/")
-        or any(parte in ("", ".", "..") or ":" in parte for parte in partes_aprovacao)
-        or not caminho_aprovacao.endswith(".json")
-    ):
-        raise PermissionError(
-            "Só se pode agendar uma aprovação registada pelo dono em aprovacoes_dono/."
-        )
-
-    aprovacao = json.loads(ler_memoria(caminho_aprovacao))
-    if not isinstance(aprovacao, dict) or aprovacao.get("aprovado_pelo_dono") is not True:
-        raise PermissionError("O dono ainda não aprovou esta publicação.")
-
-    caminho_guiao = str(aprovacao.get("ficheiro_guiao") or "").strip().replace("\\", "/")
-    partes_guiao = caminho_guiao.split("/")
+def _normalizar_caminho_guiao(caminho):
+    if not isinstance(caminho, str):
+        raise TypeError("O caminho do guião tem de ser texto.")
+    caminho_guiao = caminho.strip().replace("\\", "/")
+    if caminho_guiao.startswith("memoria/"):
+        caminho_guiao = caminho_guiao[len("memoria/"):]
+    partes = caminho_guiao.split("/")
     if (
         not caminho_guiao.startswith("guioes/")
-        or any(parte in ("", ".", "..") or ":" in parte for parte in partes_guiao)
-        or not caminho_guiao.endswith(".json")
+        or any(parte in ("", ".", "..") or ":" in parte for parte in partes)
+        or not caminho_guiao.lower().endswith(".json")
     ):
-        raise PermissionError("A aprovação do dono não aponta para um guião válido.")
+        raise PermissionError("Só se pode agendar um guião JSON dentro de memoria/guioes/.")
+    return caminho_guiao
 
+
+def _ler_publicacao_aprovada(caminho):
+    caminho_guiao = _normalizar_caminho_guiao(caminho)
     dados = json.loads(ler_memoria(caminho_guiao))
     if not isinstance(dados, dict) or dados.get("estado") != "aprovado":
         raise PermissionError("Só se pode agendar um guião aprovado pela Conformidade.")
-    if "storyboard" not in dados:
+    if not isinstance(dados.get("storyboard"), dict):
         raise PermissionError("O guião aprovado não tem o storyboard 9:16 obrigatório.")
     validacao = validar_conteudo(dados, dados.get("com_afiliado"))
     if not validacao["aprovado"]:
@@ -219,14 +212,18 @@ def _confirmar_publicacao(indice):
 
 def publicar_aprovado(ficheiro, canal_id, agendado_para=None):
     """Agenda um vídeo já revisto; revalida o texto e nunca cria respostas."""
+    identificador_ficheiro = _normalizar_caminho_guiao(ficheiro)
     aprovado = _ler_publicacao_aprovada(ficheiro)
-    identificador_ficheiro = Path(ficheiro).as_posix()
-    if identificador_ficheiro.startswith("memoria/"):
-        identificador_ficheiro = identificador_ficheiro[len("memoria/"):]
     video_url = str(aprovado.get("video_url") or "")
     parsed_video = urlparse(str(video_url))
-    if parsed_video.scheme != "https" or not parsed_video.netloc:
-        raise ValueError("O guião aprovado ainda não tem um URL HTTPS de vídeo MP4 renderizado.")
+    if (
+        parsed_video.scheme.lower() != "https"
+        or not parsed_video.netloc
+        or not parsed_video.path.lower().endswith(".mp4")
+    ):
+        raise ValueError(
+            "O guião aprovado precisa de um URL HTTPS de vídeo MP4 renderizado."
+        )
 
     canal = next((c for c in listar_canais() if c["id"] == canal_id), None)
     if canal is None or canal["desligado"] or canal["bloqueado"]:

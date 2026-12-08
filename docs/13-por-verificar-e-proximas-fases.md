@@ -40,11 +40,11 @@ Não se deve abrir nem clicar em links de afiliado; confirma-se a validade pela 
 |---|---|
 | 3 | Site e loja versão 2 existentes; domínio próprio por decidir |
 | 4 | Skills, motor Tool Calling, permissões e ferramentas locais implementados; agentes ainda não têm todos um fluxo de trabalho autónomo próprio |
-| 5 | Storyboard e cliente Buffer preparados; aprovação humana obrigatória; falta renderizador de vídeo e associação de URL de MP4 |
+| 5 | Storyboard e cliente Buffer preparados com revalidação de conformidade, deduplicação e limites do X; falta renderizador de vídeo e associação de URL de MP4 |
 | 6 | Workflow existente preservado; não foi ligado à publicação Buffer nesta alteração |
 
 ## Bloqueio de publicação
-O storyboard não cria um MP4. A ferramenta Buffer recusa agendar sem um registo de aprovação separado do dono em `memoria/aprovacoes_dono/`, um guião conforme e um URL HTTPS de vídeo. A escolha de renderizador e alojamento gratuito continua por verificar; não se inventou uma integração nem se alterou o workflow.
+O storyboard não cria um MP4. A ferramenta Buffer recusa agendar sem um guião aprovado pela Conformidade, uma nova validação determinística e um URL HTTPS terminado em `.mp4`. A escolha de renderizador e alojamento gratuito continua por verificar; não se inventou uma integração nem se alterou o workflow.
 
 ## Risco: agendamento parado
 O GitHub pode desligar fluxos agendados em repositórios públicos sem atividade durante muito tempo. Como a empresa grava memória todos os dias, deve manter-se ativa. **[VERIFICAR]**.

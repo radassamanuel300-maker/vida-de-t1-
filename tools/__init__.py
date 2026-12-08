@@ -106,13 +106,13 @@ TOOLS_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "buffer_publicar_aprovado",
-            "description": "Agenda no Buffer apenas uma publicação explicitamente aprovada pelo dono.",
+            "description": "Agenda no Buffer um guião aprovado pela Conformidade, após revalidação e validação do vídeo MP4.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "ficheiro": {
                         "type": "string",
-                        "description": "Caminho relativo a memoria/, por exemplo aprovacoes_dono/AAAA-MM-DD.json.",
+                        "description": "Caminho relativo a memoria/, por exemplo guioes/AAAA-MM-DD.json.",
                     },
                     "canal_id": {"type": "string"},
                     "agendado_para": {"type": "string"},

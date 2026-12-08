@@ -28,50 +28,89 @@ class BufferTest(unittest.TestCase):
             guiao["video_url"] = video_url
         return guiao
 
-    def test_nao_contacta_buffer_sem_video_renderizado(self):
+    def test_nao_contacta_buffer_sem_url_mp4(self):
         with patch.object(
             buffer,
             "ler_memoria",
-            side_effect=[
-                json.dumps({
-                    "aprovado_pelo_dono": True,
-                    "ficheiro_guiao": "guioes/hoje.json",
-                }),
-                json.dumps(self._aprovado()),
-            ],
+            return_value=json.dumps(self._aprovado()),
         ), patch.object(buffer, "listar_canais") as listar:
             with self.assertRaisesRegex(ValueError, "MP4"):
-                buffer.publicar_aprovado("aprovacoes_dono/hoje.json", "canal")
+                buffer.publicar_aprovado("guioes/hoje.json", "canal")
         listar.assert_not_called()
 
-    def test_nao_agenda_sem_aprovacao_explicita_do_dono(self):
+    def test_nao_agenda_guiao_nao_aprovado_pela_conformidade(self):
+        guiao = self._aprovado()
+        guiao["estado"] = "pendente"
         with patch.object(
             buffer,
             "ler_memoria",
-            return_value=json.dumps({
-                "aprovado_pelo_dono": False,
-                "ficheiro_guiao": "guioes/hoje.json",
-            }),
+            return_value=json.dumps(guiao),
         ):
             with self.assertRaises(PermissionError):
-                buffer.publicar_aprovado("aprovacoes_dono/hoje.json", "canal")
+                buffer.publicar_aprovado("guioes/hoje.json", "canal")
 
-    def test_nao_aceita_guiao_como_aprovacao_do_dono(self):
+    def test_nao_aceita_ficheiro_fora_de_memoria_guioes(self):
         with patch.object(buffer, "ler_memoria") as ler:
             with self.assertRaises(PermissionError):
-                buffer.publicar_aprovado("guioes/hoje.json", "canal")
+                buffer.publicar_aprovado("../site/guiao.json", "canal")
         ler.assert_not_called()
 
-    def test_aprovacao_nao_pode_apontar_fora_da_pasta_de_guioes(self):
+    def test_veto_deterministico_impede_contacto_com_buffer(self):
+        guiao = self._aprovado("https://cdn.example/video.mp4")
+        guiao["titulo"] = "Poupa 20 euros"
         with patch.object(
             buffer,
             "ler_memoria",
-            return_value=json.dumps({
-                "aprovado_pelo_dono": True,
-                "ficheiro_guiao": "../site/produtos.json",
-            }),
-        ), self.assertRaises(PermissionError):
-            buffer._ler_publicacao_aprovada("aprovacoes_dono/hoje.json")
+            return_value=json.dumps(guiao),
+        ), patch.object(buffer, "listar_canais") as listar:
+            with self.assertRaisesRegex(PermissionError, "Veto da Conformidade"):
+                buffer.publicar_aprovado("memoria/guioes/hoje.json", "canal")
+        listar.assert_not_called()
+
+    def test_agenda_guiao_conforme_com_video_mp4(self):
+        guiao = self._aprovado("https://cdn.example/video.mp4")
+        with patch.object(
+            buffer, "ler_memoria", return_value=json.dumps(guiao)
+        ), patch.object(
+            buffer,
+            "listar_canais",
+            return_value=[{
+                "id": "canal",
+                "desligado": False,
+                "bloqueado": False,
+                "rede": "instagram",
+            }],
+        ), patch.object(
+            buffer,
+            "_reservar_publicacao",
+            return_value=0,
+        ) as reservar, patch.object(
+            buffer, "_graphql", return_value={"createPost": {"__typename": "PostActionSuccess"}}
+        ) as graphql, patch.object(buffer, "_confirmar_publicacao") as confirmar:
+            resultado = buffer.publicar_aprovado("guioes/hoje.json", "canal")
+
+        self.assertTrue(resultado["agendado"])
+        self.assertEqual(reservar.call_args.args[0], "guioes/hoje.json")
+        graphql.assert_called_once()
+        self.assertEqual(
+            graphql.call_args.args[1]["input"]["assets"][0]["video"]["url"],
+            "https://cdn.example/video.mp4",
+        )
+        confirmar.assert_called_once_with(0)
+
+    def test_url_de_video_exige_https_e_extensao_mp4(self):
+        for url in (
+            "http://cdn.example/video.mp4",
+            "https://cdn.example/video.mov",
+        ):
+            with self.subTest(url=url), patch.object(
+                buffer,
+                "ler_memoria",
+                return_value=json.dumps(self._aprovado(url)),
+            ), patch.object(buffer, "listar_canais") as listar:
+                with self.assertRaisesRegex(ValueError, "HTTPS.*MP4"):
+                    buffer.publicar_aprovado("guioes/hoje.json", "canal")
+                listar.assert_not_called()
 
     def test_limite_x_permite_um_link_apos_dois_posts_sem_link(self):
         with tempfile.TemporaryDirectory() as temporario:
@@ -86,6 +125,15 @@ class BufferTest(unittest.TestCase):
                 self.assertEqual((dados["x_total"], dados["x_com_link"]), (3, 1))
                 with self.assertRaises(PermissionError):
                     buffer._reservar_publicacao("guioes/b.json", "x", "twitter", True)
+
+    def test_deduplica_o_mesmo_guiao_no_mesmo_canal(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            with patch.object(buffer, "MEMORIA", Path(temporario)):
+                buffer._reservar_publicacao("guioes/hoje.json", "canal", "instagram", False)
+                with self.assertRaisesRegex(PermissionError, "já foi submetido"):
+                    buffer._reservar_publicacao(
+                        "guioes/hoje.json", "canal", "instagram", False
+                    )
 
 
 if __name__ == "__main__":

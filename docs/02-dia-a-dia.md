@@ -11,7 +11,7 @@ Este é o ciclo pretendido. O workflow diário existente não foi alterado nesta
 6. O **Diretor de Arte** prepara quatro batidas visuais 9:16, com cerca de 30 segundos.
 7. A **Conformidade** veta números não verificados, preços, alegações pessoais e falta de avisos.
 8. O **Editor de Vídeo** ainda precisa de um renderizador MP4 para concluir o ficheiro.
-9. O dono revê cada guião e regista a aprovação em `memoria/aprovacoes_dono/`; só então o **Gestor de Publicação** pode agendá-lo no Buffer, se tiver vídeo HTTPS associado. No X, no máximo um post com link em cada três.
+9. O **Gestor de Publicação** agenda no Buffer guiões aprovados pela Conformidade, após revalidação determinística e confirmação do URL HTTPS de MP4. A ferramenta aplica a deduplicação e, no X, no máximo um post com link em cada três.
 10. A memória e as lições são atualizadas (`memoria/`).
 11. Se um passo falhar três vezes, regista a lição e pára esse passo; não repete indefinidamente.
 
@@ -29,9 +29,6 @@ Este é o ciclo pretendido. O workflow diário existente não foi alterado nesta
 - Nenhum vídeo parecido com os dos últimos 7 dias: varia guião, imagem e ritmo.
 
 ## O que o dono faz
-Rever os guiões do dia e criar um registo separado em
-`memoria/aprovacoes_dono/` para cada publicação que aprovar. O registo tem
-de indicar `aprovado_pelo_dono: true` e o caminho do guião. Um estado
-“aprovado” pela Conformidade não substitui esta decisão humana. O workflow
-diário ainda não agenda no Buffer; a publicação também depende de um MP4
-renderizado e de um URL HTTPS.
+Não aprova posts nem cria ficheiros diários. As tarefas pontuais de contas,
+identidade e escolha de um renderizador gratuito ficam em
+`PENDENTE_HUMANO.md`.

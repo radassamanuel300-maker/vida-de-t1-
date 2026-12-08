@@ -13,7 +13,7 @@
 ## Buffer
 A API pública documentada usa GraphQL no endpoint `https://api.buffer.com` e autenticação Bearer. O cliente do projeto lista canais e agenda posts originais; não implementa respostas, gostos ou mensagens automáticas. **[VERIFICAR com a conta]** os limites atuais do plano e os canais realmente ligados. O Instagram pode exigir uma Página do Facebook ligada: se pedir, cria uma só para essa ligação, sem publicar nela.
 
-O Gestor só agenda uma publicação com aprovação humana explícita: o dono cria um ficheiro separado em `memoria/aprovacoes_dono/`, com `aprovado_pelo_dono: true` e o caminho para o guião. O guião também tem de estar aprovado pela Conformidade e ter um vídeo renderizado num URL HTTPS. Os agentes não têm permissão para escrever na pasta de aprovações. O storyboard, por si só, não é um vídeo. No X, o código limita posts com link a no máximo um em cada três.
+O Gestor agenda diretamente os guiões em `memoria/guioes/` cujo estado é aprovado pela Conformidade. Antes de enviar, o cliente volta a executar `tools/conformidade.py` e exige um URL HTTPS cujo caminho termina em `.mp4`. Também impede a repetição do mesmo guião no mesmo canal e limita links no X a, no máximo, um em cada três publicações.
 
 ## Regras do X
 - Agendar posts originais pelo Buffer é aceite.

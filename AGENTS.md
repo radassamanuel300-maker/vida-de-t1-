@@ -31,8 +31,8 @@ Nunca enviar chaves nem dados pessoais nos pedidos (os modelos grátis
 podem guardar os prompts): só guiões e textos públicos.
 
 Programador é o único cargo com a ferramenta AliExpress. O Gestor de
-Publicação só usa Buffer e apenas agenda guião aprovado pela Conformidade,
-com um registo separado de aprovação explícita do dono.
+Publicação só usa Buffer e agenda guiões aprovados pela Conformidade depois
+de revalidar as regras de conformidade e confirmar o vídeo MP4.
 Roteirista e Humanizador só têm ferramentas de memória. A Conformidade tem
 veto determinístico; `memoria/PAUSA` impede a execução e não pode ser
 alterado por agentes.

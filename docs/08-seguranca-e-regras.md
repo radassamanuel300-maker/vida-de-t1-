@@ -34,8 +34,8 @@ Qualquer pessoa pode ler o código e a estratégia, mas não as chaves. Por isso
 
 ## Ferramentas por cargo
 - O motor lê a Skill e filtra schemas com a matriz `agentes/comum/permissoes.py`; o executor aplica a mesma matriz.
-- O Programador é o único cargo com AliExpress. O Gestor só acede ao Buffer; antes de publicar, exige aprovação separada do dono, revalidação da Conformidade e vídeo HTTPS.
-- Os agentes não podem escrever em `memoria/aprovacoes_dono/`. O dono cria ali um registo explícito para cada publicação que autorizar.
+- O Programador é o único cargo com AliExpress. O Gestor só acede ao Buffer; antes de agendar, exige guião aprovado, revalidação determinística da Conformidade e URL HTTPS de MP4.
+- O Buffer deduplica guiões por canal e aplica o limite de posts com link no X.
 - `memoria/PAUSA` bloqueia o motor e não pode ser alterado por ferramentas de agente.
 - A Conformidade bloqueia moeda, percentagens, números sem fonte, alegações de experiência pessoal e falta dos avisos de afiliado/IA.
 

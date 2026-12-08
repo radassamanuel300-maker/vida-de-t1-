@@ -9,15 +9,15 @@
 ## Como funciona, em simples
 1. Os agentes escolhem temas e preparam guiões e storyboards curtos.
 2. A Conformidade aplica um veto antes de qualquer publicação.
-3. O dono revê cada guião e regista a sua aprovação separadamente. Depois, o
-   Gestor de Publicação pode agendar no Instagram, TikTok e X pelo Buffer,
-   mas só com um vídeo renderizado e associado ao guião aprovado.
+3. O Gestor de Publicação agenda no Instagram, TikTok e X pelo Buffer apenas
+   guiões aprovados pela Conformidade, novamente validados e associados a
+   vídeos MP4 renderizados.
 4. Alguns vídeos levam um link de afiliado (1 a 2 em cada 5).
 5. O link leva ao site (página `/links`) e depois aos produtos.
 6. A AliExpress regista as vendas. Os agentes leem as comissões e ajustam a estratégia.
 
 ## Princípios
-- **Autonomia:** o motor, as permissões e as ferramentas estão implementados. A aprovação humana é obrigatória; a publicação integral também depende de renderização de vídeo e não é alegada como concluída.
+- **Autonomia:** os agentes preparam e validam as publicações; o Buffer aplica as verificações determinísticas, a deduplicação e os limites de frequência antes de agendar.
 - **Orçamento zero:** só ferramentas grátis e sem cartão.
 - **Honestidade:** nunca inventar preços, descontos, links ou "eu testei". Aviso de afiliado sempre visível. Conteúdo feito com IA identificado onde for exigido.
 - **Aprender sozinha:** quando algo falha, a empresa tenta outra maneira (ficheiro 11).

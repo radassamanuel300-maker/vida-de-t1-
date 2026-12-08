@@ -14,7 +14,7 @@ implementações específicas sob `agentes/ceo/`, `agentes/conteudo/` e
 | 4 | Humanizador | `humanizador` | Faz o texto soar a pessoa, não a máquina |
 | 5 | Diretor de Arte | `diretor-arte` | Mantém o estilo flat 2D e prepara o storyboard |
 | 6 | Editor de Vídeo | `editor-video` | Prepara a edição; o renderizador ainda falta |
-| 7 | Gestor de Publicação | `gestor-publicacao` | Agenda apenas publicação aprovada pelo dono com vídeo renderizado |
+| 7 | Gestor de Publicação | `gestor-publicacao` | Agenda publicações conformes com vídeo renderizado |
 | 8 | Analista | `analista` | Lê métricas e escreve o relatório semanal |
 | 9 | Conformidade | `conformidade` | Verifica avisos, regras e links antes de publicar |
 | 10 | Diretor de Receita | `diretor-receita` | Metas de dinheiro, comissões e funil |
@@ -37,9 +37,9 @@ implementações específicas sob `agentes/ceo/`, `agentes/conteudo/` e
 
 **Radar de Tendências e Épocas.** Organiza sugestões e calendário sazonal a partir de dados registados. A pesquisa web ainda não está integrada como ferramenta; tendências por verificar não são tratadas como factos.
 
-**Conformidade.** Tem veto local e também revê factos. O Buffer volta a executar o veto antes de agendar; o estado aprovado pela Conformidade não substitui a aprovação explícita do dono.
+**Conformidade.** Tem veto local e também revê factos. O Buffer volta a executar a validação determinística antes de agendar, mesmo quando o estado do guião é aprovado.
 
-**Gestor de Publicação.** Só tem acesso ao Buffer. Pode listar os canais Instagram, TikTok e X e agendar apenas publicações com registo separado em `memoria/aprovacoes_dono/`, marcado pelo dono, e guião validado; não há ferramenta de respostas automáticas. No X, o contador conservador impede mais de um post com link em cada três.
+**Gestor de Publicação.** Só tem acesso ao Buffer. Pode listar os canais Instagram, TikTok e X e agendar guiões aprovados pela Conformidade com um URL HTTPS de MP4; o Buffer aplica deduplicação e limites do X. Não há ferramenta de respostas automáticas.
 
 **Diretor de Soluções.** Percorre a escada de soluções (ficheiro 11) e regista o que aprendeu em `memoria/licoes.md`.
 

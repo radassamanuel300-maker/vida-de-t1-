@@ -39,11 +39,6 @@ class PermissoesTest(unittest.TestCase):
         for identificador in permissoes.cargos():
             with self.subTest(cargo=identificador):
                 self.assertTrue((raiz / "skills" / identificador / "SKILL.md").is_file())
-                with self.assertRaises(PermissionError):
-                    permissoes.validar_escrita_memoria(
-                        identificador,
-                        "aprovacoes_dono/hoje.json",
-                    )
         permissoes.validar_escrita_memoria("Roteirista", "guioes/hoje.json")
         with self.assertRaises(PermissionError):
             permissoes.validar_escrita_memoria("Roteirista", "estrategia.json")
