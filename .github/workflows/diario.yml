@@ -30,13 +30,20 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: python -m agentes.ceo.ceo
 
+      - name: Texto do dia (guião, voz e conformidade)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python -m agentes.conteudo.ciclo
+
       - name: Guardar memoria
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add memoria/
-          git diff --cached --quiet || git commit -m "CEO: decisão do dia (automático)"
+          git diff --cached --quiet || git commit -m "Diário: decisão do CEO e guião (automático)"
           git pull --rebase origin main
           git push
 
