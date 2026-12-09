@@ -1,6 +1,7 @@
 """Cliente mínimo da API GraphQL do Buffer; sem respostas ou interações automáticas."""
 
 import json
+import hashlib
 import os
 import urllib.error
 import urllib.request
@@ -179,14 +180,25 @@ def _ler_contagem_x():
     }
 
 
-def _reservar_publicacao(ficheiro, canal, rede, com_link):
+def calcular_hash_publicacao(texto, video_url):
+    """Hash estável da versão efetivamente enviada ao canal."""
+    conteudo = json.dumps(
+        [str(texto).strip(), str(video_url).strip()],
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(conteudo).hexdigest()
+
+
+def _reservar_publicacao(ficheiro, canal, rede, com_link, hash_conteudo):
     caminho = MEMORIA / "publicacoes.json"
     dados = _ler_contagem_x()
     if any(
-        registo.get("ficheiro") == ficheiro and registo.get("canal_id") == canal
+        registo.get("canal_id") == canal
+        and registo.get("hash_conteudo") == hash_conteudo
         for registo in dados["submissoes"]
     ):
-        raise PermissionError("Este guião já foi submetido a este canal.")
+        return None
     if rede == "twitter":
         if com_link and (dados["x_com_link"] + 1) / (dados["x_total"] + 1) > (1 / 3):
             raise PermissionError("Limite do X: no máximo um post com link em cada três.")
@@ -198,6 +210,7 @@ def _reservar_publicacao(ficheiro, canal, rede, com_link):
         "canal_id": canal,
         "rede": rede,
         "estado": "pendente",
+        "hash_conteudo": hash_conteudo,
     })
     caminho.write_text(json.dumps(dados, indent=2) + "\n", encoding="utf-8")
     return len(dados["submissoes"]) - 1
@@ -261,9 +274,18 @@ def publicar_aprovado(ficheiro, canal_id, agendado_para=None):
         "schedulingType": "automatic",
         "dueAt": data.astimezone(timezone.utc).isoformat(),
     }
+    hash_conteudo = calcular_hash_publicacao(texto, video_url)
     submissao = _reservar_publicacao(
-        identificador_ficheiro, canal_id, rede, com_link
+        identificador_ficheiro, canal_id, rede, com_link, hash_conteudo
     )
+    if submissao is None:
+        return {
+            "agendado": True,
+            "idempotente": True,
+            "rede": rede,
+            "estado": "ja_submetido",
+            "hash_conteudo": hash_conteudo,
+        }
     resultado = _graphql(_MUTATION_POST, {"input": entrada})
     acao = resultado.get("createPost") or {}
     if acao.get("__typename") != "PostActionSuccess":
@@ -276,4 +298,5 @@ def publicar_aprovado(ficheiro, canal_id, agendado_para=None):
         "rede": rede,
         "data": entrada["dueAt"],
         "estado": acao["__typename"],
+        "hash_conteudo": hash_conteudo,
     }

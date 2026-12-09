@@ -15,3 +15,5 @@
 2026-12-09 | Antes de reutilizar um guiao diario, revalidar conformidade; regenerar se reprovado ou com --forcar | Reutilizar qualquer guiao existente do dia | Evitar publicar de novo um guiao de teste invalido; o fluxo novo passa por Roteirista, Humanizador e Conformidade.
 
 2026-12-09 | Aceitar gui?es de 35-70 palavras e tentar ate tres rondas com feedback; ordenar os fornecedores OpenRouter, Gemini, NVIDIA e exigir no minimo 2048 tokens de saida | Manter 50-65 palavras ou tentar NVIDIA antes de Gemini | Acomodar gui?es bons mais curtos, evitar respostas vazias de modelos reasoning e reduzir esperas antes do Gemini.
+
+2026-12-09 | Deduplicar publicacoes Buffer por canal e hash SHA-256 do texto enviado junto ao URL do video | Deduplicar pelo nome diario do ficheiro | Permite nova versao no mesmo dia e torna o replay exato idempotente, sem bloquear os restantes canais.

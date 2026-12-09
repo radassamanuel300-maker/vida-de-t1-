@@ -11,6 +11,7 @@ from unittest.mock import patch
 from agentes.ceo import ceo
 from agentes.conteudo import gestor_publicacao
 from tools import video_render
+from tools import buffer
 from tools.video_prep import preparar_storyboard
 
 
@@ -26,6 +27,58 @@ class _RespostaHTTP:
 
 
 class FluxoDiarioE2ETest(unittest.TestCase):
+    def test_publicar_continua_apos_canal_ja_submetido_e_reexecucao_e_idempotente(self):
+        with tempfile.TemporaryDirectory() as nome:
+            raiz = Path(nome)
+            memoria = raiz / "memoria"
+            (memoria / "guioes").mkdir(parents=True)
+            dia = datetime.now(timezone.utc).date().isoformat()
+            caminho = memoria / "guioes" / f"{dia}.json"
+            url = f"https://example.github.io/vida-de-t1-/videos/{dia}.mp4"
+            guiao = {
+                "id": dia,
+                "estado": "aprovado",
+                "com_afiliado": False,
+                "titulo": "Dicas para a casa",
+                "linhas": ["Uma dica simples para organizar a casa."],
+                "legenda": "Versão nova do vídeo.",
+                "url_video": url,
+            }
+            caminho.write_text(json.dumps(guiao), encoding="utf-8")
+            hash_antigo = buffer.calcular_hash_publicacao("versao antiga", url)
+            hash_novo = buffer.calcular_hash_publicacao(guiao["legenda"], url)
+            self.assertNotEqual(hash_antigo, hash_novo)
+            hashes_submetidos = {("canal-a", hash_novo)}
+            chamadas = []
+
+            def publicar(_ficheiro, canal_id):
+                chamadas.append(canal_id)
+                atual = buffer.calcular_hash_publicacao(guiao["legenda"], url)
+                chave = (canal_id, atual)
+                if chave in hashes_submetidos:
+                    return {"agendado": True, "idempotente": True, "estado": "ja_submetido"}
+                hashes_submetidos.add(chave)
+                return {"agendado": True, "estado": "PostActionSuccess"}
+
+            canais = [
+                {"id": "canal-a", "rede": "instagram", "desligado": False, "bloqueado": False},
+                {"id": "canal-b", "rede": "tiktok", "desligado": False, "bloqueado": False},
+            ]
+            with patch.object(ceo, "MEM", memoria), patch.object(
+                ceo, "_ficheiro_guiao_hoje", return_value=(dia, caminho)
+            ), patch.object(ceo, "verificar_mp4_http_200", return_value=200), patch.object(
+                gestor_publicacao, "listar_canais", return_value=canais
+            ), patch.object(gestor_publicacao, "publicar", side_effect=publicar), patch(
+                "builtins.print"
+            ), patch.dict(os.environ, {"SITE_BASE_URL": "https://example.github.io/vida-de-t1-"}):
+                self.assertEqual(ceo.publicar(), 0)
+                primeira_ronda = list(chamadas)
+                chamadas.clear()
+                self.assertEqual(ceo.publicar(), 0)
+
+            self.assertEqual(primeira_ronda, ["canal-a", "canal-b"])
+            self.assertEqual(chamadas, ["canal-a", "canal-b"])
+
     def test_gerar_depois_publicar_com_servicos_externos_simulados(self):
         with tempfile.TemporaryDirectory() as nome:
             raiz = Path(nome)

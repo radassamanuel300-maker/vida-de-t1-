@@ -122,20 +122,47 @@ class BufferTest(unittest.TestCase):
                     json.dumps({"x_total": 2, "x_com_link": 0, "submissoes": []}),
                     encoding="utf-8",
                 )
-                buffer._reservar_publicacao("guioes/a.json", "x", "twitter", True)
+                buffer._reservar_publicacao("guioes/a.json", "x", "twitter", True, "hash-a")
                 dados = json.loads(ficheiro.read_text(encoding="utf-8"))
                 self.assertEqual((dados["x_total"], dados["x_com_link"]), (3, 1))
                 with self.assertRaises(PermissionError):
-                    buffer._reservar_publicacao("guioes/b.json", "x", "twitter", True)
+                    buffer._reservar_publicacao("guioes/b.json", "x", "twitter", True, "hash-b")
 
-    def test_deduplica_o_mesmo_guiao_no_mesmo_canal(self):
+    def test_mesma_versao_no_canal_e_nova_versao_no_mesmo_dia(self):
         with tempfile.TemporaryDirectory() as temporario:
             with patch.object(buffer, "MEMORIA", Path(temporario)):
-                buffer._reservar_publicacao("guioes/hoje.json", "canal", "instagram", False)
-                with self.assertRaisesRegex(PermissionError, "já foi submetido"):
-                    buffer._reservar_publicacao(
-                        "guioes/hoje.json", "canal", "instagram", False
-                    )
+                buffer._reservar_publicacao("guioes/hoje.json", "canal", "instagram", False, "hash-a")
+                self.assertIsNone(buffer._reservar_publicacao(
+                    "guioes/hoje.json", "canal", "instagram", False, "hash-a"
+                ))
+                self.assertEqual(buffer._reservar_publicacao(
+                    "guioes/hoje.json", "canal", "instagram", False, "hash-b"
+                ), 1)
+
+    def test_reexecucao_identica_e_idempotente_sem_chamar_api(self):
+        guiao = self._aprovado("https://cdn.example/video.mp4")
+        with tempfile.TemporaryDirectory() as temporario:
+            with patch.object(buffer, "MEMORIA", Path(temporario)), patch.object(
+                buffer, "ler_memoria", return_value=json.dumps(guiao)
+            ), patch.object(
+                buffer, "listar_canais", return_value=[{
+                    "id": "canal", "desligado": False, "bloqueado": False,
+                    "rede": "instagram",
+                }]
+            ), patch.object(
+                buffer, "_graphql", return_value={"createPost": {"__typename": "PostActionSuccess"}}
+            ) as graphql:
+                first = buffer.publicar_aprovado("guioes/hoje.json", "canal")
+                second = buffer.publicar_aprovado("guioes/hoje.json", "canal")
+        self.assertTrue(first["agendado"])
+        self.assertTrue(second["idempotente"])
+        self.assertEqual(second["estado"], "ja_submetido")
+        graphql.assert_called_once()
+
+    def test_hash_da_publicacao_inclui_texto_e_url_video(self):
+        original = buffer.calcular_hash_publicacao("legenda", "https://cdn/a.mp4")
+        self.assertNotEqual(original, buffer.calcular_hash_publicacao("legenda nova", "https://cdn/a.mp4"))
+        self.assertNotEqual(original, buffer.calcular_hash_publicacao("legenda", "https://cdn/b.mp4"))
 
 
 if __name__ == "__main__":

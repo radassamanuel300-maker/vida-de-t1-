@@ -280,6 +280,12 @@ def publicar():
         raise RuntimeError("Não há canais Buffer ativos e permitidos para publicar.")
     for canal in canais:
         resultado = gestor_publicacao.publicar(f"guioes/{dia}.json", canal["id"])
+        if resultado.get("idempotente") or resultado.get("estado") == "ja_submetido":
+            print(
+                f"Aviso Buffer ({canal['rede']}): esta versão já foi submetida; "
+                "a continuar para os restantes canais."
+            )
+            continue
         print(f"Buffer ({canal['rede']}): {resultado['estado']}")
     return 0
 

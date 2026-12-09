@@ -20,3 +20,5 @@
 - 2026-12-09: removidos o guiao, MP4 e SRT de teste do dia. O ciclo agora revalida guioes aprovados, regenera os reprovados e respeita --forcar; Roteirista e Humanizador produzem quatro frases com 35-70 palavras e sem numeros/medidas por extenso. 44 testes e compileall passaram.
 
 - 2026-12-09: gui?es agora aceitam 35-70 palavras; o ciclo tenta ate tres rondas e passa motivos entre tentativas. O router for?a max_tokens minimo 2048 e usa ordem OpenRouter, Gemini, NVIDIA. O passo do workflow verifica ffmpeg antes de instalar.
+
+- 2026-12-09: Buffer deduplica por canal e SHA-256 do texto efetivamente enviado mais URL do MP4; replay identico retorna resultado idempotente. CEO avisa e continua pelos outros canais. Testes offline cobrem video novo no mesmo dia e replay identico.

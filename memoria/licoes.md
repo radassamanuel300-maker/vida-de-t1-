@@ -20,3 +20,5 @@
 
 - 2026-12-09 | Modelos devolveram resposta vazia com orcamento de tokens curto e o ciclo desistia apos duas rondas | Aumentado max_tokens efetivo para pelo menos 2048, Gemini antecede NVIDIA e o ciclo passa feedback em ate tres tentativas | Testes cobrem limite minimo, ordem, aceita??o de 39 palavras e feedback nas tres rondas | Nao deixar defaults menores numa chamada reduzir o limite minimo comum.
 - 2026-12-09 | Falha na etapa CEO publicar | publicar | Parou sem repetição automática | Este guião já foi submetido a este canal.
+
+- 2026-12-09 | Falha de deduplicacao Buffer com guiao diario regenerado | Guardar SHA-256 do texto enviado e URL do MP4 por canal; replay identico devolve ja_submetido como sucesso idempotente | Testes verificam novo hash no mesmo dia, replay sem segunda chamada externa e continuidade nos restantes canais | Nome de ficheiro com data nao identifica uma versao do conteudo.
