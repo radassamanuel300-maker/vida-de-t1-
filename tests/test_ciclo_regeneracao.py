@@ -26,7 +26,8 @@ class CicloRegeneracaoTest(unittest.TestCase):
         }
         self.guiao_valido["storyboard"] = preparar_storyboard(self.guiao_valido)
 
-    def _executar(self, guiao_anterior, forcar=False):
+    def _executar(self, guiao_anterior, forcar=False, revisoes=None):
+        revisoes = list(revisoes or [])
         with tempfile.TemporaryDirectory() as nome:
             memoria = Path(nome) / "memoria"
             guioes = memoria / "guioes"
@@ -54,6 +55,8 @@ class CicloRegeneracaoTest(unittest.TestCase):
 
             def revisar(_guiao, _tarefa, _produto):
                 chamadas.append(("conformidade", None))
+                if revisoes:
+                    return revisoes.pop(0)
                 return True, [], "conformidade-mock"
 
             with patch.object(ciclo, "MEM", memoria), patch.object(
@@ -87,7 +90,7 @@ class CicloRegeneracaoTest(unittest.TestCase):
         self.assertTrue(any("palavras" in motivo or "numero" in motivo or "medida" in motivo for motivo in chamadas[0][1]))
         self.assertEqual(guardado["estado"], "aprovado")
         self.assertEqual(len(guardado["linhas"]), 4)
-        self.assertTrue(50 <= sum(len(line.split()) for line in guardado["linhas"]) <= 65)
+        self.assertTrue(35 <= sum(len(line.split()) for line in guardado["linhas"]) <= 70)
         self.assertFalse(any("dez centimetros" in line.lower() for line in guardado["linhas"]))
 
     def test_forcar_regenera_guiao_existente_ainda_valido(self):
@@ -97,6 +100,21 @@ class CicloRegeneracaoTest(unittest.TestCase):
         self.assertEqual([chamada[0] for chamada in chamadas], ["roteirista", "humanizador", "conformidade"])
         self.assertEqual(guardado["estado"], "aprovado")
         self.assertIn("do zero", chamadas[0][1][0])
+
+    def test_tenta_tres_rondas_e_envia_cada_motivo_ao_roteirista(self):
+        antigo = {**self.guiao_valido, "estado": "rejeitado", "com_afiliado": False}
+        revisoes = [
+            (False, ["primeiro motivo"], "conf-1"),
+            (False, ["segundo motivo"], "conf-2"),
+            (True, [], "conf-3"),
+        ]
+        resultado, chamadas, guardado = self._executar(antigo, revisoes=revisoes)
+        chamadas_roteiro = [chamada[1] for chamada in chamadas if chamada[0] == "roteirista"]
+        self.assertEqual(resultado, 0)
+        self.assertEqual(len(chamadas_roteiro), 3)
+        self.assertIn("primeiro motivo", chamadas_roteiro[1])
+        self.assertIn("segundo motivo", chamadas_roteiro[2])
+        self.assertEqual(len(guardado["rondas"]), 3)
 
 
 if __name__ == "__main__":

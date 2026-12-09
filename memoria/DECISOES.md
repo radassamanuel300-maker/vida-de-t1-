@@ -13,3 +13,5 @@
 
 2026-12-09 | Gerar quatro imagens com Pollinations sem chave; usar NVIDIA FLUX somente quando houver licenca de producao confirmada e fallback local se os servicos falharem | Usar NVIDIA API Trial em producao | Evitar custos e respeitar os termos do servico; animacoes e legendas ficam em ffmpeg, sem texto desenhado nas imagens base.
 2026-12-09 | Antes de reutilizar um guiao diario, revalidar conformidade; regenerar se reprovado ou com --forcar | Reutilizar qualquer guiao existente do dia | Evitar publicar de novo um guiao de teste invalido; o fluxo novo passa por Roteirista, Humanizador e Conformidade.
+
+2026-12-09 | Aceitar gui?es de 35-70 palavras e tentar ate tres rondas com feedback; ordenar os fornecedores OpenRouter, Gemini, NVIDIA e exigir no minimo 2048 tokens de saida | Manter 50-65 palavras ou tentar NVIDIA antes de Gemini | Acomodar gui?es bons mais curtos, evitar respostas vazias de modelos reasoning e reduzir esperas antes do Gemini.

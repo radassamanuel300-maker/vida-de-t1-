@@ -1,4 +1,4 @@
-"""Ciclo de texto do dia: Roteirista -> Humanizador -> Conformidade (ate 2 rondas).
+"""Ciclo de texto do dia: Roteirista -> Humanizador -> Conformidade (ate 3 rondas).
 Le memoria/tarefas_hoje.json (do CEO). Escreve memoria/guioes/AAAA-MM-DD.json.
 Estados: aprovado (pronto para a fase seguinte) ou rejeitado (fica registado em licoes.md)."""
 import sys
@@ -62,19 +62,29 @@ def main(forcar=False):
         print(f"Guiao de {dia} invalido; vou regenerar: {'; '.join(feedback)[:240]}")
 
     historico = []
-    for ronda in (1, 2):
+    guiao = None
+    aprovado, motivos = False, []
+    m_rot = m_hum = m_conf = ""
+    alteracoes, avisos = [], []
+    for ronda in range(1, 4):
         try:
             guiao, m_rot = roteirista.gerar(tarefa, produto, feedback)
             guiao, m_hum, alteracoes = humanizador.humanizar(guiao, produto)
             guiao["storyboard"] = diretor_arte.preparar_storyboard(guiao)
             guiao, aprovado, motivos, m_conf, avisos = conformidade.rever(guiao, tarefa, produto)
         except (RuntimeError, ValueError, KeyError, TypeError) as exc:
-            print(f"Ronda {ronda}: sem resultado ({str(exc)[:200]}). Nada guardado.")
-            return 1
+            motivos = [f"falha tecnica na ronda {ronda}: {type(exc).__name__}"]
+            historico.append({"ronda": ronda, "aprovado": False, "motivos": motivos})
+            feedback = motivos
+            print(f"Ronda {ronda}: falha tecnica ({type(exc).__name__}); vou tentar novamente.")
+            continue
         historico.append({"ronda": ronda, "aprovado": aprovado, "motivos": motivos})
         if aprovado:
             break
         feedback = motivos
+    if guiao is None:
+        print("As tres rondas falharam antes de produzir um guiao.")
+        return 1
     estado = "aprovado" if aprovado else "rejeitado"
     storyboard = guiao.get("storyboard") if aprovado else None
     texto.gravar_json(caminho, {
@@ -87,7 +97,7 @@ def main(forcar=False):
     })
     if not aprovado:
         with open(MEM / "licoes.md", "a", encoding="utf-8") as ficheiro:
-            ficheiro.write(f"\n- {dia}: guiao rejeitado depois de 2 rondas ({'; '.join(motivos)[:200]}).\n")
+            ficheiro.write(f"\n- {dia}: guiao rejeitado depois de 3 rondas ({'; '.join(motivos)[:200]}).\n")
     print(f"Texto ({estado}) ronda {len(historico)}: {guiao['titulo']} | {texto.contar_palavras(guiao['linhas'])} palavras | modelos: {m_rot} / {m_hum or '-'} / {m_conf or '-'}")
     return 0 if aprovado else 1
 

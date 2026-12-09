@@ -14,7 +14,7 @@ def humanizar(guiao, produto=None):
         voz = ""
     pedido = (
         "Humaniza o guião e a legenda em PT-PT sem alterar factos nem acrescentar afirmações. "
-        "Mantém exatamente quatro frases, 50 a 65 palavras no total e até 28 segundos de fala. "
+        "Mantém exatamente quatro frases, 35 a 70 palavras no total e até 28 segundos de fala. "
         "O resultado deve ter zero algarismos e zero números ou medidas por extenso. "
         "Se houver produto, conserva apenas factos sustentados pelo título do produto recebido. "
         "Responde SÓ com JSON com as chaves "
@@ -41,7 +41,7 @@ def humanizar(guiao, produto=None):
         palavras = texto.contar_palavras(linhas)
         if (
             len(linhas) != 4
-            or not 50 <= palavras <= 65
+            or not 35 <= palavras <= 70
             or antes != depois
             or tem_numero_ou_medida(texto_final)
         ):

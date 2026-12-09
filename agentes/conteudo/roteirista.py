@@ -14,7 +14,7 @@ def gerar(tarefa, produto, feedback=None):
         "corrigir_estes_problemas": feedback or [],
     }
     pedido = (
-        "Escreve um guião de 50 a 65 palavras no total, falado em até 28 segundos. "
+        "Escreve um guião de 35 a 70 palavras no total, falado em até 28 segundos. "
         "Usa exatamente quatro frases curtas, uma por cada batida do vídeo. "
         "Não uses algarismos nem números ou medidas por extenso. "
         "Responde SÓ com um objeto JSON com as chaves: "
@@ -37,8 +37,8 @@ def gerar(tarefa, produto, feedback=None):
         raise ValueError("O guião deve ter exatamente quatro frases, uma por batida.")
     palavras = texto.contar_palavras(linhas)
     verificacao = " ".join([str(d.get("titulo") or ""), str(d.get("gancho") or ""), *linhas, str(d.get("legenda") or "")])
-    if not 50 <= palavras <= 65:
-        raise ValueError(f"O guião deve ter 50 a 65 palavras; recebeu {palavras}.")
+    if not 35 <= palavras <= 70:
+        raise ValueError(f"O guião deve ter 35 a 70 palavras; recebeu {palavras}.")
     if tem_numero_ou_medida(verificacao):
         raise ValueError("O guião não pode conter números ou medidas por extenso.")
     tags = [("#" + str(t).strip().lstrip("#")) for t in d.get("hashtags", []) if str(t).strip()][:5]

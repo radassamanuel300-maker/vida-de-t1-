@@ -47,7 +47,7 @@ def executar_agente(
     cargo,
     mensagens,
     temperatura=0.7,
-    max_tokens=1024,
+    max_tokens=2048,
     max_interacoes=_MAX_INTERACOES,
 ):
     """Executa um agente e só lhe expõe as ferramentas permitidas ao seu cargo."""

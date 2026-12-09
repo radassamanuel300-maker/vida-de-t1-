@@ -54,6 +54,7 @@ def _pedir(metodo, url, chave, corpo=None, timeout=60):
 
 def _resposta_modelo(mensagens, temperatura, max_tokens, config, ferramentas=None):
     cfg = config or carregar_config()
+    max_tokens = max(2048, int(max_tokens))
     chaves = [os.environ.get(f["chave"], "").strip() for f in cfg["fornecedores"].values()]
     tentativas = []
 
@@ -110,7 +111,7 @@ def _resposta_modelo(mensagens, temperatura, max_tokens, config, ferramentas=Non
     raise RuntimeError("Todos os modelos falharam: " + " | ".join(tentativas))
 
 
-def completar(mensagens, temperatura=0.7, max_tokens=1024, config=None):
+def completar(mensagens, temperatura=0.7, max_tokens=2048, config=None):
     """Devolve (texto, fornecedor/modelo); mantém a interface dos agentes existentes."""
     resposta, fornecedor_modelo = _resposta_modelo(
         mensagens, temperatura, max_tokens, config
@@ -122,7 +123,7 @@ def completar(mensagens, temperatura=0.7, max_tokens=1024, config=None):
 
 
 def completar_com_ferramentas(
-    mensagens, ferramentas, temperatura=0.7, max_tokens=1024, config=None
+    mensagens, ferramentas, temperatura=0.7, max_tokens=2048, config=None
 ):
     """Devolve a mensagem OpenAI completa e o fornecedor/modelo que respondeu."""
     if not isinstance(ferramentas, list) or not ferramentas:

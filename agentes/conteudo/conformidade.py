@@ -25,8 +25,8 @@ def verificar_codigo(guiao):
     n = texto.contar_palavras(guiao["linhas"])
     if len(guiao.get("linhas", [])) != 4:
         motivos.append("guião deve ter quatro frases, uma por batida")
-    if not 50 <= n <= 65:
-        motivos.append(f"guião com {n} palavras (permitido 50 a 65)")
+    if not 35 <= n <= 70:
+        motivos.append(f"guião com {n} palavras (permitido 35 a 70)")
     if tem_numero_ou_medida(todo):
         motivos.append("guião contém número ou medida por extenso")
     if n / 2.5 > 28:

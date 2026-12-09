@@ -29,6 +29,20 @@ class ConformidadeTest(unittest.TestCase):
         resultado = validar_conteudo(guiao)
         self.assertTrue(resultado["aprovado"], resultado["motivos"])
 
+    def test_aceita_guiao_bom_com_39_palavras(self):
+        guiao = dict(self.guiao)
+        guiao["linhas"] = [
+            "O Mikey observa a sala e encontra formas de organizar cada canto.",
+            "Afasta os moveis da passagem e deixa a luz entrar.",
+            "Usa prateleiras para libertar o chao e guardar objetos.",
+            "Segue para mais ideias praticas para uma casa.",
+        ]
+        guiao["storyboard"] = preparar_storyboard(guiao)
+        palavras = sum(len(linha.split()) for linha in guiao["linhas"])
+        self.assertEqual(palavras, 39)
+        resultado = validar_conteudo(guiao)
+        self.assertTrue(resultado["aprovado"], resultado["motivos"])
+
     def test_bloqueia_numeros_inventados_experiencia_e_temu(self):
         for frase in ("regra dos 15 minutos", "eu testei isto", "Temu"):
             with self.subTest(frase=frase):

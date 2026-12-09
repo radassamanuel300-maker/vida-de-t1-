@@ -111,8 +111,8 @@ def validar_conteudo(conteudo, afiliado=None):
         palavras = sum(len(re.findall(r"\b\w+\b", str(linha))) for linha in linhas)
         if len(linhas) != 4:
             motivos.append("guião deve ter quatro frases, uma por batida")
-        if not 50 <= palavras <= 65:
-            motivos.append(f"guião com {palavras} palavras (permitido: 50 a 65)")
+        if not 35 <= palavras <= 70:
+            motivos.append(f"guião com {palavras} palavras (permitido: 35 a 70)")
 
     legenda = str(conteudo.get("legenda") or "").casefold()
     tem_afiliado = bool(conteudo.get("com_afiliado")) if afiliado is None else bool(afiliado)

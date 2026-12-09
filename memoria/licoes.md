@@ -17,3 +17,5 @@
 - 2026-12-09 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | Veto da Conformidade: medida por extenso sem fonte verificada; guião com 82 palavras (permitido: 50 a 68)
 - 2026-12-09 | Um guiao de teste antigo continuava aprovado no ficheiro apesar de falhar as regras novas | Removidos os artefactos do dia e adicionada revalidacao antes da reutilizacao; regeneracao recebe os motivos do veto | Testes cobrem guiao invalido e --forcar com o encadeamento dos tres cargos | Nunca confiar apenas no estado aprovado guardado num JSON antigo.
 - 2026-12-09 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
+
+- 2026-12-09 | Modelos devolveram resposta vazia com orcamento de tokens curto e o ciclo desistia apos duas rondas | Aumentado max_tokens efetivo para pelo menos 2048, Gemini antecede NVIDIA e o ciclo passa feedback em ate tres tentativas | Testes cobrem limite minimo, ordem, aceita??o de 39 palavras e feedback nas tres rondas | Nao deixar defaults menores numa chamada reduzir o limite minimo comum.

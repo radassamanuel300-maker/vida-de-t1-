@@ -79,6 +79,29 @@ class LlmTest(unittest.TestCase):
                     ("texto", "fornecedor/modelo"),
                 )
 
+    def test_max_tokens_nunca_fica_abaixo_de_2048(self):
+        config = {
+            "ordem": ["fornecedor"],
+            "fornecedores": {
+                "fornecedor": {
+                    "url_base": "https://example.invalid/v1",
+                    "chave": "CHAVE_TESTE",
+                    "modelos": ["modelo"],
+                }
+            },
+        }
+        resposta = {"choices": [{"message": {"content": "resposta"}}]}
+        with patch.dict(os.environ, {"CHAVE_TESTE": "placeholder"}), patch.object(
+            llm, "_pedir", return_value=resposta
+        ) as pedir:
+            llm.completar([{"role": "user", "content": "teste"}], max_tokens=512, config=config)
+        self.assertEqual(pedir.call_args.args[3]["max_tokens"], 2048)
+
+    def test_ordem_configurada_tenta_gemini_antes_de_nvidia(self):
+        config = llm.carregar_config()
+        self.assertEqual(config["ordem"], ["openrouter", "gemini", "nvidia"])
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -30,8 +30,10 @@ jobs:
 
       - name: Instalar ffmpeg e dependencias Python
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install --yes ffmpeg
+          fi
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
