@@ -5,3 +5,5 @@
 
 
 - 2026-12-09 | GitHub Pages pode falhar transitoriamente no deploy | Adicionadas até 3 tentativas do actions/deploy-pages@v4, com 15 s entre tentativas | O ciclo diário publica site/ diretamente porque o push autenticado com GITHUB_TOKEN não dispara site.yml | Não depender de um workflow separado para publicar alterações geradas pelo próprio Actions.
+
+- 2026-12-09 | O fluxo de teste dos serviços validava modelos mas não consultava Buffer nem propagava falhas ao estado da Action | Adicionada consulta somente de leitura por 	ools.buffer.listar_canais, BUFFER_API_KEY no workflow e código de saída não zero perante falhas | O teste integrado offline valida gerar, renderizar, HEAD 200 e chamada Buffer com serviços simulados | Não considerar a chave Gemini validada até correr o workflow real e ler os resultados sem expor Secrets.

@@ -55,7 +55,22 @@ def main():
                 print(f"- {nome} | {modelo}: ERRO: {limpar(repr(e), chaves)[:200]}")
                 falhas += 1
     print(f"Falhas: {falhas} de {total}")
-    return 0  # o resultado esta no log
+
+    # Consulta apenas as organizações e canais; listar_canais só executa queries.
+    try:
+        from tools.buffer import listar_canais
+
+        canais = listar_canais()
+        ativos = [c for c in canais if not c["desligado"] and not c["bloqueado"]]
+        print(f"Buffer: OK ({len(ativos)} canais ativos de {len(canais)} permitidos)")
+        for canal in canais:
+            estado = "ativo" if not canal["desligado"] and not canal["bloqueado"] else "inativo/bloqueado"
+            print(f"- Buffer | {canal['rede']}: {estado}")
+    except Exception as e:  # noqa: BLE001
+        print(f"Buffer: ERRO: {str(e)[:200]}")
+        falhas += 1
+
+    return 1 if falhas else 0
 
 
 if __name__ == "__main__":
