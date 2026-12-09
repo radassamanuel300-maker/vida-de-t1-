@@ -25,6 +25,16 @@ class PermissoesTest(unittest.TestCase):
             permissoes.permissoes_do_cargo("Gestor de Publicação"),
             frozenset({"buffer_listar_canais", "buffer_publicar_aprovado"}),
         )
+        self.assertIn(
+            "video_render_gerar",
+            permissoes.permissoes_do_cargo("Editor de Vídeo"),
+        )
+        for cargo in permissoes.cargos():
+            if cargo != "editor-video":
+                self.assertNotIn(
+                    "video_render_gerar",
+                    permissoes.permissoes_do_cargo(cargo),
+                )
 
     def test_conformidade_nao_pode_publicar(self):
         with self.assertRaises(PermissionError):

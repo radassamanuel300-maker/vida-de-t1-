@@ -9,7 +9,7 @@ from tools.video_prep import preparar_storyboard
 
 
 class BufferTest(unittest.TestCase):
-    def _aprovado(self, video_url=None):
+    def _aprovado(self, url_video=None):
         guiao = {
             "estado": "aprovado",
             "com_afiliado": False,
@@ -24,8 +24,8 @@ class BufferTest(unittest.TestCase):
             "hashtags": ["#vidadet1"],
         }
         guiao["storyboard"] = preparar_storyboard(guiao)
-        if video_url:
-            guiao["video_url"] = video_url
+        if url_video:
+            guiao["url_video"] = url_video
         return guiao
 
     def test_nao_contacta_buffer_sem_url_mp4(self):
@@ -102,6 +102,8 @@ class BufferTest(unittest.TestCase):
         for url in (
             "http://cdn.example/video.mp4",
             "https://cdn.example/video.mov",
+            "https://user:password@cdn.example/video.mp4",
+            "https://cdn.example/video.mp4?ref=sample",
         ):
             with self.subTest(url=url), patch.object(
                 buffer,

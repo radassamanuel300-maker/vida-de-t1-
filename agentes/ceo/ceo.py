@@ -5,11 +5,15 @@ decisao em JSON e valida-a no codigo: o modelo sugere, as regras da Carta do CEO
 decidem. Se o modelo falhar, usa uma decisao de reserva (a empresa nao para).
 Nao inventa precos, descontos nem resultados. Nao escreve chaves.
 """
+import argparse
 import json
 import random
 import re
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 from agentes.comum import controlo, motor
 
@@ -157,7 +161,7 @@ def registar(dia, modelo, dec):
         f.write(linha)
 
 
-def main():
+def _decidir():
     if controlo.pausado():
         print("Empresa em PAUSA (existe memoria/PAUSA). Nada feito.")
         return 0
@@ -185,6 +189,119 @@ def main():
     registar(dia, modelo, dec)
     print(f"CEO ({origem}, {modelo}): pilar={dec['pilar']} | formato={dec['formato']} | produto={dec['produto_id']} | afiliado={dec['com_afiliado']} | hora={dec['hora_publicacao']}")
     return 0
+
+
+def _ficheiro_guiao_hoje():
+    from datetime import datetime, timezone
+
+    dia = datetime.now(timezone.utc).date().isoformat()
+    return dia, MEM / "guioes" / f"{dia}.json"
+
+
+def gerar():
+    if controlo.pausado():
+        print("Empresa em PAUSA (existe memoria/PAUSA). Nada feito.")
+        return 0
+    resultado = _decidir()
+    if resultado != 0:
+        return resultado
+
+    from agentes.conteudo import ciclo, editor_video
+
+    ciclo.main()
+    dia, ficheiro = _ficheiro_guiao_hoje()
+    if not ficheiro.is_file():
+        raise RuntimeError(f"O ciclo não criou o guião de {dia}.")
+    dados = ler_json(ficheiro, {})
+    if not isinstance(dados, dict) or dados.get("estado") != "aprovado":
+        raise RuntimeError(f"O guião de {dia} não foi aprovado pela Conformidade.")
+    resultado_video = editor_video.renderizar(f"guioes/{dia}.json")
+    print(f"Vídeo ({dia}): {resultado_video['url_video']}")
+    return 0
+
+
+def verificar_mp4_http_200(url_video):
+    parsed = urlparse(str(url_video))
+    if (
+        parsed.scheme.lower() != "https"
+        or not parsed.netloc
+        or parsed.username
+        or parsed.password
+        or parsed.query
+        or parsed.fragment
+        or not parsed.path.lower().endswith(".mp4")
+    ):
+        raise ValueError("O vídeo tem de usar HTTPS público e terminar em .mp4.")
+    pedido = urllib.request.Request(str(url_video), method="HEAD")
+    try:
+        with urllib.request.urlopen(pedido, timeout=20) as resposta:
+            estado = resposta.getcode()
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"A verificação do MP4 devolveu HTTP {exc.code}.") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(f"Não foi possível verificar o MP4: {exc}") from exc
+    if estado != 200:
+        raise RuntimeError(f"A verificação do MP4 devolveu HTTP {estado}.")
+    return estado
+
+
+def publicar():
+    from agentes.conteudo import gestor_publicacao
+    from tools.video_render import url_video_para_guiao
+
+    dia, ficheiro = _ficheiro_guiao_hoje()
+    if not ficheiro.is_file():
+        raise FileNotFoundError(f"Não existe guião para publicar em {dia}.")
+    dados = ler_json(ficheiro, {})
+    if not isinstance(dados, dict) or dados.get("estado") != "aprovado":
+        raise PermissionError(f"O guião de {dia} não está aprovado pela Conformidade.")
+    video_url = str(dados.get("url_video") or "")
+    esperado = url_video_para_guiao(dados, f"guioes/{dia}.json")
+    if video_url != esperado:
+        raise ValueError("A URL do vídeo não corresponde ao vídeo gerado para este guião.")
+
+    estado_http = verificar_mp4_http_200(video_url)
+    print(f"MP4 confirmado: HTTP {estado_http}")
+    canais = [
+        canal for canal in gestor_publicacao.listar_canais()
+        if not canal["desligado"] and not canal["bloqueado"]
+    ]
+    if not canais:
+        raise RuntimeError("Não há canais Buffer ativos e permitidos para publicar.")
+    for canal in canais:
+        resultado = gestor_publicacao.publicar(f"guioes/{dia}.json", canal["id"])
+        print(f"Buffer ({canal['rede']}): {resultado['estado']}")
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Executa etapas do ciclo Vida de T1.")
+    parser.add_argument(
+        "--etapa",
+        choices=("tudo", "gerar", "publicar"),
+        help="Etapa a executar. Sem esta opção mantém-se a decisão CEO usada pelo workflow atual.",
+    )
+    args = parser.parse_args(argv)
+    if args.etapa is None:
+        return _decidir()
+    try:
+        if args.etapa == "gerar":
+            return gerar()
+        if args.etapa == "publicar":
+            return publicar()
+        resultado = gerar()
+        return publicar() if resultado == 0 else resultado
+    except (RuntimeError, ValueError, OSError, TypeError) as exc:
+        from tools.memoria import registar_licao
+
+        registar_licao(
+            f"Falha na etapa CEO {args.etapa}",
+            args.etapa,
+            "Parou sem repetição automática",
+            str(exc),
+        )
+        print(f"Etapa {args.etapa} falhou: {exc}")
+        return 1
 
 
 if __name__ == "__main__":

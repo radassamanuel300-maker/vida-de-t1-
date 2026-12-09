@@ -32,7 +32,7 @@ _PERMISSOES = {
     }),
     "roteirista": frozenset({"memoria_ler", "memoria_escrever"}),
     "diretor-arte": frozenset({"video_prep_storyboard"}),
-    "editor-video": frozenset({"video_prep_storyboard"}),
+    "editor-video": frozenset({"video_prep_storyboard", "video_render_gerar"}),
     "gestor-publicacao": frozenset({
         "buffer_listar_canais", "buffer_publicar_aprovado",
     }),

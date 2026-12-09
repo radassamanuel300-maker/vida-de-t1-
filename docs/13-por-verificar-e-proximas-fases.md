@@ -30,7 +30,7 @@ Não se deve abrir nem clicar em links de afiliado; confirma-se a validade pela 
 **Site**
 - Condições atuais do GitHub Pages (reserva: Cloudflare Pages).
 - Skills da comunidade ainda **não auditadas** (ler scripts, fixar commit).
-- Licença do Remotion para uso comercial (reserva: HandDraw ou motion-video-skill).
+- Publicação de `site/videos/` no alojamento HTTPS; o workflow atual do site não inclui os MP4.
 
 **Programa Temu (reserva)**
 - Se o canal de vídeo se enquadra no programa de afiliados ou no de influencers.
@@ -40,11 +40,15 @@ Não se deve abrir nem clicar em links de afiliado; confirma-se a validade pela 
 |---|---|
 | 3 | Site e loja versão 2 existentes; domínio próprio por decidir |
 | 4 | Skills, motor Tool Calling, permissões e ferramentas locais implementados; agentes ainda não têm todos um fluxo de trabalho autónomo próprio |
-| 5 | Storyboard e cliente Buffer preparados com revalidação de conformidade, deduplicação e limites do X; falta renderizador de vídeo e associação de URL de MP4 |
-| 6 | Workflow existente preservado; não foi ligado à publicação Buffer nesta alteração |
+| 5 | Renderizador MP4 9:16, voz pt-PT, legendas, associação de URL e etapas do CEO implementados; alojamento público dos vídeos por ligar |
+| 6 | Workflows preservados; o diário ainda não chama as etapas de vídeo e publicação |
 
 ## Bloqueio de publicação
-O storyboard não cria um MP4. A ferramenta Buffer recusa agendar sem um guião aprovado pela Conformidade, uma nova validação determinística e um URL HTTPS terminado em `.mp4`. A escolha de renderizador e alojamento gratuito continua por verificar; não se inventou uma integração nem se alterou o workflow.
+O renderizador grava MP4 em `site/videos/`, mas o workflow de Pages não publica
+essa pasta. O Buffer recusa agendar sem um guião aprovado pela Conformidade,
+uma nova validação determinística e um URL HTTPS terminado em `.mp4`; o CEO
+confirma ainda que o URL responde HTTP 200. Como os workflows foram mantidos
+intactos, a Actions não instala as dependências nem executa as novas etapas.
 
 ## Risco: agendamento parado
 O GitHub pode desligar fluxos agendados em repositórios públicos sem atividade durante muito tempo. Como a empresa grava memória todos os dias, deve manter-se ativa. **[VERIFICAR]**.

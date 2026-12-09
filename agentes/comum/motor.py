@@ -36,6 +36,13 @@ def _mensagem_resultado(valor):
     return json.dumps(valor, ensure_ascii=False, default=str)
 
 
+def executar_ferramenta(cargo, nome, argumentos):
+    """Executa uma ferramenta determinística com as mesmas proteções do motor."""
+    if controlo.pausado():
+        raise RuntimeError("Empresa em PAUSA; nenhuma ferramenta foi executada.")
+    return executar_tool(cargo, nome, argumentos)
+
+
 def executar_agente(
     cargo,
     mensagens,

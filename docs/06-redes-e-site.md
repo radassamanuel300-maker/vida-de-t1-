@@ -15,6 +15,19 @@ A API pública documentada usa GraphQL no endpoint `https://api.buffer.com` e au
 
 O Gestor agenda diretamente os guiões em `memoria/guioes/` cujo estado é aprovado pela Conformidade. Antes de enviar, o cliente volta a executar `tools/conformidade.py` e exige um URL HTTPS cujo caminho termina em `.mp4`. Também impede a repetição do mesmo guião no mesmo canal e limita links no X a, no máximo, um em cada três publicações.
 
+## Vídeos
+O Editor de Vídeo usa `edge-tts` com a voz `pt-PT-DuarteNeural`, Pillow e
+`ffmpeg` instalado no sistema. Gera quatro cenas 1080×1920, um ficheiro SRT
+e `site/videos/<id>.mp4`; só acrescenta `url_video` ao JSON aprovado, sem
+alterar o guião. O URL usa `SITE_BASE_URL` ou, por omissão, o endereço GitHub
+Pages do projeto. Antes de chamar o Buffer, a etapa `publicar` exige que o
+MP4 responda HTTP 200.
+
+O workflow atual do site não publica `site/videos/` e o workflow diário não
+instala estas dependências nem chama `--etapa tudo`. Até existir um deploy
+público dos vídeos e a integração do ciclo, o renderizador funciona localmente,
+mas não agenda automaticamente publicações.
+
 ## Regras do X
 - Agendar posts originais pelo Buffer é aceite.
 - **Nunca:** respostas automáticas, menções, mensagens diretas, gostos ou reposts automáticos, seguir e deixar de seguir em massa.

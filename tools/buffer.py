@@ -214,15 +214,19 @@ def publicar_aprovado(ficheiro, canal_id, agendado_para=None):
     """Agenda um vídeo já revisto; revalida o texto e nunca cria respostas."""
     identificador_ficheiro = _normalizar_caminho_guiao(ficheiro)
     aprovado = _ler_publicacao_aprovada(ficheiro)
-    video_url = str(aprovado.get("video_url") or "")
+    video_url = str(aprovado.get("url_video") or "")
     parsed_video = urlparse(str(video_url))
     if (
         parsed_video.scheme.lower() != "https"
         or not parsed_video.netloc
+        or parsed_video.username
+        or parsed_video.password
+        or parsed_video.query
+        or parsed_video.fragment
         or not parsed_video.path.lower().endswith(".mp4")
     ):
         raise ValueError(
-            "O guião aprovado precisa de um URL HTTPS de vídeo MP4 renderizado."
+            "O guião aprovado precisa de um URL HTTPS público de vídeo MP4 renderizado."
         )
 
     canal = next((c for c in listar_canais() if c["id"] == canal_id), None)

@@ -1,7 +1,7 @@
 """Registo central de ferramentas e schemas compatíveis com OpenAI Tool Calling."""
 
 from agentes.comum import permissoes
-from tools import aliexpress, buffer, conformidade, memoria, sistema, video_prep
+from tools import aliexpress, buffer, conformidade, memoria, sistema, video_prep, video_render
 
 
 TOOLS_REGISTRY = {
@@ -14,6 +14,7 @@ TOOLS_REGISTRY = {
     "buffer_listar_canais": buffer.listar_canais,
     "buffer_publicar_aprovado": buffer.publicar_aprovado,
     "video_prep_storyboard": video_prep.preparar_storyboard,
+    "video_render_gerar": video_render.renderizar_video,
     "sistema_registar_diario": sistema.registar_diario,
 }
 
@@ -131,6 +132,24 @@ TOOLS_SCHEMAS = [
                 "type": "object",
                 "properties": {"guiao": {"type": "object"}},
                 "required": ["guiao"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "video_render_gerar",
+            "description": "Renderiza áudio pt-PT, legendas e MP4 9:16 para um guião aprovado.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "ficheiro": {
+                        "type": "string",
+                        "description": "Caminho relativo a memoria/, por exemplo guioes/AAAA-MM-DD.json.",
+                    },
+                },
+                "required": ["ficheiro"],
                 "additionalProperties": False,
             },
         },

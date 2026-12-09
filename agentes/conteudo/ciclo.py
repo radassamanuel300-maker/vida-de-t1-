@@ -4,8 +4,7 @@ Estados: aprovado (pronto para a fase seguinte) ou rejeitado (fica registado em 
 import sys
 
 from agentes.comum import controlo, texto
-from agentes.conteudo import conformidade, humanizador, roteirista
-from tools import executar_tool
+from agentes.conteudo import conformidade, diretor_arte, humanizador, roteirista
 
 MEM = texto.MEM
 SITE = texto.SITE
@@ -43,9 +42,7 @@ def main():
         try:
             guiao, m_rot = roteirista.gerar(tarefa, produto, feedback)
             guiao, m_hum, alteracoes = humanizador.humanizar(guiao)
-            guiao["storyboard"] = executar_tool(
-                "diretor-arte", "video_prep_storyboard", {"guiao": guiao}
-            )
+            guiao["storyboard"] = diretor_arte.preparar_storyboard(guiao)
             guiao, aprovado, motivos, m_conf, avisos = conformidade.rever(guiao, tarefa, produto)
         except (RuntimeError, ValueError, KeyError, TypeError) as e:
             print(f"Ronda {ronda}: sem resultado ({str(e)[:200]}). Nada guardado.")

@@ -13,7 +13,7 @@ implementações específicas sob `agentes/ceo/`, `agentes/conteudo/` e
 | 3 | Roteirista | `roteirista` | Escreve guiões curtos com bons ganchos |
 | 4 | Humanizador | `humanizador` | Faz o texto soar a pessoa, não a máquina |
 | 5 | Diretor de Arte | `diretor-arte` | Mantém o estilo flat 2D e prepara o storyboard |
-| 6 | Editor de Vídeo | `editor-video` | Prepara a edição; o renderizador ainda falta |
+| 6 | Editor de Vídeo | `editor-video` | Gera voz pt-PT, legendas e MP4 vertical a partir de guião aprovado |
 | 7 | Gestor de Publicação | `gestor-publicacao` | Agenda publicações conformes com vídeo renderizado |
 | 8 | Analista | `analista` | Lê métricas e escreve o relatório semanal |
 | 9 | Conformidade | `conformidade` | Verifica avisos, regras e links antes de publicar |

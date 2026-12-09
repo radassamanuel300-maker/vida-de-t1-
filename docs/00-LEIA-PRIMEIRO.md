@@ -34,10 +34,12 @@ O plano de cargos e regras continua em `organigrama-e-ceo.md`.
 | AliExpress | Conversor compatível com a entrada antiga, implementação em `tools/aliexpress.py` |
 | Motor e permissões | Tool Calling, Skills carregadas pelo motor e matriz para 14 cargos |
 | Conformidade | Veto local para afirmações numéricas, preços, alegações pessoais e avisos |
-| Vídeo | Storyboard 9:16 de quatro cenas; ainda não existe renderizador MP4 no ciclo |
+| Vídeo | Renderizador 9:16 cria MP4 e legendas; exige Edge TTS, Pillow e ffmpeg do sistema |
 | Buffer | Cliente GraphQL preparado; publicação exige guião conforme, URL HTTPS de MP4, deduplicação e limites do X |
-| Workflows | Preservados sem alterações nesta refatoração |
+| Workflows | Preservados; o ciclo diário ainda não chama as etapas de vídeo e publicação |
 
 O Buffer valida novamente cada guião aprovado pela Conformidade antes de
-enviar e só recebe publicações com um URL HTTPS de MP4 renderizado. Não se
-presume que Secrets estejam configurados.
+enviar e só recebe publicações com um URL HTTPS de MP4 renderizado. O CEO
+confirma HTTP 200 antes de publicar. Os workflows atuais não instalam as novas
+dependências nem disponibilizam `site/videos/`; por isso, o suporte de código
+não significa publicação automática. Não se presume que Secrets estejam configurados.
