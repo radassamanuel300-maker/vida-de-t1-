@@ -1,0 +1,100 @@
+{
+  "data": "2026-12-09",
+  "estado": "aprovado",
+  "pilar": "casa pequena",
+  "formato": "achado do dia",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "titulo": "Casa pequena, mente livre",
+  "gancho": "A tua casa pequena parece sempre cheia, mesmo quando está organizada.",
+  "linhas": [
+    "A tua casa pequena parece sempre cheia, mesmo organizada.",
+    "Mikey tropeça nas esquinas e perde o rastro dos objetos úteis.",
+    "Liberta superfícies, guarda por categorias e fica só o essencial à vista.",
+    "Segue para mais ideias de organização em espaços pequenos."
+  ],
+  "legenda": "Casa pequena pode parecer mais leve com menos coisas à vista. Segue para mais ideias simples do Mikey.\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#CasaPequena",
+    "#Organizacao",
+    "#Mikey",
+    "#VidaSozinho",
+    "#vidadet1"
+  ],
+  "storyboard": {
+    "duracao_segundos": 30,
+    "formato": "9:16",
+    "estilo": "flat 2D",
+    "personagem": "Mikey",
+    "batidas": [
+      {
+        "inicio_segundos": 0,
+        "fim_segundos": 6,
+        "visual": "Gancho visual; Mikey entra em cena.",
+        "fala": [
+          "A tua casa pequena parece sempre cheia, mesmo organizada."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 6,
+        "fim_segundos": 14,
+        "visual": "Apresenta a situação do T1 com uma ação simples.",
+        "fala": [
+          "Mikey tropeça nas esquinas e perde o rastro dos objetos úteis."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 14,
+        "fim_segundos": 24,
+        "visual": "Mostra a dica ou ideia principal em animação flat 2D.",
+        "fala": [
+          "Liberta superfícies, guarda por categorias e fica só o essencial à vista."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 24,
+        "fim_segundos": 30,
+        "visual": "Fecha com convite transparente; sem urgência falsa.",
+        "fala": [
+          "Segue para mais ideias de organização em espaços pequenos."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      }
+    ],
+    "aviso_afiliado": false,
+    "titulo": "Casa pequena, mente livre"
+  },
+  "modelos": {
+    "roteirista": "openrouter/openrouter/free",
+    "humanizador": "openrouter/nvidia/nemotron-3.5-lightning:free",
+    "conformidade": "openrouter/openrouter/free"
+  },
+  "alteracoes_humanizador": [
+    "Adaptado para português de Portugal.",
+    "Eliminados números e medidas.",
+    "Reestruturadas frases para cumprir limite de palavras."
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": true,
+      "motivos": []
+    }
+  ],
+  "url_video": "https://radassamanuel300-maker.github.io/vida-de-t1-/videos/2026-12-09.mp4"
+}
