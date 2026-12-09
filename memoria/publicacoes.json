@@ -1,0 +1,24 @@
+{
+  "x_total": 1,
+  "x_com_link": 0,
+  "submissoes": [
+    {
+      "ficheiro": "guioes/2026-12-09.json",
+      "canal_id": "6b1465778541f09ecb5b26be",
+      "rede": "twitter",
+      "estado": "agendado"
+    },
+    {
+      "ficheiro": "guioes/2026-12-09.json",
+      "canal_id": "6b1463e78541f09ecb5b1637",
+      "rede": "tiktok",
+      "estado": "agendado"
+    },
+    {
+      "ficheiro": "guioes/2026-12-09.json",
+      "canal_id": "6b1463b28541f09ecb5b13b6",
+      "rede": "instagram",
+      "estado": "agendado"
+    }
+  ]
+}
