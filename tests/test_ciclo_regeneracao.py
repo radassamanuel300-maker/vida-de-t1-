@@ -6,17 +6,13 @@ from unittest.mock import patch
 
 from agentes.conteudo import ciclo
 from tools.video_prep import preparar_storyboard
+from tests.conteudo_ficticio import LINHAS_LONGAS
 
 
 class CicloRegeneracaoTest(unittest.TestCase):
     def setUp(self):
         self.dia = "2026-12-09"
-        self.linhas_validas = [
-            "O Mikey observa a sala e encontra formas simples de organizar cada canto da casa.",
-            "Afasta os moveis da passagem e deixa a luz chegar a toda a divisao durante o dia.",
-            "Usa prateleiras para guardar objetos sem ocupar o chao nem bloquear janelas da sala.",
-            "Experimenta esta mudanca ao teu ritmo e segue o canal para ideias praticas no teu T1.",
-        ]
+        self.linhas_validas = LINHAS_LONGAS.copy()
         self.guiao_valido = {
             "titulo": "Ideias simples para a casa",
             "gancho": self.linhas_validas[0],
@@ -90,7 +86,7 @@ class CicloRegeneracaoTest(unittest.TestCase):
         self.assertTrue(any("palavras" in motivo or "numero" in motivo or "medida" in motivo for motivo in chamadas[0][1]))
         self.assertEqual(guardado["estado"], "aprovado")
         self.assertEqual(len(guardado["linhas"]), 4)
-        self.assertTrue(35 <= sum(len(line.split()) for line in guardado["linhas"]) <= 70)
+        self.assertTrue(120 <= sum(len(line.split()) for line in guardado["linhas"]) <= 160)
         self.assertFalse(any("dez centimetros" in line.lower() for line in guardado["linhas"]))
 
     def test_forcar_regenera_guiao_existente_ainda_valido(self):

@@ -21,9 +21,11 @@ SITE = RAIZ / "site"
 VIDEO_DIR = SITE / "videos"
 LARGURA = 1080
 ALTURA = 1920
-DURACAO = 30
+DURACAO = 55
+TEMPOS_BATIDAS = ((0, 13), (13, 26), (26, 39), (39, 50))
+TEMPO_CARTAO_FINAL = 5.0
+ALVO_FALA_SEGUNDOS = 48.5
 VOZ = "pt-PT-DuarteNeural"
-INTERVALOS = ((0, 6), (6, 14), (14, 24), (24, 30))
 CREME = "#FFF8E8"
 AMARELO = "#F5C542"
 PRETO = "#171717"
@@ -61,10 +63,10 @@ def _validar_guiao(dados):
         or storyboard.get("formato") != "9:16"
         or storyboard.get("duracao_segundos") != DURACAO
         or not isinstance(batidas, list)
-        or len(batidas) != len(INTERVALOS)
+        or len(batidas) != len(TEMPOS_BATIDAS)
     ):
-        raise ValueError("O storyboard tem de ter quatro batidas 9:16 de 30 segundos.")
-    for batida, (inicio, fim) in zip(batidas, INTERVALOS):
+        raise ValueError("O storyboard tem de ter quatro batidas 9:16 de cerca de 55 segundos.")
+    for batida, (inicio, fim) in zip(batidas, TEMPOS_BATIDAS):
         if (
             not isinstance(batida, dict)
             or batida.get("inicio_segundos") != inicio
@@ -75,7 +77,7 @@ def _validar_guiao(dados):
                 for fala in batida["fala"]
             )
         ):
-            raise ValueError("As batidas têm de cobrir 0-6, 6-14, 14-24 e 24-30 segundos.")
+            raise ValueError("As quatro batidas têm de cobrir o guião de 50 segundos.")
     validacao = validar_conteudo(dados, dados.get("com_afiliado"))
     if not validacao["aprovado"]:
         raise PermissionError("Veto da Conformidade: " + "; ".join(validacao["motivos"]))
@@ -142,51 +144,38 @@ def _srt_tempo(segundos):
     return f"{horas:02}:{minutos:02}:{segundos:02},{milissegundos:03}"
 
 
-def _escrever_srt(batidas, caminho):
-    blocos = []
-    for numero, (batida, (inicio, fim)) in enumerate(zip(batidas, INTERVALOS), 1):
-        texto = " ".join(item.strip() for item in batida["fala"] if item.strip())
-        blocos.append(
-            f"{numero}\n{_srt_tempo(inicio)} --> {_srt_tempo(fim)}\n{texto}\n"
-        )
-    caminho.write_text("\n".join(blocos), encoding="utf-8")
-
-
-def _agrupar_word_boundary(limites, max_palavras=5):
+def _agrupar_word_boundary(limites, max_palavras=4):
     grupos = []
-    for inicio in range(0, len(limites), max_palavras):
-        grupo = limites[inicio:inicio + max_palavras]
+    inicio = 0
+    while inicio < len(limites):
+        restantes = len(limites) - inicio
+        tamanho = min(5, restantes)
+        if restantes - tamanho in (1, 2):
+            tamanho = 3
+        fim = inicio + tamanho
+        grupo = limites[inicio:fim]
         texto = " ".join(str(item.get("text") or "").strip() for item in grupo).strip()
-        if not texto:
-            continue
-        start = max(0.0, float(grupo[0]["offset"]))
-        end = max(start + 0.08, float(grupo[-1]["offset"]) + float(grupo[-1]["duration"]))
-        grupos.append((start, end, texto))
+        if texto:
+            start = max(0.0, float(grupo[0]["offset"]))
+            end = max(start + 0.08, float(grupo[-1]["offset"]) + float(grupo[-1]["duration"]))
+            grupos.append((start, end, texto))
+        inicio = fim
     return grupos
 
 
 def _escrever_srt_sincronizado(limites, caminho, produto=None):
-    cues = _agrupar_word_boundary(limites, 5)
-    fecho = float(limites[-1]["offset"]) + float(limites[-1]["duration"])
-    extras = [("Conteúdo criado",), ("com ajuda de IA.",)]
-    if produto:
-        extras.extend((("Link na bio.",), ("Link de afiliado.",),
-                       ("Podemos receber comissão.",), ("Sem custo extra para ti.",)))
-    passo = min(0.45, max(0.30, (DURACAO - fecho) / max(1, len(extras))))
-    cursor = max(fecho, DURACAO - passo * len(extras))
-    cues.extend((cursor + i * passo, cursor + (i + 1) * passo, texto[0])
-                for i, texto in enumerate(extras))
+    cues = _agrupar_word_boundary(limites, 4)
     saida = [f"{n}\n{_srt_tempo(ini)} --> {_srt_tempo(fim)}\n{texto}\n"
              for n, (ini, fim, texto) in enumerate(cues, 1)]
     caminho.write_text("\n".join(saida), encoding="utf-8")
 
-async def _guardar_audio(texto, caminho):
+async def _guardar_audio(texto, caminho, rate="+0%"):
     try:
         import edge_tts
     except ImportError as exc:
         raise RuntimeError("Dependência edge-tts em falta; instala requirements.txt.") from exc
     comunicacao = edge_tts.Communicate(
-        texto, VOZ, rate="+15%", boundary="WordBoundary"
+        texto, VOZ, rate=rate, boundary="WordBoundary"
     )
     limites = []
     with caminho.open("wb") as audio:
@@ -204,9 +193,9 @@ async def _guardar_audio(texto, caminho):
     return limites
 
 
-def _gerar_audio(texto, caminho):
+def _gerar_audio(texto, caminho, rate="+0%"):
     try:
-        limites = asyncio.run(_guardar_audio(texto, caminho))
+        limites = asyncio.run(_guardar_audio(texto, caminho, rate))
     except RuntimeError as exc:
         if "asyncio.run()" in str(exc):
             raise RuntimeError("O renderizador tem de ser executado fora de um event loop.") from exc
@@ -410,41 +399,67 @@ def _citar_concat(caminho):
     return caminho.as_posix().replace("'", "'\\''")
 
 
-def _executar_ffmpeg(frames, audio, video, temporario, duracoes=None, legenda=None):
+def _criar_ecra_final(caminho, produto):
+    from PIL import Image, ImageDraw
+
+    imagem = Image.new("RGB", (LARGURA, ALTURA), (0, 0, 0))
+    draw = ImageDraw.Draw(imagem)
+    secoes = [
+        ("Vê o link na bio", 64),
+        ("Obs.: se não estiver na bio deste perfil, está no Instagram (@vidadet1)", 43),
+    ]
+    if produto:
+        secoes.append(("Link de afiliado: podemos receber comissão, sem custo extra para ti.", 38))
+    secoes.append(("Conteúdo criado com ajuda de IA.", 36))
+    posicoes = ((270, 450), (650, 730), (1160, 1400), (1530, 1690))
+    for (texto, tamanho), (y1, y2) in zip(secoes, posicoes):
+        fonte = _fonte(tamanho, True)
+        linhas = _quebrar_linhas(draw, texto, fonte, 900)
+        altura = draw.textbbox((0, 0), "Ágj", font=fonte)[3] + 12
+        total = len(linhas) * altura
+        y = y1 + max(0, (y2 - y1 - total) // 2)
+        for linha in linhas:
+            largura = draw.textlength(linha, font=fonte)
+            draw.text(((LARGURA - largura) / 2, y), linha, font=fonte, fill="#FFF8E8")
+            y += altura
+    imagem.save(caminho, format="JPEG", quality=92)
+
+
+def _executar_ffmpeg(frames, audio, video, temporario, duracoes=None, legenda=None, ecra_final=None):
     executavel = shutil.which("ffmpeg")
     if not executavel:
         raise RuntimeError("ffmpeg executable was not found on PATH.")
-    transicao = 0.45
-    duracoes = list(duracoes or (6, 8, 10, 7.35))
-    if len(frames) != 4 or len(duracoes) != 4 or any(d <= transicao for d in duracoes):
-        raise ValueError("Video needs four images and positive durations.")
-    if abs(sum(duracoes) - (DURACAO + 3 * transicao)) > 0.02:
-        raise ValueError("Scene durations and transitions must produce 30 seconds.")
+    duracoes = [float(x) for x in (duracoes or ())]
+    if len(frames) != 4 or len(duracoes) != 4 or any(d <= 0 for d in duracoes):
+        raise ValueError("Video needs four clips and positive speech-synced durations.")
+    card_path = Path(ecra_final or (Path(temporario) / "ecra-preto-final.jpg"))
+    if not card_path.exists():
+        _criar_ecra_final(card_path, False)
+    total = sum(duracoes) + TEMPO_CARTAO_FINAL
     comando = [executavel, "-y"]
     for frame, duracao in zip(frames, duracoes):
-        comando += ["-loop", "1", "-framerate", "24", "-t", f"{duracao:.3f}", "-i", str(frame)]
-    comando += ["-i", str(audio)]
+        if Path(frame).suffix.lower() in {".jpg", ".jpeg", ".png"}:
+            comando += ["-loop", "1", "-framerate", "24", "-t", f"{duracao:.3f}", "-i", str(frame)]
+        else:
+            comando += ["-stream_loop", "-1", "-i", str(frame)]
+    comando += ["-loop", "1", "-framerate", "24", "-t", f"{TEMPO_CARTAO_FINAL:.3f}", "-i", str(card_path), "-i", str(audio)]
     filtros = []
     for indice, duracao in enumerate(duracoes):
         filtros.append(
             f"[{indice}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-            f"zoompan=z='min(zoom+0.0005,1.08)':x='iw/2-(iw/zoom/2)':"
-            f"y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=24,setsar=1,format=yuv420p[v{indice}]"
+            f"fps=24,trim=duration={duracao:.4f},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{indice}]"
         )
-    acumulado, anterior = duracoes[0], "v0"
-    for indice in range(1, 4):
-        saida = f"vx{indice}"
-        offset = acumulado - transicao * indice
-        filtros.append(f"[{anterior}][v{indice}]xfade=transition=fade:duration={transicao}:offset={offset:.3f}[{saida}]")
-        anterior = saida
-        acumulado += duracoes[indice]
+    card_index = 4
+    filtros.append(f"[{card_index}:v]scale=1080:1920,fps=24,trim=duration={TEMPO_CARTAO_FINAL},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v4]")
+    filtros.append("[v0][v1][v2][v3][v4]concat=n=5:v=1:a=0[vbase]")
+    anterior = "vbase"
     if legenda is not None:
         srt = str(Path(legenda).resolve()).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
-        filtros.append(f"[{anterior}]subtitles='{srt}':force_style='FontName=Arial,FontSize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=2,Alignment=2,MarginV=210'[vout]")
+        filtros.append(f"[{anterior}]subtitles='{srt}':force_style='FontName=Arial,FontSize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=2,Alignment=2,MarginV=340'[vout]")
         anterior = "vout"
-    filtros.append("[4:a]apad=pad_dur=30,atrim=0:30[aout]")
+    filtros.append(f"[5:a]apad=pad_dur={TEMPO_CARTAO_FINAL},atrim=0:{total:.4f}[aout]")
     comando += ["-filter_complex", ";".join(filtros), "-map", f"[{anterior}]", "-map", "[aout]",
-                "-t", "30", "-r", "24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                "-t", f"{total:.4f}", "-r", "24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                 "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(video)]
     try:
         subprocess.run(comando, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -493,30 +508,35 @@ def _produto_afiliado(dados):
     return None
 
 
-def _cartao_final(caminho, produto):
-    from PIL import Image, ImageDraw
-    with Image.open(caminho) as entrada:
-        imagem = entrada.convert("RGB")
-    if not produto:
-        return
-    draw = ImageDraw.Draw(imagem)
-    draw.rounded_rectangle((55, 1530, 1025, 1870), radius=36, fill="#171717")
-    textos = [str(produto.get("titulo") or "Produto confirmado")[:100],
-              "Link na bio - link de afiliado", "Podemos receber comissao, sem custo extra para ti."]
-    fonte = _fonte(32, True)
-    linhas = [linha for texto in textos for linha in _quebrar_linhas(draw, texto, fonte, 850)]
-    while len(linhas) * 46 > 300 and getattr(fonte, "size", 32) > 24:
-        fonte = _fonte(fonte.size - 2, True)
-        linhas = [linha for texto in textos for linha in _quebrar_linhas(draw, texto, fonte, 850)]
-    y = 1555
+def _duracoes_batidas(limites, linhas):
+    duracoes = []
+    cursor, inicio = 0, 0.0
     for linha in linhas:
-        draw.text((95, y), linha, font=fonte, fill="#FFF8E8")
-        y += 46
-    imagem.save(caminho, format="JPEG", quality=92)
+        cursor = min(len(limites), cursor + len(str(linha).split()))
+        if cursor <= 0:
+            raise ValueError("Não foi possível alinhar o bloco do guião à voz.")
+        evento = limites[cursor - 1]
+        fim = float(evento["offset"]) + float(evento["duration"])
+        if fim <= inicio:
+            raise ValueError("Os WordBoundary do guião não estão em ordem temporal.")
+        duracoes.append(fim - inicio)
+        inicio = fim
+    if cursor != len(limites):
+        duracoes[-1] += float(limites[-1]["offset"]) + float(limites[-1]["duration"]) - inicio
+    return duracoes
 
 
-def renderizar_video(ficheiro):
-    """Gera voz, legendas temporizadas e quatro cenas animadas a 24 fps."""
+def _guardar_assets_no_guiao(caminho, guiao, resultado):
+    from tools.pexels import incorporar_resultado
+
+    atualizado = incorporar_resultado(guiao, resultado)
+    atualizado.pop("clipes_pexels", None)
+    caminho.write_text(json.dumps(atualizado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return atualizado
+
+
+def renderizar_video(ficheiro, clipes=None):
+    """Gera voz, legendas sincronizadas, quatro clips verticais e cartão preto final."""
     caminho_relativo, caminho_guiao = _normalizar_caminho_guiao(ficheiro)
     dados = json.loads(caminho_guiao.read_text(encoding="utf-8"))
     batidas = _validar_guiao(dados)
@@ -529,31 +549,34 @@ def renderizar_video(ficheiro):
     with tempfile.TemporaryDirectory(prefix="vida-t1-video-") as nome_temporario:
         temporario = Path(nome_temporario)
         audio, srt_temporario = temporario / "voz.mp3", temporario / f"{identificador}.srt"
-        limites = _gerar_audio(texto, audio)
-        fim_fala = max(float(item["offset"]) + float(item["duration"]) for item in limites)
-        if fim_fala > 28:
-            raise RuntimeError("Voiceover exceeds 28 seconds; shorten the script before rendering.")
+        rate = 0
+        for tentativa in range(2):
+            limites = _gerar_audio(texto, audio, f"{rate:+d}%")
+            fim_fala = max(float(item["offset"]) + float(item["duration"]) for item in limites)
+            if abs(fim_fala - ALVO_FALA_SEGUNDOS) <= 1 or tentativa == 1:
+                break
+            fator = (1 + rate / 100) * (fim_fala / ALVO_FALA_SEGUNDOS)
+            rate = max(-20, min(40, round((fator - 1) * 100)))
+        if len(limites) < 110:
+            raise RuntimeError("A voz não contém WordBoundary suficientes para o guião longo aprovado.")
         produto = _produto_afiliado(dados)
         _escrever_srt_sincronizado(limites, srt_temporario, produto)
-        cenas = [VIDEO_DIR / f"{identificador}-cena-{indice}.jpg" for indice in range(1, 5)]
-        if not all(cena.is_file() for cena in cenas):
-            from tools.imagem_ia import gerar_cenas_local
-            gerar_cenas_local(dados, VIDEO_DIR)
-        ultima_cena = temporario / "cena-final.jpg"
-        shutil.copy2(cenas[-1], ultima_cena)
-        cenas[-1] = ultima_cena
-        _cartao_final(cenas[-1], produto)
-        cursor, limites_cenas = 0, [0.0]
-        for batida in batidas:
-            palavras = sum(len(re.findall(r"\b\w+\b", fala)) for fala in batida["fala"])
-            cursor = min(len(limites), cursor + palavras)
-            evento = limites[max(0, cursor - 1)]
-            fim = float(evento["offset"]) + float(evento["duration"])
-            limites_cenas.append(max(limites_cenas[-1] + 0.3, min(29.0, fim)))
-        limites_cenas[-1] = DURACAO
-        duracoes = [limites_cenas[i + 1] - limites_cenas[i] for i in range(4)]
-        duracoes[-1] += 3 * 0.45
-        _executar_ffmpeg(cenas, audio, video, temporario, duracoes, srt_temporario)
+        assets = clipes or dados.get("clipes_pexels")
+        if not isinstance(assets, list) or len(assets) != 4 or any(
+            not isinstance(item, dict) or not Path(str(item.get("path") or "")).is_file()
+            for item in assets
+        ):
+            from tools.pexels import descarregar_clipes
+            resultado_pexels = descarregar_clipes(dados)
+            assets = resultado_pexels.get("clipes", [])
+            if not isinstance(assets, list) or len(assets) != 4:
+                raise RuntimeError("Pexels não devolveu os quatro clips de reserva.")
+            dados = _guardar_assets_no_guiao(caminho_guiao, dados, resultado_pexels)
+        cenas = [Path(item["path"]) for item in assets]
+        duracoes = _duracoes_batidas(limites, dados["linhas"])
+        cartao = temporario / "ecra-preto-final.jpg"
+        _criar_ecra_final(cartao, bool(produto))
+        _executar_ffmpeg(cenas, audio, video, temporario, duracoes, srt_temporario, cartao)
         shutil.copy2(srt_temporario, legenda)
 
 
@@ -565,6 +588,6 @@ def renderizar_video(ficheiro):
         "url_video": url_video,
         "legendas": str(legenda),
         "voz": VOZ,
-        "segundos": DURACAO,
+        "segundos": round(fim_fala + TEMPO_CARTAO_FINAL, 2),
         "removidos": removidos,
     }

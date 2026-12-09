@@ -81,6 +81,7 @@ def _texto_publicavel(conteudo):
         elif valor:
             partes.append(str(valor))
     texto = " ".join(partes)
+    texto = re.sub(r"\bConteúdo audiovisual fornecido por Pexels[^\n]*", " ", texto, flags=re.IGNORECASE)
     texto = _URL.sub(" ", texto)
     texto = re.sub(r"\bT1\b|#vidadet1\b", " ", texto, flags=re.IGNORECASE)
     return texto
@@ -111,8 +112,8 @@ def validar_conteudo(conteudo, afiliado=None):
         palavras = sum(len(re.findall(r"\b\w+\b", str(linha))) for linha in linhas)
         if len(linhas) != 4:
             motivos.append("guião deve ter quatro frases, uma por batida")
-        if not 35 <= palavras <= 70:
-            motivos.append(f"guião com {palavras} palavras (permitido: 35 a 70)")
+        if not 110 <= palavras <= 165:
+            motivos.append(f"guião com {palavras} palavras (permitido: 110 a 165)")
 
     legenda = str(conteudo.get("legenda") or "").casefold()
     tem_afiliado = bool(conteudo.get("com_afiliado")) if afiliado is None else bool(afiliado)
@@ -124,15 +125,15 @@ def validar_conteudo(conteudo, afiliado=None):
     storyboard = conteudo.get("storyboard")
     if storyboard is not None:
         batidas = storyboard.get("batidas") if isinstance(storyboard, dict) else None
-        tempos = [(0, 6), (6, 14), (14, 24), (24, 30)]
+        tempos = [(0, 13), (13, 26), (26, 39), (39, 50)]
         if (
             not isinstance(storyboard, dict)
             or storyboard.get("formato") != "9:16"
-            or storyboard.get("duracao_segundos") != 30
+            or storyboard.get("duracao_segundos") != 55
             or not isinstance(batidas, list)
             or len(batidas) != 4
         ):
-            motivos.append("storyboard deve ter quatro batidas 9:16 e 30 segundos")
+            motivos.append("storyboard deve ter quatro batidas 9:16 e 55 segundos")
         else:
             for batida, (inicio, fim) in zip(batidas, tempos):
                 if (

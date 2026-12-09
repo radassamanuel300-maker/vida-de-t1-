@@ -24,3 +24,5 @@
 - 2026-12-09: Buffer deduplica por canal e SHA-256 do texto efetivamente enviado mais URL do MP4; replay identico retorna resultado idempotente. CEO avisa e continua pelos outros canais. Testes offline cobrem video novo no mesmo dia e replay identico.
 
 - 2026-12-09: Postagens pausadas pelo dono com memoria/PAUSA e memoria/PAUSA_PUBLICACAO. CEO gerar/publicar e tools/buffer.py terminam sem erro fatal nem chamadas ao Buffer quando pausados.
+
+- 2026-12-09: novo formato de 120-160 palavras em quatro blocos; Pexels video search vertical com crédito na legenda, reserva /v1/search e fundo escuro; render sincronizado a WordBoundary, 24 fps e ecrã preto final. PAUSA e PAUSA_PUBLICACAO mantidas.

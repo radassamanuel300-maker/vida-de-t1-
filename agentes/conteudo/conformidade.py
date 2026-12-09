@@ -24,13 +24,11 @@ def verificar_codigo(guiao):
     motivos = [m for padrao, m in PROIBIDO if re.search(padrao, todo, re.IGNORECASE)]
     n = texto.contar_palavras(guiao["linhas"])
     if len(guiao.get("linhas", [])) != 4:
-        motivos.append("guião deve ter quatro frases, uma por batida")
-    if not 35 <= n <= 70:
-        motivos.append(f"guião com {n} palavras (permitido 35 a 70)")
+        motivos.append("guião deve ter quatro blocos de fala")
+    if not 110 <= n <= 165:
+        motivos.append(f"guião com {n} palavras (permitido 110 a 165)")
     if tem_numero_ou_medida(todo):
         motivos.append("guião contém número ou medida por extenso")
-    if n / 2.5 > 28:
-        motivos.append("script may exceed 28 seconds of speech")
     return motivos
 
 

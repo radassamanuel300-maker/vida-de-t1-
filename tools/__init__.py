@@ -1,7 +1,7 @@
 """Registo central de ferramentas e schemas compatíveis com OpenAI Tool Calling."""
 
 from agentes.comum import permissoes
-from tools import aliexpress, buffer, conformidade, imagem_ia, memoria, sistema, video_prep, video_render
+from tools import aliexpress, buffer, conformidade, memoria, pexels, sistema, video_prep, video_render
 
 
 TOOLS_REGISTRY = {
@@ -15,7 +15,7 @@ TOOLS_REGISTRY = {
     "buffer_publicar_aprovado": buffer.publicar_aprovado,
     "video_prep_storyboard": video_prep.preparar_storyboard,
     "video_render_gerar": video_render.renderizar_video,
-    "imagem_ia_gerar_cenas": imagem_ia.gerar_cenas,
+    "pexels_descarregar_clipes": pexels.descarregar_clipes,
     "sistema_registar_diario": sistema.registar_diario,
 }
 
@@ -128,7 +128,7 @@ TOOLS_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "video_prep_storyboard",
-            "description": "Prepara quatro cenas 2D verticais de 30 segundos para o Mikey.",
+            "description": "Prepara quatro blocos visuais verticais para um vídeo de 50 a 55 segundos.",
             "parameters": {
                 "type": "object",
                 "properties": {"guiao": {"type": "object"}},
@@ -149,6 +149,11 @@ TOOLS_SCHEMAS = [
                         "type": "string",
                         "description": "Caminho relativo a memoria/, por exemplo guioes/AAAA-MM-DD.json.",
                     },
+                    "clipes": {
+                        "type": "array",
+                        "items": {"type": "object"},
+                        "description": "Ficheiros Pexels descarregados para os quatro blocos, opcional.",
+                    },
                 },
                 "required": ["ficheiro"],
                 "additionalProperties": False,
@@ -158,8 +163,8 @@ TOOLS_SCHEMAS = [
     {
         "type": "function",
         "function": {
-            "name": "imagem_ia_gerar_cenas",
-            "description": "Gera quatro imagens verticais sem texto para as cenas do guião aprovado; usa imagem local quando os serviços externos falham.",
+            "name": "pexels_descarregar_clipes",
+            "description": "Obtém quatro clips verticais Pexels e guarda os créditos para a legenda; reserva fundo escuro minimalista se a API falhar.",
             "parameters": {
                 "type": "object",
                 "properties": {"guiao": {"type": "object"}},

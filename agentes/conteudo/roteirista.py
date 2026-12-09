@@ -4,7 +4,7 @@ import json
 from agentes.comum import motor, texto
 from tools.conformidade import tem_numero_ou_medida
 
-SISTEMA_PADRAO = "És o Roteirista do canal Vida de T1 (animação 2D, PT-PT). Escreves guiões curtos sem inventar factos."
+SISTEMA_PADRAO = "És o Roteirista do canal Vida de T1 (vídeo vertical, PT-PT). Escreves guiões úteis sem inventar factos."
 
 
 def gerar(tarefa, produto, feedback=None):
@@ -14,8 +14,10 @@ def gerar(tarefa, produto, feedback=None):
         "corrigir_estes_problemas": feedback or [],
     }
     pedido = (
-        "Escreve um guião de 35 a 70 palavras no total, falado em até 28 segundos. "
-        "Usa exatamente quatro frases curtas, uma por cada batida do vídeo. "
+        "Escreve um guião de 120 a 160 palavras, para cerca de 50 a 55 segundos de vídeo. "
+        "Usa exatamente quatro blocos em 'linhas': gancho comparativo respeitoso (Portugal/Brasil ou experiência de imigração), "
+        "valor prático para viver num T1, ponte natural para a loja de essenciais em Portugal, e fecho que prepara um ecrã preto final. "
+        "Cada linha é um bloco de fala e pode conter várias frases. Não generalizes sobre nacionalidades ou imigrantes. "
         "Não uses algarismos nem números ou medidas por extenso. "
         "Responde SÓ com um objeto JSON com as chaves: "
         '"titulo" (curto), "gancho" (a primeira frase, que prende), '
@@ -34,11 +36,11 @@ def gerar(tarefa, produto, feedback=None):
     d = texto.extrair_json(bruto)
     linhas = [str(l).strip() for l in d.get("linhas", []) if str(l).strip()][:12]
     if len(linhas) != 4:
-        raise ValueError("O guião deve ter exatamente quatro frases, uma por batida.")
+        raise ValueError("O guião deve ter exatamente quatro blocos de fala.")
     palavras = texto.contar_palavras(linhas)
     verificacao = " ".join([str(d.get("titulo") or ""), str(d.get("gancho") or ""), *linhas, str(d.get("legenda") or "")])
-    if not 35 <= palavras <= 70:
-        raise ValueError(f"O guião deve ter 35 a 70 palavras; recebeu {palavras}.")
+    if not 120 <= palavras <= 160:
+        raise ValueError(f"O guião deve ter 120 a 160 palavras; recebeu {palavras}.")
     if tem_numero_ou_medida(verificacao):
         raise ValueError("O guião não pode conter números ou medidas por extenso.")
     tags = [("#" + str(t).strip().lstrip("#")) for t in d.get("hashtags", []) if str(t).strip()][:5]

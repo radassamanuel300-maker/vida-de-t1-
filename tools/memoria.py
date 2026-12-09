@@ -30,6 +30,7 @@ def redigir_texto(texto):
         "OPENROUTER_API_KEY",
         "NVIDIA_API_KEY",
         "BUFFER_API_KEY",
+        "PEXELS_API_KEY",
     ):
         valor = os.environ.get(nome, "").strip()
         if valor:

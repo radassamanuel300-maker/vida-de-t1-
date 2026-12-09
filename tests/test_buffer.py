@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from tools import buffer
 from tools.video_prep import preparar_storyboard
+from tests.conteudo_ficticio import LINHAS_LONGAS
 
 
 class BufferTest(unittest.TestCase):
@@ -21,12 +22,7 @@ class BufferTest(unittest.TestCase):
             "estado": "aprovado",
             "com_afiliado": False,
             "titulo": "Uma casa mais simples",
-            "linhas": [
-                'O Mikey observa a sala e encontra uma forma simples de organizar cada canto da casa.',
-                'Afasta os moveis da passagem e deixa a luz chegar a toda a divisao durante o dia.',
-                'Usa prateleiras para guardar objetos sem ocupar o chao nem bloquear a janela da sala.',
-                'Experimenta esta mudanca ao teu ritmo e segue o canal para ideias praticas no teu T1.',
-            ],
+            "linhas": LINHAS_LONGAS.copy(),
             "legenda": "Conteúdo criado com ajuda de IA.",
             "hashtags": ["#vidadet1"],
         }

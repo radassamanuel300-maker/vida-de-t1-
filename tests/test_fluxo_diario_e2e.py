@@ -13,6 +13,7 @@ from agentes.conteudo import gestor_publicacao
 from tools import video_render
 from tools import buffer
 from tools.video_prep import preparar_storyboard
+from tests.conteudo_ficticio import LINHAS_LONGAS
 
 
 class _RespostaHTTP:
@@ -111,12 +112,7 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                 "estado": "aprovado",
                 "com_afiliado": False,
                 "titulo": "Ideias simples para a casa",
-                "linhas": [
-                    "O Mikey observa a sala e encontra uma forma simples de organizar cada canto da casa.",
-                    "Afasta os moveis da passagem e deixa a luz chegar a toda a divisao durante o dia.",
-                    "Usa prateleiras para guardar objetos sem ocupar o chao nem bloquear a janela da sala.",
-                    "Experimenta esta mudanca ao teu ritmo e segue o canal para ideias praticas para viver num T1.",
-                ],
+                "linhas": LINHAS_LONGAS.copy(),
                 "legenda": "Conteúdo criado com ajuda de IA.",
             }
             data_guiao["storyboard"] = preparar_storyboard(data_guiao)
@@ -134,7 +130,7 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                 async def stream(self):
                     yield {"type": "audio", "data": b"mock-audio"}
                     for indice, palavra in enumerate(self.texto.split()):
-                        yield {"type": "WordBoundary", "offset": indice * 2_500_000, "duration": 2_000_000, "text": palavra}
+                        yield {"type": "WordBoundary", "offset": indice * 3_050_000, "duration": 1_500_000, "text": palavra}
 
             def fake_ffmpeg(comando, **_kwargs):
                 Path(comando[-1]).write_bytes(b"mock-mp4")
@@ -162,9 +158,9 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                 ceo.motor,
                 "executar_ferramenta",
                 side_effect=lambda _cargo, ferramenta, args: (
-                    __import__("tools.imagem_ia", fromlist=["gerar_cenas_local"]).gerar_cenas_local(args["guiao"], videos)
-                    if ferramenta == "imagem_ia_gerar_cenas"
-                    else video_render.renderizar_video(args["ficheiro"])
+                    __import__("tools.pexels", fromlist=["descarregar_clipes"]).descarregar_clipes(args["guiao"], videos)
+                    if ferramenta == "pexels_descarregar_clipes"
+                    else video_render.renderizar_video(args["ficheiro"], args.get("clipes"))
                 ),
             ), patch.object(
                 video_render, "MEMORIA", memoria

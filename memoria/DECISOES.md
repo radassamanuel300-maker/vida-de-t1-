@@ -19,3 +19,5 @@
 2026-12-09 | Deduplicar publicacoes Buffer por canal e hash SHA-256 do texto enviado junto ao URL do video | Deduplicar pelo nome diario do ficheiro | Permite nova versao no mesmo dia e torna o replay exato idempotente, sem bloquear os restantes canais.
 
 2026-12-09 | Manter PAUSA e PAUSA_PUBLICACAO ativos ate aprovacao humana da qualidade do video | Continuar ciclo/postagens enquanto se corrige qualidade | Bloqueia chamadas ao Buffer e permite que workflow agendado termine sem abrir Issue.
+
+2026-12-09 | Usar quatro blocos longos com vídeo Pexels vertical, créditos na legenda e cartão final preto | Imagens geradas ou slides estáticos | Conteúdo real creditado, cortes temporizados pela fala e pausa de publicação mantida até aprovação do dono.

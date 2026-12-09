@@ -5,16 +5,16 @@ def preparar_storyboard(guiao):
     if not isinstance(guiao, dict):
         raise TypeError("O guião tem de ser um objeto.")
     linhas = [str(l).strip() for l in guiao.get("linhas", []) if str(l).strip()]
-    if len(linhas) < 4:
-        raise ValueError("O storyboard precisa de pelo menos quatro linhas de guião.")
+    if len(linhas) != 4:
+        raise ValueError("O storyboard precisa exatamente dos quatro blocos do guião.")
 
     blocos = (
-        (0, 6, "Gancho visual; Mikey entra em cena."),
-        (6, 14, "Apresenta a situação do T1 com uma ação simples."),
-        (14, 24, "Mostra a dica ou ideia principal em animação flat 2D."),
-        (24, 30, "Fecha com convite transparente; sem urgência falsa."),
+        (0, 13, "Gancho visual comparativo, respeitoso e sem estereótipos."),
+        (13, 26, "Mostra uma dica prática para viver num T1."),
+        (26, 39, "Ponte transparente para a loja de essenciais em Portugal."),
+        (39, 50, "Fecho falado que prepara o ecrã preto final."),
     )
-    intervalos = ((0, 1), (1, 2), (2, len(linhas) - 1), (len(linhas) - 1, len(linhas)))
+    intervalos = tuple((indice, indice + 1) for indice in range(4))
     batidas = []
     for (inicio, fim, visual), (indice_inicio, indice_fim) in zip(blocos, intervalos):
         trecho = linhas[indice_inicio:indice_fim] or [linhas[-1]]
@@ -29,7 +29,7 @@ def preparar_storyboard(guiao):
         })
 
     return {
-        "duracao_segundos": 30,
+        "duracao_segundos": 55,
         "formato": "9:16",
         "estilo": "flat 2D",
         "personagem": "Mikey",

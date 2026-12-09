@@ -2,6 +2,7 @@ import unittest
 
 from tools.conformidade import validar_conteudo
 from tools.video_prep import preparar_storyboard
+from tests.conteudo_ficticio import LINHAS_LONGAS
 
 
 class ConformidadeTest(unittest.TestCase):
@@ -9,12 +10,7 @@ class ConformidadeTest(unittest.TestCase):
         self.guiao = {
             "titulo": "Uma casa mais simples",
             "gancho": "O Mikey encontrou uma ideia prática.",
-            "linhas": [
-                'O Mikey observa a sala e encontra formas simples de organizar cada canto da casa.',
-                'Afasta os moveis da passagem e deixa a luz chegar a toda a divisao durante o dia.',
-                'Usa prateleiras para guardar objetos sem ocupar o chao nem bloquear janelas da sala.',
-                'Experimenta esta mudanca ao teu ritmo e segue o canal para ideias praticas no teu T1.',
-            ],
+            "linhas": LINHAS_LONGAS.copy(),
             "legenda": (
                 "Link de afiliado: podemos receber uma comissão, sem custo extra para ti. "
                 "Conteúdo criado com ajuda de IA."
@@ -29,19 +25,25 @@ class ConformidadeTest(unittest.TestCase):
         resultado = validar_conteudo(guiao)
         self.assertTrue(resultado["aprovado"], resultado["motivos"])
 
-    def test_aceita_guiao_bom_com_39_palavras(self):
+    def test_aceita_guiao_de_160_palavras(self):
         guiao = dict(self.guiao)
-        guiao["linhas"] = [
-            "O Mikey observa a sala e encontra formas de organizar cada canto.",
-            "Afasta os moveis da passagem e deixa a luz entrar.",
-            "Usa prateleiras para libertar o chao e guardar objetos.",
-            "Segue para mais ideias praticas para uma casa.",
-        ]
+        guiao["linhas"] = LINHAS_LONGAS.copy()
         guiao["storyboard"] = preparar_storyboard(guiao)
         palavras = sum(len(linha.split()) for linha in guiao["linhas"])
-        self.assertEqual(palavras, 39)
+        self.assertEqual(palavras, 160)
         resultado = validar_conteudo(guiao)
         self.assertTrue(resultado["aprovado"], resultado["motivos"])
+
+    def test_intervalo_110_a_165_palavras_inclusivo(self):
+        palavras_base = " ".join(LINHAS_LONGAS).split()
+        for quantidade in (110, 165):
+            palavras = palavras_base[:quantidade]
+            cortes = (0, quantidade // 4, quantidade // 2, (3 * quantidade) // 4, quantidade)
+            guiao = dict(self.guiao)
+            guiao["linhas"] = [" ".join(palavras[cortes[i]:cortes[i + 1]]) for i in range(4)]
+            guiao["storyboard"] = preparar_storyboard(guiao)
+            with self.subTest(palavras=quantidade):
+                self.assertTrue(validar_conteudo(guiao)["aprovado"])
 
     def test_bloqueia_numeros_inventados_experiencia_e_temu(self):
         for frase in ("regra dos 15 minutos", "eu testei isto", "Temu"):

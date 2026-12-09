@@ -12,6 +12,7 @@ from agentes.ceo import ceo
 from agentes.conteudo import gestor_publicacao
 from tools import video_render
 from tools.video_prep import preparar_storyboard
+from tests.conteudo_ficticio import LINHAS_LONGAS
 
 
 class FakeHTTPResponse:
@@ -36,12 +37,7 @@ class VideoRenderTest(unittest.TestCase):
             "estado": "aprovado",
             "com_afiliado": False,
             "titulo": "Pequenas ideias para o teu T1",
-            "linhas": [
-                "O Mikey observa a sala e encontra uma forma simples de organizar cada canto da casa.",
-                "Afasta os moveis da passagem e deixa a luz chegar a toda a divisao durante o dia.",
-                "Usa prateleiras para guardar objetos sem ocupar o chao nem bloquear a janela da sala.",
-                "Experimenta esta mudanca ao teu ritmo e segue o canal para ideias praticas para viver num T1.",
-            ],
+            "linhas": LINHAS_LONGAS.copy(),
             "legenda": "Conteúdo criado com ajuda de IA.",
         }
         guiao["storyboard"] = preparar_storyboard(guiao)
@@ -84,7 +80,7 @@ class VideoRenderTest(unittest.TestCase):
                 async def stream(self):
                     yield {"type": "audio", "data": b"fake-mp3"}
                     for indice, palavra in enumerate(self.texto.split()):
-                        yield {"type": "WordBoundary", "offset": indice * 2_500_000, "duration": 2_000_000, "text": palavra}
+                        yield {"type": "WordBoundary", "offset": indice * 3_050_000, "duration": 1_500_000, "text": palavra}
 
             comandos = []
 
@@ -111,19 +107,25 @@ class VideoRenderTest(unittest.TestCase):
             self.assertEqual(vozes, ["pt-PT-DuarteNeural"])
             self.assertTrue(Path(resultado["video"]).is_file())
             self.assertTrue(Path(resultado["legendas"]).is_file())
+            self.assertGreaterEqual(resultado["segundos"], 50)
+            self.assertLessEqual(resultado["segundos"], 55)
             self.assertEqual(
                 resultado["url_video"],
                 "https://example.github.io/vida-de-t1-/videos/2026-12-09.mp4",
             )
             depois = json.loads(ficheiro.read_text(encoding="utf-8"))
             antes["url_video"] = resultado["url_video"]
-            self.assertEqual(depois, antes)
+            self.assertEqual(depois["linhas"], antes["linhas"])
+            self.assertEqual(depois["url_video"], resultado["url_video"])
+            self.assertNotIn("clipes_pexels", depois)
+            self.assertEqual(depois["creditos_pexels"], [])
+            self.assertIn("legenda", depois)
             self.assertFalse(antigo.exists())
             self.assertTrue(recente.exists())
             filtro = comandos[0][comandos[0].index("-filter_complex") + 1]
             self.assertIn("scale=1080:1920", filtro)
-            self.assertIn("xfade=transition=fade", filtro)
-            self.assertIn("zoompan", filtro)
+            self.assertIn("concat=n=5", filtro)
+            self.assertIn("trim=duration=", filtro)
             self.assertIn("subtitles=", filtro)
             self.assertIn("-r", comandos[0])
             self.assertIn("24", comandos[0])
@@ -131,12 +133,7 @@ class VideoRenderTest(unittest.TestCase):
     def test_guiao_longo_real_desenha_todas_as_cenas_em_1080x1920(self):
         with tempfile.TemporaryDirectory() as nome:
             raiz = Path(nome)
-            linhas = [
-                "Num T1, moveis junto a passagem escondem luz natural e fazem a sala parecer apertada.",
-                "Afasta o sofa da parede e repara como a divisao ganha profundidade sem mudar nada.",
-                "Prateleiras altas guardam livros e caixas, libertando chao para circular com facilidade todos os dias.",
-                "Um espelho perto da janela reflete claridade e o Mikey escolheu um canto sossegado.",
-            ]
+            linhas = LINHAS_LONGAS.copy()
             guiao = {
                 "id": "2026-12-09",
                 "data": "2026-12-09",
@@ -146,8 +143,8 @@ class VideoRenderTest(unittest.TestCase):
                 "linhas": linhas,
                 "legenda": "Dicas para uma casa pequena. Conteúdo criado com ajuda de IA.",
             }
-            self.assertGreaterEqual(sum(len(l.split()) for l in linhas), 50)
-            self.assertLessEqual(sum(len(l.split()) for l in linhas), 68)
+            self.assertGreaterEqual(sum(len(l.split()) for l in linhas), 120)
+            self.assertLessEqual(sum(len(l.split()) for l in linhas), 160)
             guiao["storyboard"] = preparar_storyboard(guiao)
             memoria, ficheiro = self._preparar_memoria(raiz, guiao)
             video_dir = raiz / "site" / "videos"
@@ -160,19 +157,18 @@ class VideoRenderTest(unittest.TestCase):
                 async def stream(self):
                     yield {"type": "audio", "data": b"mock-audio"}
                     for indice, palavra in enumerate(self.texto.split()):
-                        yield {"type": "WordBoundary", "offset": indice * 2_500_000, "duration": 2_000_000, "text": palavra}
+                        yield {"type": "WordBoundary", "offset": indice * 3_050_000, "duration": 1_500_000, "text": palavra}
 
             from PIL import Image
 
             def verificar_frames(comando, **_kwargs):
                 image_inputs = [Path(comando[i + 1]) for i, value in enumerate(comando[:-1]) if value == "-i" and str(comando[i + 1]).endswith(".jpg")]
-                self.assertEqual(len(image_inputs), 4)
-                self.assertEqual(len(set(image_inputs)), 4)
+                self.assertEqual(len(image_inputs), 5)
+                self.assertEqual(len(set(image_inputs)), 5)
                 filtro = comando[comando.index("-filter_complex") + 1]
-                self.assertIn("xfade=transition=fade", filtro)
-                self.assertIn("zoompan", filtro)
+                self.assertIn("concat=n=5", filtro)
+                self.assertIn("trim=duration=", filtro)
                 self.assertIn("subtitles=", filtro)
-                from PIL import Image
                 for frame in image_inputs:
                     with Image.open(frame) as imagem:
                         self.assertEqual(imagem.size, (1080, 1920))
@@ -236,8 +232,8 @@ class VideoRenderTest(unittest.TestCase):
                 ceo.motor,
                 "executar_ferramenta",
                 side_effect=lambda _cargo, _ferramenta, args: __import__(
-                    "tools.imagem_ia", fromlist=["gerar_cenas_local"]
-                ).gerar_cenas_local(args["guiao"], videos),
+                    "tools.pexels", fromlist=["descarregar_clipes"]
+                ).descarregar_clipes(args["guiao"], videos),
             ), patch(
                 "agentes.conteudo.ciclo.main", return_value=0
             ), patch(
@@ -248,10 +244,13 @@ class VideoRenderTest(unittest.TestCase):
             ):
                 self.assertEqual(ceo.main(["--etapa", "gerar"]), 0)
 
-            renderizar.assert_called_once_with(f"guioes/{dia}.json")
+            args = renderizar.call_args.args
+            self.assertEqual(args[0], f"guioes/{dia}.json")
+            self.assertEqual(len(args[1]), 4)
 
-    def test_legendas_tem_no_maximo_cinco_palavras_e_cartao_afiliado_condicionado(self):
-        import re
+    def test_legendas_tem_tres_a_cinco_palavras_e_cartao_preto_com_avisos(self):
+        from PIL import Image
+
         with tempfile.TemporaryDirectory() as nome:
             destino = Path(nome) / "legendas.srt"
             limites = [
@@ -261,12 +260,25 @@ class VideoRenderTest(unittest.TestCase):
             video_render._escrever_srt_sincronizado(limites, destino)
             blocos = [parte for parte in destino.read_text(encoding="utf-8").split("\n\n") if parte.strip()]
             textos = [parte.splitlines()[-1] for parte in blocos]
-            self.assertTrue(all(len(texto.split()) <= 5 for texto in textos))
-            self.assertTrue(any("IA" in texto for texto in textos))
+            self.assertTrue(all(3 <= len(texto.split()) <= 5 for texto in textos))
             self.assertFalse(any("afiliado" in texto.lower() for texto in textos))
+            sem_afiliado = Path(nome) / "sem-afiliado.jpg"
+            com_afiliado = Path(nome) / "com-afiliado.jpg"
+            video_render._criar_ecra_final(sem_afiliado, False)
+            video_render._criar_ecra_final(com_afiliado, True)
+            with Image.open(sem_afiliado) as imagem:
+                self.assertEqual(imagem.size, (1080, 1920))
+                self.assertEqual(imagem.getpixel((0, 0)), (0, 0, 0))
+            self.assertNotEqual(sem_afiliado.read_bytes(), com_afiliado.read_bytes())
 
-            video_render._escrever_srt_sincronizado(limites, destino, {"id": "produto"})
-            self.assertTrue(any("Link de afiliado" in bloco for bloco in destino.read_text(encoding="utf-8").split("\n\n")))
+    def test_duracoes_dos_clipes_seguem_os_wordboundary_dos_quatro_blocos(self):
+        limites = []
+        for indice in range(160):
+            limites.append({"offset": indice * 0.3, "duration": 0.2, "text": "palavra"})
+        duracoes = video_render._duracoes_batidas(limites, ["palavra " * 39, "palavra " * 39, "palavra " * 42, "palavra " * 40])
+        self.assertEqual(len(duracoes), 4)
+        self.assertAlmostEqual(sum(duracoes), 160 * 0.3 - 0.1, places=5)
+        self.assertTrue(all(duracao > 0 for duracao in duracoes))
 
     def test_nao_renderiza_guiao_reprovado(self):
         with tempfile.TemporaryDirectory() as nome:
