@@ -8,6 +8,8 @@ on:
 permissions:
   contents: write
   issues: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: diario
@@ -16,6 +18,9 @@ concurrency:
 jobs:
   ceo:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry_1.outputs.page_url || steps.deploy_retry_2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -23,29 +28,79 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: CEO decide o dia
+      - name: Instalar ffmpeg e dependencias Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Gerar conteudo e video aprovado
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        run: python -m agentes.ceo.ceo
-
-      - name: Texto do dia (guião, voz e conformidade)
-        env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: python -m agentes.ceo.ceo --etapa gerar
+
+      - name: Guardar memoria e video gerado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add memoria/ site/videos/
+          if ! git diff --cached --quiet; then
+            git commit -m "Diario: gerar conteudo e video (automatico)"
+            git push origin HEAD:main
+          fi
+
+      - name: Preparar site publico
+        run: |
+          mkdir -p _public
+          cp -a site/. _public/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _public
+
+      - id: deploy
+        name: Publicar no GitHub Pages (tentativa 1)
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        name: Esperar 15 segundos antes da tentativa 2
+        run: sleep 15
+      - id: deploy_retry_1
+        if: steps.deploy.outcome == 'failure'
+        name: Publicar no GitHub Pages (tentativa 2)
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploy_retry_1.outcome == 'failure'
+        name: Esperar 15 segundos antes da tentativa 3
+        run: sleep 15
+      - id: deploy_retry_2
+        if: steps.deploy_retry_1.outcome == 'failure'
+        name: Publicar no GitHub Pages (tentativa 3)
+        uses: actions/deploy-pages@v4
+
+      - name: Publicar nos canais pelo Buffer
+        env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        run: python -m agentes.conteudo.ciclo
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: python -m agentes.ceo.ceo --etapa publicar
 
-      - name: Guardar memoria
+      - name: Guardar memoria da publicacao
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add memoria/
-          git diff --cached --quiet || git commit -m "Diário: decisão do CEO e guião (automático)"
-          git pull --rebase origin main
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Diario: guardar resultado da publicacao (automatico)"
+            git push origin HEAD:main
+          fi
 
       - name: Avisar o dono se falhar dias seguidos
         if: always()
@@ -53,6 +108,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$(python -m agentes.comum.controlo aviso)" = "SIM" ]; then
-            gh issue create --title "O CEO não consegue usar nenhum modelo de IA" \
-              --body "Falhou em dias seguidos. Vê memoria/falhas.json (sem chaves) e corre o fluxo 'Testar servicos' em Actions."
+            gh issue create --title "O CEO nao consegue usar nenhum modelo de IA" \
+              --body "Falhou em dias seguidos. Ve memoria/falhas.json (sem chaves) e corre o fluxo 'Testar servicos' em Actions."
           fi

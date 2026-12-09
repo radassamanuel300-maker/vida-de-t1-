@@ -2,3 +2,5 @@
 
 2026-12-05 | Construir o repositório com o assistente de chat, porque o Jules encerra a 31/12/2026 | Antigravity, OpenCode, Cline | Sem limites de tarefas; o dia a dia corre no GitHub Actions com Gemini.
 2026-12-05 | Roteador de modelos com 3 fornecedores (Gemini, OpenRouter, NVIDIA) | Só Gemini | Se um falhar por limite ou retirada, os agentes continuam sem parar.
+
+2026-12-09 | Ligar gerar-publicar, commits de memória/vídeos e deploy Pages no workflow diário; observar site/** no workflow de site | Continuar com workflow separado acionado por push, ou deploy manual | Um push com GITHUB_TOKEN não inicia site.yml; o diário precisa publicar os MP4 antes de validar/publicar pelo Buffer.

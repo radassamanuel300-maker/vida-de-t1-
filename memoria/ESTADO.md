@@ -9,5 +9,5 @@
 - Fase 4 (motor, permissões e fluxo de texto): implementada; os cargos de vídeo e publicação usam adaptadores do motor.
 - Fase 5 (vídeo): renderizador 9:16 com Edge TTS, Pillow e ffmpeg; grava MP4/SRT em `site/videos/` e associa `url_video` ao guião sem alterar o texto aprovado.
 - CEO: suporta `--etapa gerar|publicar|tudo`; a publicação exige HTTP 200 antes do Buffer.
-- Integração pendente: workflows preservados por decisão; o diário ainda não instala dependências nem chama as novas etapas, e o deploy do site não inclui `site/videos/`.
-- Fase 6 (ciclo automático completo): por ligar ao alojamento público e aos workflows.
+- Workflows ligados para o ciclo automático: o diário instala ffmpeg e requirements, executa gerar, guarda memória e vídeos, publica site/ no Pages com até 3 tentativas de 15 s, executa publicar e guarda novamente memória. O workflow do site observa site/** e tem o mesmo retry do deploy.
+- Fase 6 (ciclo automático completo): workflows atualizados e validados; falta confirmar execução real com os Secrets e o alojamento Pages.
