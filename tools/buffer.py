@@ -36,6 +36,10 @@ mutation CreatePost($input: CreatePostInput!) {
 """
 
 
+def _publicacao_pausada():
+    return (MEMORIA / "PAUSA").exists() or (MEMORIA / "PAUSA_PUBLICACAO").exists()
+
+
 def _token():
     token = os.environ.get("BUFFER_API_KEY", "").strip()
     if not token:
@@ -81,6 +85,8 @@ def _graphql(query, variables=None):
 
 
 def listar_canais():
+    if _publicacao_pausada():
+        return []
     conta = _graphql(_QUERY_ORGS).get("account")
     if not isinstance(conta, dict):
         raise RuntimeError("Buffer não devolveu a conta autenticada.")
@@ -225,6 +231,8 @@ def _confirmar_publicacao(indice):
 
 def publicar_aprovado(ficheiro, canal_id, agendado_para=None):
     """Agenda um vídeo já revisto; revalida o texto e nunca cria respostas."""
+    if _publicacao_pausada():
+        return {"agendado": False, "pausado": True, "estado": "pausado"}
     identificador_ficheiro = _normalizar_caminho_guiao(ficheiro)
     aprovado = _ler_publicacao_aprovada(ficheiro)
     video_url = str(aprovado.get("url_video") or "")

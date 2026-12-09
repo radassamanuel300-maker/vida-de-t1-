@@ -9,6 +9,13 @@ from tools.video_prep import preparar_storyboard
 
 
 class BufferTest(unittest.TestCase):
+    def setUp(self):
+        temporario = tempfile.TemporaryDirectory()
+        self.addCleanup(temporario.cleanup)
+        patch_memoria = patch.object(buffer, "MEMORIA", Path(temporario.name))
+        patch_memoria.start()
+        self.addCleanup(patch_memoria.stop)
+
     def _aprovado(self, url_video=None):
         guiao = {
             "estado": "aprovado",
@@ -37,6 +44,19 @@ class BufferTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "MP4"):
                 buffer.publicar_aprovado("guioes/hoje.json", "canal")
         listar.assert_not_called()
+
+    def test_pausa_publicacao_impede_todas_as_chamadas_ao_buffer(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            memoria = Path(temporario)
+            (memoria / "PAUSA_PUBLICACAO").write_text("pausa", encoding="utf-8")
+            with patch.object(buffer, "MEMORIA", memoria), patch.object(
+                buffer, "_graphql"
+            ) as graphql:
+                resultado = buffer.publicar_aprovado("caminho-invalido", "canal")
+                canais = buffer.listar_canais()
+            self.assertTrue(resultado["pausado"])
+            self.assertEqual(canais, [])
+            graphql.assert_not_called()
 
     def test_nao_agenda_guiao_nao_aprovado_pela_conformidade(self):
         guiao = self._aprovado()

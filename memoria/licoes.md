@@ -22,3 +22,5 @@
 - 2026-12-09 | Falha na etapa CEO publicar | publicar | Parou sem repetição automática | Este guião já foi submetido a este canal.
 
 - 2026-12-09 | Falha de deduplicacao Buffer com guiao diario regenerado | Guardar SHA-256 do texto enviado e URL do MP4 por canal; replay identico devolve ja_submetido como sucesso idempotente | Testes verificam novo hash no mesmo dia, replay sem segunda chamada externa e continuidade nos restantes canais | Nome de ficheiro com data nao identifica uma versao do conteudo.
+
+- 2026-12-09 | Pausa urgente de publicacoes ate aprovacao humana do video | Ficheiros memoria/PAUSA e memoria/PAUSA_PUBLICACAO verificados no CEO e adaptador Buffer | Testes offline confirmam fim limpo sem HEAD/canais/API | Interromper no inicio da etapa para evitar qualquer efeito externo.

@@ -283,7 +283,7 @@ class VideoRenderTest(unittest.TestCase):
 
     def test_verifica_http_200_antes_de_chamar_buffer(self):
         with tempfile.TemporaryDirectory() as nome:
-            _, ficheiro = self._preparar_memoria(Path(nome))
+            memoria, ficheiro = self._preparar_memoria(Path(nome))
             guiao = json.loads(ficheiro.read_text(encoding="utf-8"))
             guiao["url_video"] = (
                 "https://example.github.io/vida-de-t1-/videos/2026-12-09.mp4"
@@ -294,7 +294,7 @@ class VideoRenderTest(unittest.TestCase):
                 ceo,
                 "_ficheiro_guiao_hoje",
                 return_value=("2026-12-09", ficheiro),
-            ), patch.dict(
+            ), patch.object(ceo, "MEM", memoria), patch.dict(
                 "os.environ", {"SITE_BASE_URL": "https://example.github.io/vida-de-t1-"}
             ), patch.object(
                 ceo.urllib.request, "urlopen", return_value=resposta
@@ -311,7 +311,7 @@ class VideoRenderTest(unittest.TestCase):
                 gestor_publicacao,
                 "publicar",
                 return_value={"estado": "PostActionSuccess"},
-            ) as publicar, patch("builtins.print"):
+            ) as publicar, patch.object(ceo.controlo, "pausado", return_value=False), patch("builtins.print"):
                 self.assertEqual(ceo.publicar(), 0)
 
             self.assertEqual(urlopen.call_args.args[0].method, "HEAD")
@@ -320,7 +320,7 @@ class VideoRenderTest(unittest.TestCase):
 
     def test_http_diferente_de_200_impede_chamada_ao_buffer(self):
         with tempfile.TemporaryDirectory() as nome:
-            _, ficheiro = self._preparar_memoria(Path(nome))
+            memoria, ficheiro = self._preparar_memoria(Path(nome))
             guiao = json.loads(ficheiro.read_text(encoding="utf-8"))
             guiao["url_video"] = (
                 "https://example.github.io/vida-de-t1-/videos/2026-12-09.mp4"
@@ -331,13 +331,13 @@ class VideoRenderTest(unittest.TestCase):
                 ceo,
                 "_ficheiro_guiao_hoje",
                 return_value=("2026-12-09", ficheiro),
-            ), patch.dict(
+            ), patch.object(ceo, "MEM", memoria), patch.dict(
                 "os.environ", {"SITE_BASE_URL": "https://example.github.io/vida-de-t1-"}
             ), patch.object(
                 ceo.urllib.request, "urlopen", return_value=resposta
             ), patch.object(
                 gestor_publicacao, "listar_canais"
-            ) as listar, patch("builtins.print"):
+            ) as listar, patch.object(ceo.controlo, "pausado", return_value=False), patch("builtins.print"):
                 with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
                     ceo.publicar()
             listar.assert_not_called()

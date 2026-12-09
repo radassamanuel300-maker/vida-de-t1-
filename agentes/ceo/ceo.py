@@ -256,6 +256,9 @@ def verificar_mp4_http_200(url_video):
 
 
 def publicar():
+    if controlo.pausado() or (MEM / "PAUSA_PUBLICACAO").exists():
+        print("Publicação em pausa (existe memoria/PAUSA ou memoria/PAUSA_PUBLICACAO). Nada feito.")
+        return 0
     from agentes.conteudo import gestor_publicacao
     from tools.video_render import url_video_para_guiao
 
@@ -280,6 +283,9 @@ def publicar():
         raise RuntimeError("Não há canais Buffer ativos e permitidos para publicar.")
     for canal in canais:
         resultado = gestor_publicacao.publicar(f"guioes/{dia}.json", canal["id"])
+        if resultado.get("pausado"):
+            print("Publicação em pausa no Buffer. Nada feito.")
+            return 0
         if resultado.get("idempotente") or resultado.get("estado") == "ja_submetido":
             print(
                 f"Aviso Buffer ({canal['rede']}): esta versão já foi submetida; "

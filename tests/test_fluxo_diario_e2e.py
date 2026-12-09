@@ -27,6 +27,19 @@ class _RespostaHTTP:
 
 
 class FluxoDiarioE2ETest(unittest.TestCase):
+    def test_pausa_publicacao_no_ceo_termina_sem_verificar_video_ou_buffer(self):
+        with tempfile.TemporaryDirectory() as nome:
+            memoria = Path(nome)
+            (memoria / "PAUSA_PUBLICACAO").write_text("pausa", encoding="utf-8")
+            with patch.object(ceo, "MEM", memoria), patch.object(
+                ceo.controlo, "pausado", return_value=False
+            ), patch.object(ceo, "verificar_mp4_http_200") as head, patch.object(
+                gestor_publicacao, "listar_canais"
+            ) as listar, patch("builtins.print"):
+                self.assertEqual(ceo.publicar(), 0)
+            head.assert_not_called()
+            listar.assert_not_called()
+
     def test_publicar_continua_apos_canal_ja_submetido_e_reexecucao_e_idempotente(self):
         with tempfile.TemporaryDirectory() as nome:
             raiz = Path(nome)
@@ -66,7 +79,9 @@ class FluxoDiarioE2ETest(unittest.TestCase):
             ]
             with patch.object(ceo, "MEM", memoria), patch.object(
                 ceo, "_ficheiro_guiao_hoje", return_value=(dia, caminho)
-            ), patch.object(ceo, "verificar_mp4_http_200", return_value=200), patch.object(
+            ), patch.object(ceo.controlo, "pausado", return_value=False), patch.object(
+                ceo, "verificar_mp4_http_200", return_value=200
+            ), patch.object(
                 gestor_publicacao, "listar_canais", return_value=canais
             ), patch.object(gestor_publicacao, "publicar", side_effect=publicar), patch(
                 "builtins.print"
