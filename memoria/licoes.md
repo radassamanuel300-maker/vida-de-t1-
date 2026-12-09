@@ -19,3 +19,4 @@
 - 2026-12-09 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
 
 - 2026-12-09 | Modelos devolveram resposta vazia com orcamento de tokens curto e o ciclo desistia apos duas rondas | Aumentado max_tokens efetivo para pelo menos 2048, Gemini antecede NVIDIA e o ciclo passa feedback em ate tres tentativas | Testes cobrem limite minimo, ordem, aceita??o de 39 palavras e feedback nas tres rondas | Nao deixar defaults menores numa chamada reduzir o limite minimo comum.
+- 2026-12-09 | Falha na etapa CEO publicar | publicar | Parou sem repetição automática | Este guião já foi submetido a este canal.
