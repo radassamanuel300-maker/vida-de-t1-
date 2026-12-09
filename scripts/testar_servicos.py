@@ -2,11 +2,13 @@
 Mesmo formato do roteador (agentes/comum/llm.py). As chaves vem dos Secrets e nunca sao escritas."""
 import json
 import os
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
 PEDIDO = "responde só: ok"
 
 
@@ -20,17 +22,17 @@ def limpar(texto, chaves):
 def main():
     cfg = json.loads((RAIZ / "memoria" / "modelos.json").read_text(encoding="utf-8"))
     chaves = [os.environ.get(f["chave"], "").strip() for f in cfg["fornecedores"].values()]
-    total = falhas = 0
+    total = fornecedores_falhados = 0
     for nome in cfg["ordem"]:
         forn = cfg["fornecedores"].get(nome)
         if not forn:
             continue
         chave = os.environ.get(forn["chave"], "").strip()
+        fornecedor_ok = False
         for modelo in forn["modelos"]:
             total += 1
             if not chave:
                 print(f"- {nome} | {modelo}: SEM CHAVE ({forn['chave']} vazio ou em falta)")
-                falhas += 1
                 continue
             corpo = {"model": modelo, "messages": [{"role": "user", "content": PEDIDO}], "max_tokens": 300}
             req = urllib.request.Request(
@@ -44,17 +46,21 @@ def main():
                     texto = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
                 if texto and texto.strip():
                     print(f"- {nome} | {modelo}: OK (resposta: {limpar(texto.strip(), chaves)[:40]!r})")
+                    fornecedor_ok = True
                 else:
                     print(f"- {nome} | {modelo}: RESPOSTA VAZIA")
-                    falhas += 1
             except urllib.error.HTTPError as e:
                 detalhe = limpar(e.read().decode("utf-8", "replace"), chaves)[:200].replace("\n", " ")
                 print(f"- {nome} | {modelo}: ERRO HTTP {e.code}: {detalhe}")
-                falhas += 1
             except Exception as e:  # noqa: BLE001
                 print(f"- {nome} | {modelo}: ERRO: {limpar(repr(e), chaves)[:200]}")
-                falhas += 1
-    print(f"Falhas: {falhas} de {total}")
+        if not fornecedor_ok:
+            fornecedores_falhados += 1
+            print(f"- {nome}: FALHA (nenhum modelo do fornecedor respondeu OK)")
+    print(
+        f"Fornecedores sem modelo OK: {fornecedores_falhados} de {len(cfg['ordem'])} "
+        f"(modelos verificados: {total})"
+    )
 
     # Consulta apenas as organizações e canais; listar_canais só executa queries.
     try:
@@ -68,9 +74,11 @@ def main():
             print(f"- Buffer | {canal['rede']}: {estado}")
     except Exception as e:  # noqa: BLE001
         print(f"Buffer: ERRO: {str(e)[:200]}")
-        falhas += 1
+        buffer_ok = False
+    else:
+        buffer_ok = True
 
-    return 1 if falhas else 0
+    return 0 if fornecedores_falhados == 0 and buffer_ok else 1
 
 
 if __name__ == "__main__":

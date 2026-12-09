@@ -6,3 +6,5 @@
 2026-12-09 | Ligar gerar-publicar, commits de memória/vídeos e deploy Pages no workflow diário; observar site/** no workflow de site | Continuar com workflow separado acionado por push, ou deploy manual | Um push com GITHUB_TOKEN não inicia site.yml; o diário precisa publicar os MP4 antes de validar/publicar pelo Buffer.
 
 2026-12-09 | O fluxo Testar servicos deve testar os modelos de memoria/modelos.json e listar os canais Buffer sem publicar; falhas devolvem código não zero | Apenas registar o resultado no log com código zero | O dono precisa distinguir credencial válida de falha e confirmar canais antes do primeiro ciclo real.
+
+2026-12-09 | O teste de serviços só falha IA se um fornecedor inteiro não tiver modelo OK, mas falha sempre se a consulta Buffer falhar | Falhar por qualquer modelo individual | Um timeout transitório de um modelo não deve anular um modelo funcional do mesmo fornecedor.

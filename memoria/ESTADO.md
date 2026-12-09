@@ -12,3 +12,4 @@
 - Workflows ligados para o ciclo automático: o diário instala ffmpeg e requirements, executa gerar, guarda memória e vídeos, publica site/ no Pages com até 3 tentativas de 15 s, executa publicar e guarda novamente memória. O workflow do site observa site/** e tem o mesmo retry do deploy.
 - Fase 6 (ciclo automático completo): workflows atualizados e validados; falta confirmar execução real com os Secrets e o alojamento Pages.
 - 2026-12-09: auditoria pré-voo adicionou teste E2E offline do diário; python -m unittest discover -s tests -v e python -m compileall -q agentes tools scripts tests passaram (31 testes).
+- 2026-12-09: corrigido o sys.path para execução direta de testar_servicos.py e ceo.py; listar_modelos.py e converter_links.py já tinham a correção. Testes: 34 passaram e compileall passou.

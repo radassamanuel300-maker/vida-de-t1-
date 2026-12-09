@@ -15,9 +15,12 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
+RAIZ = Path(__file__).resolve().parents[2]
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
 from agentes.comum import controlo, motor
 
-RAIZ = Path(__file__).resolve().parents[2]
 MEM = RAIZ / "memoria"
 SITE = RAIZ / "site"
 SKILL = RAIZ / "skills" / "ceo" / "SKILL.md"
