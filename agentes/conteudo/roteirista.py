@@ -13,7 +13,7 @@ def gerar(tarefa, produto, feedback=None):
         "corrigir_estes_problemas": feedback or [],
     }
     pedido = (
-        "Escreve o guião do vídeo de hoje (20 a 30 segundos, 55 a 80 palavras no total). "
+        "Escreve o guião do vídeo de hoje (50 a 68 palavras no total, faladas em até 28 segundos). "
         "Responde SÓ com um objeto JSON com as chaves: "
         '"titulo" (curto), "gancho" (a primeira frase, que prende), '
         '"linhas" (lista de 6 a 9 frases curtas, a primeira é o gancho), '

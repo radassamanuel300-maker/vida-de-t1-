@@ -164,7 +164,7 @@ def registar(dia, modelo, dec):
         f.write(linha)
 
 
-def _decidir():
+def _decidir(forcar=False):
     if controlo.pausado():
         print("Empresa em PAUSA (existe memoria/PAUSA). Nada feito.")
         return 0
@@ -201,11 +201,11 @@ def _ficheiro_guiao_hoje():
     return dia, MEM / "guioes" / f"{dia}.json"
 
 
-def gerar():
+def gerar(forcar=False):
     if controlo.pausado():
         print("Empresa em PAUSA (existe memoria/PAUSA). Nada feito.")
         return 0
-    resultado = _decidir()
+    resultado = _decidir(forcar=forcar)
     if resultado != 0:
         return resultado
 
@@ -220,6 +220,9 @@ def gerar():
     dados = ler_json(ficheiro, {})
     if not isinstance(dados, dict) or dados.get("estado") != "aprovado":
         raise RuntimeError(f"O guião de {dia} não foi aprovado pela Conformidade.")
+    motor.executar_ferramenta(
+        "diretor-arte", "imagem_ia_gerar_cenas", {"guiao": dados}
+    )
     resultado_video = editor_video.renderizar(f"guioes/{dia}.json")
     print(f"Vídeo ({dia}): {resultado_video['url_video']}")
     return 0
@@ -286,12 +289,21 @@ def main(argv=None):
         choices=("tudo", "gerar", "publicar"),
         help="Etapa a executar. Sem esta opção mantém-se a decisão CEO usada pelo workflow atual.",
     )
+    parser.add_argument(
+        "--forcar",
+        action="store_true",
+        help="Reutiliza a decisão do dia e tenta gerar guião/vídeo novamente.",
+    )
     args = parser.parse_args(argv)
+    if args.forcar and args.etapa != "gerar":
+        parser.error("--forcar only applies to --etapa gerar.")
     if args.etapa is None:
         return _decidir()
     try:
         if args.etapa == "gerar":
-            return gerar()
+            return gerar(forcar=args.forcar)
+        if args.forcar:
+            parser.error("--forcar só se aplica a --etapa gerar.")
         if args.etapa == "publicar":
             return publicar()
         resultado = gerar()

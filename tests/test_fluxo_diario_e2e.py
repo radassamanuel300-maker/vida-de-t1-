@@ -44,10 +44,10 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                 "com_afiliado": False,
                 "titulo": "Ideias simples para a casa",
                 "linhas": [
-                    "O Mikey olha para a sala.",
-                    "Uma ideia simples pode ajudar.",
-                    "Escolhe o que funciona para ti.",
-                    "Segue para mais ideias de T1.",
+                    "O Mikey observa a sala e encontra uma forma simples de organizar cada canto da casa.",
+                    "Afasta os moveis da passagem e deixa a luz natural chegar a toda a divisao durante o dia.",
+                    "Usa prateleiras para guardar objetos pequenos sem ocupar o chao nem bloquear a janela da sala.",
+                    "Experimenta esta mudanca ao teu ritmo e segue o canal para mais ideias praticas para viver num T1.",
                 ],
                 "legenda": "Conteúdo criado com ajuda de IA.",
             }
@@ -60,11 +60,13 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                 return 0
 
             class FakeCommunicate:
-                def __init__(self, _texto, _voz):
-                    pass
+                def __init__(self, texto, _voz, **kwargs):
+                    self.texto = texto
 
-                async def save(self, destino):
-                    Path(destino).write_bytes(b"mock-audio")
+                async def stream(self):
+                    yield {"type": "audio", "data": b"mock-audio"}
+                    for indice, palavra in enumerate(self.texto.split()):
+                        yield {"type": "WordBoundary", "offset": indice * 2_500_000, "duration": 2_000_000, "text": palavra}
 
             def fake_ffmpeg(comando, **_kwargs):
                 Path(comando[-1]).write_bytes(b"mock-mp4")
@@ -91,8 +93,10 @@ class FluxoDiarioE2ETest(unittest.TestCase):
             ), patch.object(
                 ceo.motor,
                 "executar_ferramenta",
-                side_effect=lambda _cargo, _ferramenta, args: video_render.renderizar_video(
-                    args["ficheiro"]
+                side_effect=lambda _cargo, ferramenta, args: (
+                    __import__("tools.imagem_ia", fromlist=["gerar_cenas_local"]).gerar_cenas_local(args["guiao"], videos)
+                    if ferramenta == "imagem_ia_gerar_cenas"
+                    else video_render.renderizar_video(args["ficheiro"])
                 ),
             ), patch.object(
                 video_render, "MEMORIA", memoria
@@ -104,10 +108,6 @@ class FluxoDiarioE2ETest(unittest.TestCase):
             ), patch.dict(
                 sys.modules,
                 {"edge_tts": SimpleNamespace(Communicate=FakeCommunicate)},
-            ), patch.object(
-                video_render,
-                "_desenhar_cena",
-                side_effect=lambda _d, _b, _i, p, texto_fala=None: Path(p).write_bytes(b"png"),
             ), patch.object(
                 video_render.shutil, "which", return_value="ffmpeg"
             ), patch.object(

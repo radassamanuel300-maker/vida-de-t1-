@@ -15,3 +15,5 @@
 - 2026-12-09: corrigido o sys.path para execução direta de testar_servicos.py e ceo.py; listar_modelos.py e converter_links.py já tinham a correção. Testes: 34 passaram e compileall passou.
 
 - Render de vídeo: cartões de fala longos agora reduzem fonte até 28 px e dividem-se em frames temporais; --etapa gerar pode reutilizar decisão/guiao do mesmo dia. 36 testes e compileall passaram.
+
+- 2026-12-09: render atualizado para quatro imagens Pollinations sem chave, reserva NVIDIA NIM condicionada a licenca de producao e fallback local; Edge TTS WordBoundary cria legendas de ate cinco palavras, ffmpeg aplica zoompan/xfade a 24 fps. Conformidade limita guioes a 50-68 palavras e veta medidas inventadas por extenso. 41 testes offline e compileall passaram. O ambiente local nao tem ffmpeg no PATH; render real continua pendente.

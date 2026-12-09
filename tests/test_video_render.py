@@ -37,10 +37,10 @@ class VideoRenderTest(unittest.TestCase):
             "com_afiliado": False,
             "titulo": "Pequenas ideias para o teu T1",
             "linhas": [
-                "O Mikey olha para a sala.",
-                "Uma ideia simples pode ajudar.",
-                "Escolhe o que funciona para ti.",
-                "Segue para mais ideias de T1.",
+                "O Mikey observa a sala e encontra uma forma simples de organizar cada canto da casa.",
+                "Afasta os moveis da passagem e deixa a luz natural chegar a toda a divisao durante o dia.",
+                "Usa prateleiras para guardar objetos pequenos sem ocupar o chao nem bloquear a janela da sala.",
+                "Experimenta esta mudanca ao teu ritmo e segue o canal para mais ideias praticas para viver num T1.",
             ],
             "legenda": "Conteúdo criado com ajuda de IA.",
         }
@@ -76,16 +76,15 @@ class VideoRenderTest(unittest.TestCase):
             vozes = []
 
             class FakeCommunicate:
-                def __init__(self, texto, voice):
+                def __init__(self, texto, voice, **kwargs):
                     self.texto = texto
                     self.voice = voice
                     vozes.append(voice)
 
-                async def save(self, destino):
-                    Path(destino).write_bytes(b"fake-mp3")
-
-            def desenhar(_dados, _batida, _indice, destino, texto_fala=None):
-                Path(destino).write_bytes(b"fake-png")
+                async def stream(self):
+                    yield {"type": "audio", "data": b"fake-mp3"}
+                    for indice, palavra in enumerate(self.texto.split()):
+                        yield {"type": "WordBoundary", "offset": indice * 2_500_000, "duration": 2_000_000, "text": palavra}
 
             comandos = []
 
@@ -101,8 +100,6 @@ class VideoRenderTest(unittest.TestCase):
             ), patch.dict(
                 sys.modules,
                 {"edge_tts": SimpleNamespace(Communicate=FakeCommunicate)},
-            ), patch.object(
-                video_render, "_desenhar_cena", side_effect=desenhar
             ), patch.object(
                 video_render.shutil, "which", return_value="ffmpeg"
             ), patch.object(
@@ -123,21 +120,22 @@ class VideoRenderTest(unittest.TestCase):
             self.assertEqual(depois, antes)
             self.assertFalse(antigo.exists())
             self.assertTrue(recente.exists())
-            self.assertTrue(any("scale=1080:1920" in item for item in comandos[0]))
-            self.assertTrue(any("atrim=0:30" in item for item in comandos[0]))
+            filtro = comandos[0][comandos[0].index("-filter_complex") + 1]
+            self.assertIn("scale=1080:1920", filtro)
+            self.assertIn("xfade=transition=fade", filtro)
+            self.assertIn("zoompan", filtro)
+            self.assertIn("subtitles=", filtro)
+            self.assertIn("-r", comandos[0])
+            self.assertIn("24", comandos[0])
 
     def test_guiao_longo_real_desenha_todas_as_cenas_em_1080x1920(self):
         with tempfile.TemporaryDirectory() as nome:
             raiz = Path(nome)
             linhas = [
-                "O teu T1 pode parecer apertado mesmo quando tudo está no lugar certo.",
-                "Móveis encostados às paredes fazem a sala parecer mais estreita e menos acolhedora.",
-                "Afasta ligeiramente o sofá e deixa um pequeno espaço entre a parede e os móveis.",
-                "Prateleiras altas aproveitam o espaço vertical sem ocupar o chão da divisão.",
-                "Um espelho bem colocado pode refletir a luz que entra pela janela durante o dia.",
-                "Caixas iguais por baixo da cama ajudam a guardar objetos de outra estação.",
-                "Escolhe poucas peças maiores para criar uma sensação visual mais calma e organizada.",
-                "O Mikey já encontrou um canto luminoso para descansar depois de arrumar a sala.",
+                "Num T1, moveis junto a passagem escondem luz natural e fazem a sala parecer apertada.",
+                "Afasta o sofa da parede e repara como a divisao ganha profundidade sem mudar nada.",
+                "Prateleiras altas guardam livros e caixas, libertando chao para circular com facilidade todos os dias.",
+                "Um espelho perto da janela reflete claridade e o Mikey escolheu um canto sossegado.",
             ]
             guiao = {
                 "id": "2026-12-09",
@@ -148,29 +146,34 @@ class VideoRenderTest(unittest.TestCase):
                 "linhas": linhas,
                 "legenda": "Dicas para uma casa pequena. Conteúdo criado com ajuda de IA.",
             }
-            self.assertGreaterEqual(sum(len(l.split()) for l in linhas), 95)
+            self.assertGreaterEqual(sum(len(l.split()) for l in linhas), 50)
+            self.assertLessEqual(sum(len(l.split()) for l in linhas), 68)
             guiao["storyboard"] = preparar_storyboard(guiao)
             memoria, ficheiro = self._preparar_memoria(raiz, guiao)
             video_dir = raiz / "site" / "videos"
             video_dir.mkdir(parents=True)
 
             class FakeCommunicate:
-                def __init__(self, _texto, _voice):
-                    pass
+                def __init__(self, texto, _voice, **kwargs):
+                    self.texto = texto
 
-                async def save(self, destino):
-                    Path(destino).write_bytes(b"mock-audio")
+                async def stream(self):
+                    yield {"type": "audio", "data": b"mock-audio"}
+                    for indice, palavra in enumerate(self.texto.split()):
+                        yield {"type": "WordBoundary", "offset": indice * 2_500_000, "duration": 2_000_000, "text": palavra}
 
             from PIL import Image
 
             def verificar_frames(comando, **_kwargs):
-                lista = Path(comando[comando.index("-i") + 1])
-                linhas_lista = lista.read_text(encoding="utf-8").splitlines()
-                frames = [Path(linha[6:-1].replace("'\\''", "'")) for linha in linhas_lista if linha.startswith("file ")]
-                duracoes = [float(linha.split()[1]) for linha in linhas_lista if linha.startswith("duration ")]
-                self.assertGreater(len(frames), 4, "a batida longa devia dividir-se em blocos temporais")
-                self.assertAlmostEqual(sum(duracoes), 30.0, places=2)
-                for frame in frames:
+                image_inputs = [Path(comando[i + 1]) for i, value in enumerate(comando[:-1]) if value == "-i" and str(comando[i + 1]).endswith(".jpg")]
+                self.assertEqual(len(image_inputs), 4)
+                self.assertEqual(len(set(image_inputs)), 4)
+                filtro = comando[comando.index("-filter_complex") + 1]
+                self.assertIn("xfade=transition=fade", filtro)
+                self.assertIn("zoompan", filtro)
+                self.assertIn("subtitles=", filtro)
+                from PIL import Image
+                for frame in image_inputs:
                     with Image.open(frame) as imagem:
                         self.assertEqual(imagem.size, (1080, 1920))
                 Path(comando[-1]).write_bytes(b"mock-mp4")
@@ -207,6 +210,8 @@ class VideoRenderTest(unittest.TestCase):
             site = raiz / "site"
             guioes.mkdir(parents=True)
             site.mkdir()
+            videos = site / "videos"
+            videos.mkdir()
             dia = datetime.now(timezone.utc).date().isoformat()
             (memoria / "registo_diario.md").write_text(
                 "| data | modelo | pilar | formato | produto | afiliado |\n"
@@ -227,6 +232,12 @@ class VideoRenderTest(unittest.TestCase):
                 ceo.controlo, "pausado", return_value=False
             ), patch.object(
                 ceo.motor, "executar_agente", side_effect=AssertionError("não deve pedir LLM")
+            ), patch.object(
+                ceo.motor,
+                "executar_ferramenta",
+                side_effect=lambda _cargo, _ferramenta, args: __import__(
+                    "tools.imagem_ia", fromlist=["gerar_cenas_local"]
+                ).gerar_cenas_local(args["guiao"], videos),
             ), patch(
                 "agentes.conteudo.ciclo.main", return_value=0
             ), patch(
@@ -238,6 +249,24 @@ class VideoRenderTest(unittest.TestCase):
                 self.assertEqual(ceo.main(["--etapa", "gerar"]), 0)
 
             renderizar.assert_called_once_with(f"guioes/{dia}.json")
+
+    def test_legendas_tem_no_maximo_cinco_palavras_e_cartao_afiliado_condicionado(self):
+        import re
+        with tempfile.TemporaryDirectory() as nome:
+            destino = Path(nome) / "legendas.srt"
+            limites = [
+                {"offset": indice * 0.3, "duration": 0.25, "text": palavra}
+                for indice, palavra in enumerate("um dois tres quatro cinco seis sete oito nove dez onze doze".split())
+            ]
+            video_render._escrever_srt_sincronizado(limites, destino)
+            blocos = [parte for parte in destino.read_text(encoding="utf-8").split("\n\n") if parte.strip()]
+            textos = [parte.splitlines()[-1] for parte in blocos]
+            self.assertTrue(all(len(texto.split()) <= 5 for texto in textos))
+            self.assertTrue(any("IA" in texto for texto in textos))
+            self.assertFalse(any("afiliado" in texto.lower() for texto in textos))
+
+            video_render._escrever_srt_sincronizado(limites, destino, {"id": "produto"})
+            self.assertTrue(any("Link de afiliado" in bloco for bloco in destino.read_text(encoding="utf-8").split("\n\n")))
 
     def test_nao_renderiza_guiao_reprovado(self):
         with tempfile.TemporaryDirectory() as nome:

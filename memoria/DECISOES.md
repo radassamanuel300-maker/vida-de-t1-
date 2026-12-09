@@ -10,3 +10,5 @@
 2026-12-09 | O teste de serviços só falha IA se um fornecedor inteiro não tiver modelo OK, mas falha sempre se a consulta Buffer falhar | Falhar por qualquer modelo individual | Um timeout transitório de um modelo não deve anular um modelo funcional do mesmo fornecedor.
 
 2026-12-09 | Dividir automaticamente falas longas em cartões visuais consecutivos, com tempos proporcionais dentro da batida | Reduzir texto aprovado ou falhar o render | Preserva o guião aprovado e mantém o vídeo em 30 segundos, sem cortar a fala.
+
+2026-12-09 | Gerar quatro imagens com Pollinations sem chave; usar NVIDIA FLUX somente quando houver licenca de producao confirmada e fallback local se os servicos falharem | Usar NVIDIA API Trial em producao | Evitar custos e respeitar os termos do servico; animacoes e legendas ficam em ffmpeg, sem texto desenhado nas imagens base.

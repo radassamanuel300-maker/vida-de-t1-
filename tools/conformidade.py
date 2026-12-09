@@ -1,6 +1,7 @@
 """Veto determinístico de publicação, independente da decisão do modelo."""
 
 import re
+import unicodedata
 
 
 AVISO_AFILIADO = "Link de afiliado: podemos receber uma comissão, sem custo extra para ti."
@@ -29,6 +30,21 @@ _PADROES_BLOQUEADOS = (
     ),
 )
 _NUMERO = re.compile(r"\b\d+(?:[.,]\d+)?\b")
+_NUMERO_EXTENSO = (
+    r"(?:zero|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|"
+    r"onze|doze|treze|catorze|quatorze|quinze|dezasseis|dezesseis|dezessete|"
+    r"dezassete|dezoito|dezanove|dezenove|vinte|trinta|quarenta|cinquenta|"
+    r"sessenta|setenta|oitenta|noventa|cem|cento|duzentos|duzentas|trezentos|"
+    r"trezentas|quatrocentos|quatrocentas|quinhentos|quinhentas|seiscentos|"
+    r"seiscentas|setecentos|setecentas|oitocentos|oitocentas|novecentos|"
+    r"novecentas|mil)"
+)
+_MEDIDA_EXTENSO = re.compile(
+    rf"\b{_NUMERO_EXTENSO}(?:\s+(?:e\s+)?{_NUMERO_EXTENSO}){{0,3}}\s+"
+    r"(?:cent[ií]metros?|cm|metros?|m|mil[ií]metros?|mm|quil[oô]metros?|km|"
+    r"polegadas?|litros?|mililitros?|ml|quilos?|quilogramas?|gramas?|graus?)\b",
+    re.IGNORECASE,
+)
 _URL = re.compile(r"https?://\S+", re.IGNORECASE)
 
 
@@ -56,6 +72,15 @@ def validar_conteudo(conteudo, afiliado=None):
     ]
     if _NUMERO.search(texto):
         motivos.append("número sem fonte verificada")
+    texto_sem_acentos = "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c))
+    if _MEDIDA_EXTENSO.search(texto_sem_acentos):
+        motivos.append("medida por extenso sem fonte verificada")
+
+    linhas = conteudo.get("linhas")
+    if isinstance(linhas, (list, tuple)) and linhas:
+        palavras = sum(len(re.findall(r"\b\w+\b", str(linha))) for linha in linhas)
+        if not 50 <= palavras <= 68:
+            motivos.append(f"guião com {palavras} palavras (permitido: 50 a 68)")
 
     legenda = str(conteudo.get("legenda") or "").casefold()
     tem_afiliado = bool(conteudo.get("com_afiliado")) if afiliado is None else bool(afiliado)

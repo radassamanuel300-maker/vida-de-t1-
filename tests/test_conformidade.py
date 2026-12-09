@@ -10,10 +10,10 @@ class ConformidadeTest(unittest.TestCase):
             "titulo": "Uma casa mais simples",
             "gancho": "O Mikey encontrou uma ideia prática.",
             "linhas": [
-                "O Mikey olha para a divisão.",
-                "Uma mudança pequena pode ajudar.",
-                "Escolhe o que faz sentido para ti.",
-                "Segue o canal para mais ideias.",
+                'O Mikey observa a sala e encontra uma forma simples de organizar cada canto da casa.',
+                'Afasta os moveis da passagem e deixa a luz natural chegar a toda a divisao durante o dia.',
+                'Usa prateleiras para guardar objetos pequenos sem ocupar o chao nem bloquear a janela da sala.',
+                'Experimenta esta mudanca ao teu ritmo e segue o canal para ideias praticas no teu T1.',
             ],
             "legenda": (
                 "Link de afiliado: podemos receber uma comissão, sem custo extra para ti. "
@@ -42,6 +42,13 @@ class ConformidadeTest(unittest.TestCase):
                 guiao = dict(self.guiao, legenda=frase)
                 resultado = validar_conteudo(guiao)
                 self.assertFalse(resultado["aprovado"])
+
+    def test_bloqueia_medida_inventada_por_extenso(self):
+        guiao = dict(self.guiao)
+        guiao["linhas"] = ["Afasta o sofa dez centimetros da parede."]
+        resultado = validar_conteudo(guiao)
+        self.assertFalse(resultado["aprovado"])
+        self.assertTrue(any("medida por extenso" in motivo for motivo in resultado["motivos"]))
 
     def test_rejeita_storyboard_fora_dos_tempos(self):
         guiao = dict(self.guiao)

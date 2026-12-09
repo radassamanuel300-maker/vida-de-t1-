@@ -1,7 +1,7 @@
 """Registo central de ferramentas e schemas compatíveis com OpenAI Tool Calling."""
 
 from agentes.comum import permissoes
-from tools import aliexpress, buffer, conformidade, memoria, sistema, video_prep, video_render
+from tools import aliexpress, buffer, conformidade, imagem_ia, memoria, sistema, video_prep, video_render
 
 
 TOOLS_REGISTRY = {
@@ -15,6 +15,7 @@ TOOLS_REGISTRY = {
     "buffer_publicar_aprovado": buffer.publicar_aprovado,
     "video_prep_storyboard": video_prep.preparar_storyboard,
     "video_render_gerar": video_render.renderizar_video,
+    "imagem_ia_gerar_cenas": imagem_ia.gerar_cenas,
     "sistema_registar_diario": sistema.registar_diario,
 }
 
@@ -150,6 +151,19 @@ TOOLS_SCHEMAS = [
                     },
                 },
                 "required": ["ficheiro"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "imagem_ia_gerar_cenas",
+            "description": "Gera quatro imagens verticais sem texto para as cenas do guião aprovado; usa imagem local quando os serviços externos falham.",
+            "parameters": {
+                "type": "object",
+                "properties": {"guiao": {"type": "object"}},
+                "required": ["guiao"],
                 "additionalProperties": False,
             },
         },

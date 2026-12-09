@@ -10,6 +10,7 @@
 
 - 2026-12-09 | Execução direta de scripts/testar_servicos.py não incluía a raiz do projeto no sys.path; um timeout de modelo isolado fazia o fornecedor parecer falhado | Inserida a raiz antes dos imports, mantidos timeouts de 90 s no verificador e 60 s no roteador, e avaliado sucesso por fornecedor | Imports diretos e fallback entre modelos agora têm testes offline | Não classificar um fornecedor como indisponível se qualquer modelo desse fornecedor respondeu OK; Buffer continua obrigatório.
 - 2026-12-09 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | O texto do guião não cabe na cena sem ser cortado.
-- 2026-12-09 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | FluxoDiarioE2ETest.test_gerar_depois_publicar_com_servicos_externos_simulados.<locals>.<lambda>() got an unexpected keyword argument 'texto_fala'
 
 - 2026-12-09 | Guião aprovado com cerca de 100 palavras falhou no desenho porque um cartão de fala não cabia numa única imagem | Redução progressiva da fonte até 28 px e divisão do texto em frames temporais dentro da batida | Teste com Pillow real confirmou todos os frames em 1080x1920 e duração total de 30 s; gerar pode ser repetido no mesmo dia reutilizando a decisão e o guião aprovado | Não tratar uma repetição da decisão diária como bloqueio da etapa de renderização.
+
+- 2026-12-09 | Migracao dos slides para cenas animadas com voz sincronizada | Quatro imagens com zoompan e xfade a 24 fps, legendas agrupadas ate cinco palavras e reserva visual local | Testes offline validam as etapas gerar/publicar e o layout 1080x1920; a execucao com binario ffmpeg real depende de ffmpeg disponivel no ambiente | Nao chamar servicos externos de imagem em testes offline.

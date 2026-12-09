@@ -2,11 +2,24 @@
 Se as regras fixas falham, devolve logo (poupa uma chamada). Em duvida, NAO aprova."""
 import json
 import re
+import unicodedata
 
 from agentes.comum import motor, texto
 from tools.conformidade import validar_conteudo
 
 SISTEMA_PADRAO = "És o agente de Conformidade do canal Vida de T1. Reprovas qualquer afirmação não sustentada."
+_MEDIDAS_EXTENSO = re.compile(
+    r"\b(?:zero|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|"
+    r"doze|treze|catorze|quatorze|quinze|dezasseis|dezessete|dezoito|dezanove|"
+    r"dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|"
+    r"cem|cento|mil)(?:\s+(?:e\s+)?(?:zero|um|uma|dois|duas|tres|quatro|cinco|"
+    r"seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezasseis|"
+    r"dezessete|dezoito|dezanove|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|"
+    r"setenta|oitenta|noventa|cem|cento|mil)){0,3}\s+(?:centimetros?|cm|metros?|m|"
+    r"milimetros?|mm|quilometros?|km|polegadas?|litros?|mililitros?|ml|quilos?|"
+    r"quilogramas?|gramas?|graus?)\b",
+    re.IGNORECASE,
+)
 PROIBIDO = [
     (r"€|\beuros?\b|\beur\b", "valor em euros"),
     (r"\d+\s?%|\bpor ?cento\b", "percentagem"),
@@ -23,8 +36,13 @@ def verificar_codigo(guiao):
     todo = " ".join(guiao["linhas"]) + " " + guiao["legenda"] + " " + guiao["titulo"]
     motivos = [m for padrao, m in PROIBIDO if re.search(padrao, todo, re.IGNORECASE)]
     n = texto.contar_palavras(guiao["linhas"])
-    if not 35 <= n <= 110:
-        motivos.append(f"guião com {n} palavras (esperado 55 a 80)")
+    if not 50 <= n <= 68:
+        motivos.append(f"guião com {n} palavras (permitido 50 a 68)")
+    todo_sem_acentos = "".join(c for c in unicodedata.normalize("NFKD", todo) if not unicodedata.combining(c))
+    if _MEDIDAS_EXTENSO.search(todo_sem_acentos):
+        motivos.append("medida por extenso sem fonte")
+    if n / 2.5 > 28:
+        motivos.append("script may exceed 28 seconds of speech")
     return motivos
 
 
