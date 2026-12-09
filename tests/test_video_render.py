@@ -84,7 +84,7 @@ class VideoRenderTest(unittest.TestCase):
                 async def save(self, destino):
                     Path(destino).write_bytes(b"fake-mp3")
 
-            def desenhar(_dados, _batida, _indice, destino):
+            def desenhar(_dados, _batida, _indice, destino, texto_fala=None):
                 Path(destino).write_bytes(b"fake-png")
 
             comandos = []
@@ -125,6 +125,119 @@ class VideoRenderTest(unittest.TestCase):
             self.assertTrue(recente.exists())
             self.assertTrue(any("scale=1080:1920" in item for item in comandos[0]))
             self.assertTrue(any("atrim=0:30" in item for item in comandos[0]))
+
+    def test_guiao_longo_real_desenha_todas_as_cenas_em_1080x1920(self):
+        with tempfile.TemporaryDirectory() as nome:
+            raiz = Path(nome)
+            linhas = [
+                "O teu T1 pode parecer apertado mesmo quando tudo está no lugar certo.",
+                "Móveis encostados às paredes fazem a sala parecer mais estreita e menos acolhedora.",
+                "Afasta ligeiramente o sofá e deixa um pequeno espaço entre a parede e os móveis.",
+                "Prateleiras altas aproveitam o espaço vertical sem ocupar o chão da divisão.",
+                "Um espelho bem colocado pode refletir a luz que entra pela janela durante o dia.",
+                "Caixas iguais por baixo da cama ajudam a guardar objetos de outra estação.",
+                "Escolhe poucas peças maiores para criar uma sensação visual mais calma e organizada.",
+                "O Mikey já encontrou um canto luminoso para descansar depois de arrumar a sala.",
+            ]
+            guiao = {
+                "id": "2026-12-09",
+                "data": "2026-12-09",
+                "estado": "aprovado",
+                "com_afiliado": False,
+                "titulo": "Como criar mais espaço visual numa casa pequena",
+                "linhas": linhas,
+                "legenda": "Dicas para uma casa pequena. Conteúdo criado com ajuda de IA.",
+            }
+            self.assertGreaterEqual(sum(len(l.split()) for l in linhas), 95)
+            guiao["storyboard"] = preparar_storyboard(guiao)
+            memoria, ficheiro = self._preparar_memoria(raiz, guiao)
+            video_dir = raiz / "site" / "videos"
+            video_dir.mkdir(parents=True)
+
+            class FakeCommunicate:
+                def __init__(self, _texto, _voice):
+                    pass
+
+                async def save(self, destino):
+                    Path(destino).write_bytes(b"mock-audio")
+
+            from PIL import Image
+
+            def verificar_frames(comando, **_kwargs):
+                lista = Path(comando[comando.index("-i") + 1])
+                linhas_lista = lista.read_text(encoding="utf-8").splitlines()
+                frames = [Path(linha[6:-1].replace("'\\''", "'")) for linha in linhas_lista if linha.startswith("file ")]
+                duracoes = [float(linha.split()[1]) for linha in linhas_lista if linha.startswith("duration ")]
+                self.assertGreater(len(frames), 4, "a batida longa devia dividir-se em blocos temporais")
+                self.assertAlmostEqual(sum(duracoes), 30.0, places=2)
+                for frame in frames:
+                    with Image.open(frame) as imagem:
+                        self.assertEqual(imagem.size, (1080, 1920))
+                Path(comando[-1]).write_bytes(b"mock-mp4")
+                return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+            with patch.object(video_render, "MEMORIA", memoria), patch.object(
+                video_render, "VIDEO_DIR", video_dir
+            ), patch.dict(
+                "os.environ", {"SITE_BASE_URL": "https://example.github.io/vida-de-t1-"}
+            ), patch.dict(
+                sys.modules,
+                {"edge_tts": SimpleNamespace(Communicate=FakeCommunicate)},
+            ), patch.object(
+                video_render.shutil, "which", return_value="ffmpeg"
+            ), patch.object(
+                video_render.subprocess, "run", side_effect=verificar_frames
+            ):
+                resultado = video_render.renderizar_video("guioes/2026-12-09.json")
+
+            self.assertTrue(Path(resultado["video"]).is_file())
+            salvo = json.loads(ficheiro.read_text(encoding="utf-8"))
+            self.assertEqual(
+                salvo["url_video"],
+                "https://example.github.io/vida-de-t1-/videos/2026-12-09.mp4",
+            )
+
+    def test_gerar_no_mesmo_dia_reutiliza_decisao_e_retorna_ao_render(self):
+        from datetime import datetime, timezone
+
+        with tempfile.TemporaryDirectory() as nome:
+            raiz = Path(nome)
+            memoria = raiz / "memoria"
+            guioes = memoria / "guioes"
+            site = raiz / "site"
+            guioes.mkdir(parents=True)
+            site.mkdir()
+            dia = datetime.now(timezone.utc).date().isoformat()
+            (memoria / "registo_diario.md").write_text(
+                "| data | modelo | pilar | formato | produto | afiliado |\n"
+                "|---|---|---|---|---|---|\n"
+                f"| {dia} | modelo | dicas | lista | - | nao |\n",
+                encoding="utf-8",
+            )
+            guiao = self._guiao()
+            guiao["data"] = dia
+            guiao["id"] = dia
+            guiao_path = guioes / f"{dia}.json"
+            guiao_path.write_text(json.dumps(guiao), encoding="utf-8")
+            url = f"https://example.github.io/vida-de-t1-/videos/{dia}.mp4"
+
+            with patch.object(ceo, "MEM", memoria), patch.object(
+                ceo, "SITE", site
+            ), patch.object(
+                ceo.controlo, "pausado", return_value=False
+            ), patch.object(
+                ceo.motor, "executar_agente", side_effect=AssertionError("não deve pedir LLM")
+            ), patch(
+                "agentes.conteudo.ciclo.main", return_value=0
+            ), patch(
+                "agentes.conteudo.editor_video.renderizar",
+                return_value={"url_video": url},
+            ) as renderizar, patch(
+                "builtins.print"
+            ):
+                self.assertEqual(ceo.main(["--etapa", "gerar"]), 0)
+
+            renderizar.assert_called_once_with(f"guioes/{dia}.json")
 
     def test_nao_renderiza_guiao_reprovado(self):
         with tempfile.TemporaryDirectory() as nome:

@@ -200,6 +200,20 @@ def _quebrar_linhas(draw, texto, fonte, largura):
     resultado = []
     linha = ""
     for palavra in texto.split():
+        if draw.textlength(palavra, font=fonte) > largura:
+            if linha:
+                resultado.append(linha)
+                linha = ""
+            parte = ""
+            for caractere in palavra:
+                tentativa = parte + caractere
+                if parte and draw.textlength(tentativa, font=fonte) > largura:
+                    resultado.append(parte)
+                    parte = caractere
+                else:
+                    parte = tentativa
+            linha = parte
+            continue
         tentativa = f"{linha} {palavra}".strip()
         if linha and draw.textlength(tentativa, font=fonte) > largura:
             resultado.append(linha)
@@ -211,14 +225,63 @@ def _quebrar_linhas(draw, texto, fonte, largura):
     return resultado
 
 
-def _texto_em_bloco(draw, texto, caixa, fonte, cor=PRETO, espaco=12):
+def _medir_linhas(draw, linhas, fonte, espaco):
+    caixa = draw.textbbox((0, 0), "Ágj", font=fonte)
+    altura_linha = caixa[3] - caixa[1] + espaco
+    return max(0, altura_linha * len(linhas) - espaco), altura_linha
+
+
+def _ajustar_texto(draw, texto, caixa, maximo, minimo, negrito, espaco):
     x1, y1, x2, y2 = caixa
+    tamanhos = list(range(maximo, minimo - 1, -4))
+    if tamanhos[-1] != minimo:
+        tamanhos.append(minimo)
+    for tamanho in tamanhos:
+        fonte = _fonte(tamanho, negrito)
+        linhas = _quebrar_linhas(draw, texto, fonte, x2 - x1)
+        altura_total, altura_linha = _medir_linhas(draw, linhas, fonte, espaco)
+        if altura_total <= y2 - y1:
+            return fonte, linhas, altura_linha, True
+    fonte = _fonte(minimo, negrito)
     linhas = _quebrar_linhas(draw, texto, fonte, x2 - x1)
-    altura_linha = draw.textbbox((0, 0), "Ágj", font=fonte)[3] + espaco
-    altura_total = altura_linha * len(linhas) - espaco
-    if altura_total > y2 - y1:
-        raise ValueError("O texto do guião não cabe na cena sem ser cortado.")
-    y = y1 + ((y2 - y1) - altura_total) // 2
+    _, altura_linha = _medir_linhas(draw, linhas, fonte, espaco)
+    return fonte, linhas, altura_linha, False
+
+
+def _dividir_texto_em_blocos(draw, texto, caixa, maximo=52, minimo=28, negrito=True, espaco=10):
+    x1, y1, x2, y2 = caixa
+    fonte, linhas, altura_linha, cabe = _ajustar_texto(
+        draw, texto, caixa, maximo, minimo, negrito, espaco
+    )
+    if cabe:
+        return [" ".join(linhas)]
+    max_linhas = max(1, (y2 - y1 + espaco) // altura_linha)
+    return [
+        " ".join(linhas[inicio:inicio + max_linhas])
+        for inicio in range(0, len(linhas), max_linhas)
+    ]
+
+
+def _texto_em_bloco(draw, texto, caixa, fonte, cor=PRETO, espaco=12, tamanho_minimo=8):
+    x1, y1, x2, y2 = caixa
+    tamanho_inicial = int(getattr(fonte, "size", 28))
+    negrito = tamanho_inicial in (34, 55, 42, 39, 27, 24) or tamanho_inicial >= 39
+    fonte, linhas, altura_linha, cabe = _ajustar_texto(
+        draw,
+        texto,
+        caixa,
+        tamanho_inicial,
+        min(tamanho_minimo, tamanho_inicial),
+        negrito,
+        espaco,
+    )
+    if not cabe:
+        # Os campos estáticos (título e aviso) também encolhem até caber.
+        fonte, linhas, altura_linha, _ = _ajustar_texto(
+            draw, texto, caixa, tamanho_inicial, 5, negrito, espaco
+        )
+    altura_total, _ = _medir_linhas(draw, linhas, fonte, espaco)
+    y = y1 + max(0, (y2 - y1 - altura_total) // 2)
     for linha in linhas:
         draw.text((x1, y), linha, font=fonte, fill=cor)
         y += altura_linha
@@ -244,7 +307,7 @@ def _desenhar_mikey(draw, indice):
     draw.line((cx + 60, 1140, cx + 140, 1140), fill=AMARELO, width=17)
 
 
-def _desenhar_cena(dados, batida, indice, destino):
+def _desenhar_cena(dados, batida, indice, destino, texto_fala=None):
     try:
         from PIL import Image, ImageDraw
     except ImportError as exc:
@@ -261,13 +324,18 @@ def _desenhar_cena(dados, batida, indice, destino):
     if indice == 2:
         titulo = str(dados.get("titulo") or "Vida de T1")
         _texto_em_bloco(
-            draw, titulo, (115, 245, 965, 410), _fonte(55, True), espaco=8
+            draw, titulo, (115, 245, 965, 410), _fonte(52, True), espaco=8
         )
 
-    falas = " ".join(item.strip() for item in batida["fala"] if item.strip())
+    falas = texto_fala or " ".join(item.strip() for item in batida["fala"] if item.strip())
     draw.rounded_rectangle((70, 1260, 1010, 1515), radius=34, fill="#FFFFFF")
     _texto_em_bloco(
-        draw, falas, (120, 1305, 960, 1475), _fonte(39, True), espaco=10
+        draw,
+        falas,
+        (120, 1305, 960, 1475),
+        _fonte(52, True),
+        espaco=10,
+        tamanho_minimo=28,
     )
 
     if indice == 3:
@@ -297,15 +365,20 @@ def _citar_concat(caminho):
     return caminho.as_posix().replace("'", "'\\''")
 
 
-def _executar_ffmpeg(frames, audio, video, temporario):
+def _executar_ffmpeg(frames, audio, video, temporario, duracoes=None):
     executavel = shutil.which("ffmpeg")
     if not executavel:
         raise RuntimeError("ffmpeg do sistema não foi encontrado no PATH.")
     lista = temporario / "cenas.txt"
     linhas = []
-    for frame, (inicio, fim) in zip(frames, INTERVALOS):
+    duracoes = list(duracoes or (fim - inicio for inicio, fim in INTERVALOS))
+    if len(duracoes) != len(frames) or any(duracao <= 0 for duracao in duracoes):
+        raise ValueError("Cada frame precisa de uma duração positiva no vídeo.")
+    if abs(sum(duracoes) - DURACAO) > 0.01:
+        raise ValueError("As durações dos frames têm de somar 30 segundos.")
+    for frame, duracao in zip(frames, duracoes):
         linhas.append(f"file '{_citar_concat(frame)}'")
-        linhas.append(f"duration {fim - inicio}")
+        linhas.append(f"duration {duracao:.3f}")
     linhas.append(f"file '{_citar_concat(frames[-1])}'")
     lista.write_text("\n".join(linhas) + "\n", encoding="utf-8")
     comando = [
@@ -373,16 +446,31 @@ def renderizar_video(ficheiro):
 
     with tempfile.TemporaryDirectory(prefix="vida-t1-video-") as nome_temporario:
         temporario = Path(nome_temporario)
+        try:
+            from PIL import Image, ImageDraw
+        except ImportError as exc:
+            raise RuntimeError("Dependência Pillow em falta; instala requirements.txt.") from exc
         audio = temporario / "voz.mp3"
         srt_temporario = temporario / f"{identificador}.srt"
         _gerar_audio(texto, audio)
         _escrever_srt(batidas, srt_temporario)
-        frames = []
-        for indice, batida in enumerate(batidas):
-            frame = temporario / f"cena-{indice + 1}.png"
-            _desenhar_cena(dados, batida, indice, frame)
-            frames.append(frame)
-        _executar_ffmpeg(frames, audio, video, temporario)
+        frames, duracoes = [], []
+        medidor = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        for indice, (batida, (inicio, fim)) in enumerate(zip(batidas, INTERVALOS)):
+            texto_fala = " ".join(item.strip() for item in batida["fala"] if item.strip())
+            cartao_falas = (120, 1305, 960, 1475)
+            blocos = _dividir_texto_em_blocos(
+                medidor,
+                texto_fala,
+                cartao_falas,
+            )
+            duracao_bloco = (fim - inicio) / len(blocos)
+            for bloco_indice, bloco in enumerate(blocos):
+                frame = temporario / f"cena-{indice + 1}-{bloco_indice + 1}.png"
+                _desenhar_cena(dados, batida, indice, frame, texto_fala=bloco)
+                frames.append(frame)
+                duracoes.append(duracao_bloco)
+        _executar_ffmpeg(frames, audio, video, temporario, duracoes)
         shutil.copy2(srt_temporario, legenda)
 
     _associar_url(caminho_guiao, dados, url_video)

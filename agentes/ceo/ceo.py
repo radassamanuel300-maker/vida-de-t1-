@@ -175,7 +175,7 @@ def _decidir():
         estrategia.setdefault(k, v)
     historico, prods = ultimos_registos(10), produtos()
     if historico and historico[-1]["data"] == dia.isoformat():
-        print("O CEO já decidiu hoje (" + dia.isoformat() + "). Nada feito.")
+        print("O CEO já decidiu hoje (" + dia.isoformat() + "); reutilizo a decisão para permitir repetir a geração.")
         return 0
     origem, modelo = "modelo", ""
     try:
@@ -209,6 +209,8 @@ def gerar():
     if resultado != 0:
         return resultado
 
+    # Uma decisão do mesmo dia pode ser reutilizada para reparar guião/vídeo
+    # sem criar uma segunda decisão nem duplicar a linha do registo diário.
     from agentes.conteudo import ciclo, editor_video
 
     ciclo.main()

@@ -105,7 +105,9 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                 sys.modules,
                 {"edge_tts": SimpleNamespace(Communicate=FakeCommunicate)},
             ), patch.object(
-                video_render, "_desenhar_cena", side_effect=lambda _d, _b, _i, p: Path(p).write_bytes(b"png")
+                video_render,
+                "_desenhar_cena",
+                side_effect=lambda _d, _b, _i, p, texto_fala=None: Path(p).write_bytes(b"png"),
             ), patch.object(
                 video_render.shutil, "which", return_value="ffmpeg"
             ), patch.object(
