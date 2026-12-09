@@ -38,9 +38,9 @@ class VideoRenderTest(unittest.TestCase):
             "titulo": "Pequenas ideias para o teu T1",
             "linhas": [
                 "O Mikey observa a sala e encontra uma forma simples de organizar cada canto da casa.",
-                "Afasta os moveis da passagem e deixa a luz natural chegar a toda a divisao durante o dia.",
-                "Usa prateleiras para guardar objetos pequenos sem ocupar o chao nem bloquear a janela da sala.",
-                "Experimenta esta mudanca ao teu ritmo e segue o canal para mais ideias praticas para viver num T1.",
+                "Afasta os moveis da passagem e deixa a luz chegar a toda a divisao durante o dia.",
+                "Usa prateleiras para guardar objetos sem ocupar o chao nem bloquear a janela da sala.",
+                "Experimenta esta mudanca ao teu ritmo e segue o canal para ideias praticas para viver num T1.",
             ],
             "legenda": "Conteúdo criado com ajuda de IA.",
         }

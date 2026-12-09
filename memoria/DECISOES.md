@@ -12,3 +12,4 @@
 2026-12-09 | Dividir automaticamente falas longas em cartões visuais consecutivos, com tempos proporcionais dentro da batida | Reduzir texto aprovado ou falhar o render | Preserva o guião aprovado e mantém o vídeo em 30 segundos, sem cortar a fala.
 
 2026-12-09 | Gerar quatro imagens com Pollinations sem chave; usar NVIDIA FLUX somente quando houver licenca de producao confirmada e fallback local se os servicos falharem | Usar NVIDIA API Trial em producao | Evitar custos e respeitar os termos do servico; animacoes e legendas ficam em ffmpeg, sem texto desenhado nas imagens base.
+2026-12-09 | Antes de reutilizar um guiao diario, revalidar conformidade; regenerar se reprovado ou com --forcar | Reutilizar qualquer guiao existente do dia | Evitar publicar de novo um guiao de teste invalido; o fluxo novo passa por Roteirista, Humanizador e Conformidade.

@@ -45,15 +45,15 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                 "titulo": "Ideias simples para a casa",
                 "linhas": [
                     "O Mikey observa a sala e encontra uma forma simples de organizar cada canto da casa.",
-                    "Afasta os moveis da passagem e deixa a luz natural chegar a toda a divisao durante o dia.",
-                    "Usa prateleiras para guardar objetos pequenos sem ocupar o chao nem bloquear a janela da sala.",
-                    "Experimenta esta mudanca ao teu ritmo e segue o canal para mais ideias praticas para viver num T1.",
+                    "Afasta os moveis da passagem e deixa a luz chegar a toda a divisao durante o dia.",
+                    "Usa prateleiras para guardar objetos sem ocupar o chao nem bloquear a janela da sala.",
+                    "Experimenta esta mudanca ao teu ritmo e segue o canal para ideias praticas para viver num T1.",
                 ],
                 "legenda": "Conteúdo criado com ajuda de IA.",
             }
             data_guiao["storyboard"] = preparar_storyboard(data_guiao)
 
-            def criar_guiao_aprovado():
+            def criar_guiao_aprovado(forcar=False):
                 guiao_path.write_text(
                     json.dumps(data_guiao, ensure_ascii=False), encoding="utf-8"
                 )

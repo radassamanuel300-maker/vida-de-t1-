@@ -17,3 +17,4 @@
 - Render de vídeo: cartões de fala longos agora reduzem fonte até 28 px e dividem-se em frames temporais; --etapa gerar pode reutilizar decisão/guiao do mesmo dia. 36 testes e compileall passaram.
 
 - 2026-12-09: render atualizado para quatro imagens Pollinations sem chave, reserva NVIDIA NIM condicionada a licenca de producao e fallback local; Edge TTS WordBoundary cria legendas de ate cinco palavras, ffmpeg aplica zoompan/xfade a 24 fps. Conformidade limita guioes a 50-68 palavras e veta medidas inventadas por extenso. 41 testes offline e compileall passaram. O ambiente local nao tem ffmpeg no PATH; render real continua pendente.
+- 2026-12-09: removidos o guiao, MP4 e SRT de teste do dia. O ciclo agora revalida guioes aprovados, regenera os reprovados e respeita --forcar; Roteirista e Humanizador produzem quatro frases com 50-65 palavras e sem numeros/medidas por extenso. 44 testes e compileall passaram.

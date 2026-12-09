@@ -5,6 +5,7 @@ import sys
 
 from agentes.comum import controlo, texto
 from agentes.conteudo import conformidade, diretor_arte, humanizador, roteirista
+from tools.conformidade import validar_conteudo
 
 MEM = texto.MEM
 SITE = texto.SITE
@@ -20,33 +21,56 @@ def produto_da_tarefa(tarefa):
     return None
 
 
-def main():
+def _motivos_revalidacao(guiao, tarefa):
+    if not isinstance(guiao, dict) or guiao.get("estado") != "aprovado":
+        return ["o guiao anterior nao esta aprovado"]
+    try:
+        motivos = conformidade.verificar_codigo(guiao)
+        veto = validar_conteudo(guiao, bool(tarefa.get("com_afiliado")))
+        motivos.extend(veto["motivos"])
+    except (KeyError, TypeError, ValueError) as exc:
+        return [f"nao foi possivel revalidar o guiao anterior: {type(exc).__name__}"]
+    return list(dict.fromkeys(motivos))
+
+
+def main(forcar=False):
     if controlo.pausado():
         print("Empresa em PAUSA. Nada feito.")
         return 0
     dia = texto.hoje()
     tarefa = texto.ler_json(MEM / "tarefas_hoje.json", {})
     if tarefa.get("data") != dia:
-        print("Sem decisão do CEO para hoje. Nada feito.")
-        return 0
+        print("Sem decisao do CEO para hoje. Nada feito.")
+        return 1
     caminho = MEM / "guioes" / f"{dia}.json"
     anterior = texto.ler_json(caminho, {})
-    if anterior.get("estado") in ("aprovado", "rejeitado"):
-        print(f"Guião de hoje já está {anterior['estado']}. Nada feito.")
-        return 0
     produto = produto_da_tarefa(tarefa) if tarefa.get("com_afiliado") else None
     if tarefa.get("com_afiliado") and produto is None:
         tarefa = dict(tarefa, com_afiliado=False)
-    feedback, historico = None, []
+
+    feedback = None
+    if forcar:
+        feedback = ["Regenerar do zero; nao reutilizar as falas anteriores."]
+    elif caminho.is_file():
+        feedback = _motivos_revalidacao(anterior, tarefa)
+        esperado_id = produto["id"] if produto else None
+        if bool(anterior.get("com_afiliado")) != bool(produto) or anterior.get("produto_id") != esperado_id:
+            feedback.append("o produto associado ja nao corresponde a decisao e ao catalogo atuais")
+        if not feedback:
+            print(f"Guiao de {dia} aprovado e revalidado; a reutilizar.")
+            return 0
+        print(f"Guiao de {dia} invalido; vou regenerar: {'; '.join(feedback)[:240]}")
+
+    historico = []
     for ronda in (1, 2):
         try:
             guiao, m_rot = roteirista.gerar(tarefa, produto, feedback)
-            guiao, m_hum, alteracoes = humanizador.humanizar(guiao)
+            guiao, m_hum, alteracoes = humanizador.humanizar(guiao, produto)
             guiao["storyboard"] = diretor_arte.preparar_storyboard(guiao)
             guiao, aprovado, motivos, m_conf, avisos = conformidade.rever(guiao, tarefa, produto)
-        except (RuntimeError, ValueError, KeyError, TypeError) as e:
-            print(f"Ronda {ronda}: sem resultado ({str(e)[:200]}). Nada guardado.")
-            return 0
+        except (RuntimeError, ValueError, KeyError, TypeError) as exc:
+            print(f"Ronda {ronda}: sem resultado ({str(exc)[:200]}). Nada guardado.")
+            return 1
         historico.append({"ronda": ronda, "aprovado": aprovado, "motivos": motivos})
         if aprovado:
             break
@@ -62,10 +86,10 @@ def main():
         "alteracoes_humanizador": alteracoes, "avisos_adicionados": avisos, "rondas": historico,
     })
     if not aprovado:
-        with open(MEM / "licoes.md", "a", encoding="utf-8") as f:
-            f.write(f"\n- {dia}: guião rejeitado depois de 2 rondas ({'; '.join(motivos)[:200]}).\n")
+        with open(MEM / "licoes.md", "a", encoding="utf-8") as ficheiro:
+            ficheiro.write(f"\n- {dia}: guiao rejeitado depois de 2 rondas ({'; '.join(motivos)[:200]}).\n")
     print(f"Texto ({estado}) ronda {len(historico)}: {guiao['titulo']} | {texto.contar_palavras(guiao['linhas'])} palavras | modelos: {m_rot} / {m_hum or '-'} / {m_conf or '-'}")
-    return 0
+    return 0 if aprovado else 1
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 import json
 
 from agentes.comum import motor, texto
+from tools.conformidade import tem_numero_ou_medida
 
 SISTEMA_PADRAO = "És o Roteirista do canal Vida de T1 (animação 2D, PT-PT). Escreves guiões curtos sem inventar factos."
 
@@ -13,13 +14,16 @@ def gerar(tarefa, produto, feedback=None):
         "corrigir_estes_problemas": feedback or [],
     }
     pedido = (
-        "Escreve o guião do vídeo de hoje (50 a 68 palavras no total, faladas em até 28 segundos). "
+        "Escreve um guião de 50 a 65 palavras no total, falado em até 28 segundos. "
+        "Usa exatamente quatro frases curtas, uma por cada batida do vídeo. "
+        "Não uses algarismos nem números ou medidas por extenso. "
         "Responde SÓ com um objeto JSON com as chaves: "
         '"titulo" (curto), "gancho" (a primeira frase, que prende), '
-        '"linhas" (lista de 6 a 9 frases curtas, a primeira é o gancho), '
+        '"linhas" (lista de exatamente quatro frases curtas, a primeira é o gancho), '
         '"legenda" (1 a 2 frases + convite a seguir), "hashtags" (3 a 5, cada uma a começar por #). '
         "Se houver produto, os únicos factos permitidos sobre ele são os do título em 'produto'. "
-        "Não uses preços, percentagens, descontos, nem 'eu testei/comprei'. Não inventes números nem estatísticas.\n\n"
+        "Se houver produto, usa apenas o produto real recebido do catálogo site/produtos.json e só factos do título. "
+        "Não uses preços, percentagens, descontos, números, medidas, nem 'eu testei/comprei'.\n\n"
         + json.dumps(contexto, ensure_ascii=False)
     )
     bruto, modelo = motor.executar_agente(
@@ -29,8 +33,14 @@ def gerar(tarefa, produto, feedback=None):
     )
     d = texto.extrair_json(bruto)
     linhas = [str(l).strip() for l in d.get("linhas", []) if str(l).strip()][:12]
-    if len(linhas) < 4:
-        raise ValueError("guião com poucas linhas")
+    if len(linhas) != 4:
+        raise ValueError("O guião deve ter exatamente quatro frases, uma por batida.")
+    palavras = texto.contar_palavras(linhas)
+    verificacao = " ".join([str(d.get("titulo") or ""), str(d.get("gancho") or ""), *linhas, str(d.get("legenda") or "")])
+    if not 50 <= palavras <= 65:
+        raise ValueError(f"O guião deve ter 50 a 65 palavras; recebeu {palavras}.")
+    if tem_numero_ou_medida(verificacao):
+        raise ValueError("O guião não pode conter números ou medidas por extenso.")
     tags = [("#" + str(t).strip().lstrip("#")) for t in d.get("hashtags", []) if str(t).strip()][:5]
     if "#vidadet1" not in [t.lower() for t in tags]:
         tags.append("#vidadet1")

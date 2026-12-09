@@ -213,7 +213,9 @@ def gerar(forcar=False):
     # sem criar uma segunda decisão nem duplicar a linha do registo diário.
     from agentes.conteudo import ciclo, editor_video
 
-    ciclo.main()
+    resultado_texto = ciclo.main(forcar=forcar)
+    if resultado_texto != 0:
+        raise RuntimeError("A geracao do guiao falhou; o video nao sera renderizado.")
     dia, ficheiro = _ficheiro_guiao_hoje()
     if not ficheiro.is_file():
         raise RuntimeError(f"O ciclo não criou o guião de {dia}.")

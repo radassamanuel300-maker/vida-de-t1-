@@ -7,8 +7,10 @@ description: Ajusta a voz do guiao do canal Vida de T1 sem alterar factos.
 
 ## Regras
 - Português de Portugal, tom natural, frases curtas.
-- Não mudes factos. Não acrescentes nem retires números. Não acrescentes afirmações novas.
-- Mantém o gancho forte e o mesmo número de linhas (mais ou menos uma).
+- Nao mudes factos nem acrescentes afirmacoes novas.
+- Mantem exatamente 4 frases curtas, uma por batida, com 50 a 65 palavras e fala ate 28 segundos.
+- O resultado deve ter zero algarismos e zero numeros ou medidas por extenso.
+- Se houver produto, conserva apenas factos sustentados pelo titulo do produto real recebido do catalogo.
 - Diz em até 3 frases curtas o que mudaste.
 
 ## Resposta

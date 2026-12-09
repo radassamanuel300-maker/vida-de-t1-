@@ -39,6 +39,16 @@ _NUMERO_EXTENSO = (
     r"seiscentas|setecentos|setecentas|oitocentos|oitocentas|novecentos|"
     r"novecentas|mil)"
 )
+_NUMERO_POR_EXTENSO = re.compile(
+    r"\b(?:zero|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|"
+    r"doze|treze|catorze|quatorze|quinze|dezasseis|dezesseis|dezessete|"
+    r"dezassete|dezoito|dezanove|dezenove|vinte|trinta|quarenta|cinquenta|"
+    r"sessenta|setenta|oitenta|noventa|cem|cento|duzentos|duzentas|trezentos|"
+    r"trezentas|quatrocentos|quatrocentas|quinhentos|quinhentas|seiscentos|"
+    r"seiscentas|setecentos|setecentas|oitocentos|oitocentas|novecentos|"
+    r"novecentas|mil)\b",
+    re.IGNORECASE,
+)
 _MEDIDA_EXTENSO = re.compile(
     rf"\b{_NUMERO_EXTENSO}(?:\s+(?:e\s+)?{_NUMERO_EXTENSO}){{0,3}}\s+"
     r"(?:cent[ií]metros?|cm|metros?|m|mil[ií]metros?|mm|quil[oô]metros?|km|"
@@ -46,6 +56,20 @@ _MEDIDA_EXTENSO = re.compile(
     re.IGNORECASE,
 )
 _URL = re.compile(r"https?://\S+", re.IGNORECASE)
+
+
+def tem_numero_ou_medida(texto):
+    """Detecta algarismos e numeros por extenso, sem tratar T1 como numero."""
+    texto = re.sub(r"\bT1\b", " ", str(texto), flags=re.IGNORECASE)
+    sem_acentos = "".join(
+        caractere for caractere in unicodedata.normalize("NFKD", texto)
+        if not unicodedata.combining(caractere)
+    )
+    return bool(
+        _NUMERO.search(texto)
+        or _NUMERO_POR_EXTENSO.search(sem_acentos)
+        or _MEDIDA_EXTENSO.search(sem_acentos)
+    )
 
 
 def _texto_publicavel(conteudo):
@@ -70,17 +94,25 @@ def validar_conteudo(conteudo, afiliado=None):
         motivo for padrao, motivo in _PADROES_BLOQUEADOS
         if padrao.search(texto)
     ]
-    if _NUMERO.search(texto):
-        motivos.append("número sem fonte verificada")
-    texto_sem_acentos = "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c))
+    texto_sem_t1 = re.sub(r"\bT1\b", " ", texto, flags=re.IGNORECASE)
+    texto_sem_acentos = "".join(
+        caractere for caractere in unicodedata.normalize("NFKD", texto_sem_t1)
+        if not unicodedata.combining(caractere)
+    )
+    if _NUMERO.search(texto_sem_t1):
+        motivos.append("numero sem fonte verificada")
+    if _NUMERO_POR_EXTENSO.search(texto_sem_acentos):
+        motivos.append("numero por extenso nao permitido")
     if _MEDIDA_EXTENSO.search(texto_sem_acentos):
         motivos.append("medida por extenso sem fonte verificada")
 
     linhas = conteudo.get("linhas")
     if isinstance(linhas, (list, tuple)) and linhas:
         palavras = sum(len(re.findall(r"\b\w+\b", str(linha))) for linha in linhas)
-        if not 50 <= palavras <= 68:
-            motivos.append(f"guião com {palavras} palavras (permitido: 50 a 68)")
+        if len(linhas) != 4:
+            motivos.append("guião deve ter quatro frases, uma por batida")
+        if not 50 <= palavras <= 65:
+            motivos.append(f"guião com {palavras} palavras (permitido: 50 a 65)")
 
     legenda = str(conteudo.get("legenda") or "").casefold()
     tem_afiliado = bool(conteudo.get("com_afiliado")) if afiliado is None else bool(afiliado)
