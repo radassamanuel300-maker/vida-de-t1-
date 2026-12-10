@@ -22,8 +22,9 @@ LARGURA = 1080
 ALTURA = 1920
 DURACAO = 55
 TEMPOS_BATIDAS = ((0, 13), (13, 26), (26, 39), (39, 50))
-TEMPO_CARTAO_FINAL = 4.5
+TEMPO_CARTAO_FINAL = 2.5
 ALVO_FALA_SEGUNDOS = 47.0
+RATE_VOZ = "+6%"
 VOZ = "pt-BR-FranciscaNeural"
 CREME = "#FFF8E8"
 AMARELO = "#F5C542"
@@ -177,7 +178,53 @@ def _escrever_srt_sincronizado(limites, caminho, produto=None):
              for n, (ini, fim, texto) in enumerate(cues, 1)]
     caminho.write_text("\n".join(saida), encoding="utf-8")
 
-async def _guardar_audio(texto, caminho, rate="+0%"):
+
+def _ass_tempo(segundos):
+    total = max(0.0, float(segundos))
+    horas = int(total // 3600)
+    resto = total - horas * 3600
+    minutos = int(resto // 60)
+    resto -= minutos * 60
+    secs = int(resto)
+    cent = int(round((resto - secs) * 100))
+    if cent == 100:
+        cent, secs = 0, secs + 1
+    return f"{horas}:{minutos:02}:{secs:02}.{cent:02}"
+
+
+# Branco, borda preta grossa, sombra, parte inferior (Alignment=2) sem tapar o rosto.
+ESTILO_LEGENDA_ASS = (
+    "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+    "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
+    "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+    "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+    "Style: Padrao,Arial,54,&H00FFFFFF,&H000000FF,&H00000000,&HC0000000,"
+    "-1,0,0,0,100,100,0,0,1,4,2,2,40,40,320,1"
+)
+
+
+def _associar_legenda_ass(limites, caminho):
+    cues = _agrupar_word_boundary(limites, 4)
+    cabeca = (
+        "[Script Info]\nTitle: Vida de T1\nScriptType: v4.00+\n"
+        "PlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n"
+        + ESTILO_LEGENDA_ASS + "\n\n[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, "
+        "MarginV, Effect, Text\n"
+    )
+    linhas = []
+    for ini, fim, texto in cues:
+        limpo = texto.replace("{", "(").replace("}", ")").replace("\n", " ")
+        linhas.append(
+            f"Dialogue: 0,{_ass_tempo(ini)},{_ass_tempo(fim)},Padrao,,0,0,0,,{limpo}"
+        )
+    caminho.write_text(cabeca + "\n".join(linhas) + "\n", encoding="utf-8")
+
+
+def _escrever_ass_sincronizado(limites, caminho, produto=None):
+    _associar_legenda_ass(limites, caminho)
+
+async def _guardar_audio(texto, caminho, rate=RATE_VOZ):
     try:
         import edge_tts
     except ImportError as exc:
@@ -201,7 +248,7 @@ async def _guardar_audio(texto, caminho, rate="+0%"):
     return limites
 
 
-def _gerar_audio(texto, caminho, rate="+0%"):
+def _gerar_audio(texto, caminho, rate=RATE_VOZ):
     try:
         limites = asyncio.run(_guardar_audio(texto, caminho, rate))
     except RuntimeError as exc:
@@ -413,7 +460,7 @@ def _criar_ecra_final(caminho, produto, creditos=None):
     imagem = Image.new("RGB", (LARGURA, ALTURA), (0, 0, 0))
     draw = ImageDraw.Draw(imagem)
     secoes = [
-        ("Vê o link na bio", 64),
+        ("Veja o link na bio", 64),
         ("Se não estiver na bio deste perfil, está no Instagram @vidadet1", 43),
     ]
     if produto:
@@ -422,6 +469,7 @@ def _criar_ecra_final(caminho, produto, creditos=None):
         str(item.get("provider") or "Media") +
         (" / " + str(item.get("author")) if item.get("author") else "")
         for item in (creditos or [])
+        if str(item.get("provider") or "") != "local"
     ))
     secoes.append(("Créditos visuais: " + (", ".join(nomes[:8]) if nomes else "acervos gratuitos"), 28))
     secoes.append(("Conteúdo criado com ajuda de IA.", 32))
@@ -496,10 +544,14 @@ def _executar_ffmpeg(frames, audio, video, temporario, duracoes=None, legenda=No
     entradas = "".join(f"[v{i}]" for i in range(len(frames) + 1))
     filtros.append(f"{entradas}concat=n={len(frames) + 1}:v=1:a=0[vbase]")
     anterior = "vbase"
-    if legenda is not None:
-        srt = str(Path(legenda).resolve()).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
-        filtros.append(f"[{anterior}]subtitles='{srt}':force_style='FontName=Arial,FontSize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=2,Alignment=2,MarginV=340'[vout]")
-        anterior = "vout"
+    if legenda is None:
+        raise ValueError("O render exige ficheiro .ass de legendas para queimar no MP4.")
+    legenda_path = Path(legenda)
+    if legenda_path.suffix.lower() != ".ass" or not legenda_path.is_file():
+        raise ValueError("O ficheiro de legendas tem de ser .ass existente para queimar no MP4.")
+    ass = str(legenda_path.resolve()).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
+    filtros.append(f"[{anterior}]ass='{ass}'[vout]")
+    anterior = "vout"
     filtros.append(f"[{audio_index}:a]apad=pad_dur={TEMPO_CARTAO_FINAL},atrim=0:{total:.6f}[aout]")
     comando += ["-filter_complex_threads", "2", "-filter_complex", ";".join(filtros), "-map", f"[{anterior}]", "-map", "[aout]",
                 "-t", f"{total:.4f}", "-r", "24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-threads", "2",
@@ -617,20 +669,16 @@ def renderizar_video(ficheiro, clipes=None):
     texto = " ".join(linha.strip() for linha in dados["linhas"])
     with tempfile.TemporaryDirectory(prefix="vida-t1-video-") as nome_temporario:
         temporario = Path(nome_temporario)
-        audio, srt_temporario = temporario / "voz.mp3", temporario / f"{identificador}.srt"
-        rate = 0
-        for tentativa in range(3):
-            limites = _gerar_audio(texto, audio, f"{rate:+d}%")
-            fim_fala = max(float(item["offset"]) + float(item["duration"]) for item in limites)
-            if abs(fim_fala - ALVO_FALA_SEGUNDOS) <= 1 or tentativa == 2:
-                break
-            fator = (1 + rate / 100) * (fim_fala / ALVO_FALA_SEGUNDOS)
-            rate = max(-20, min(40, round((fator - 1) * 100)))
+        audio = temporario / "voz.mp3"
+        srt_temporario = temporario / f"{identificador}.srt"
+        ass_temporario = temporario / f"{identificador}.ass"
+        limites = _gerar_audio(texto, audio, RATE_VOZ)
         if len(limites) < 95:
             raise RuntimeError("A voz nao contem WordBoundary suficientes para o roteiro de 95-165 palavras.")
         duracao_audio = _duracao_ffprobe(audio)
         produto = _produto_afiliado(dados)
         _escrever_srt_sincronizado(limites, srt_temporario, produto)
+        _escrever_ass_sincronizado(limites, ass_temporario, produto)
         duracoes, quantidades = _planejar_visuais(limites, dados["linhas"], duracao_audio)
         assets = clipes
         esperado = sum(quantidades)
@@ -648,7 +696,7 @@ def renderizar_video(ficheiro, clipes=None):
         cenas = [Path(item["path"]) for item in assets]
         cartao = temporario / "ecra-preto-final.jpg"
         _criar_ecra_final(cartao, bool(produto), dados.get("creditos_visuais", []))
-        _executar_ffmpeg(cenas, audio, video, temporario, duracoes, srt_temporario, cartao)
+        _executar_ffmpeg(cenas, audio, video, temporario, duracoes, ass_temporario, cartao)
         shutil.copy2(srt_temporario, legenda)
     _associar_url(caminho_guiao, dados, url_video)
     removidos = _remover_mp4_antigos(identificador)

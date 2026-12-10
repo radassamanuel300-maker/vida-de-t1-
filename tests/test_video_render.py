@@ -131,8 +131,8 @@ class VideoRenderTest(unittest.TestCase):
             self.assertTrue(all(voz == "pt-BR-FranciscaNeural" for voz in vozes))
             self.assertTrue(Path(resultado["video"]).is_file())
             self.assertTrue(Path(resultado["legendas"]).is_file())
-            self.assertGreaterEqual(resultado["segundos"], 50)
-            self.assertLessEqual(resultado["segundos"], 55)
+            self.assertGreaterEqual(resultado["segundos"], 49)
+            self.assertLessEqual(resultado["segundos"], 50)
             self.assertEqual(
                 resultado["url_video"],
                 "https://example.github.io/vida-de-t1-/videos/2026-12-09.mp4",
@@ -154,7 +154,7 @@ class VideoRenderTest(unittest.TestCase):
             self.assertIn("concat=n=9", filtro)
             self.assertEqual(filtro.count("zoompan="), 8)
             self.assertIn("trim=duration=", filtro)
-            self.assertIn("subtitles=", filtro)
+            self.assertIn("ass=", filtro)
             self.assertIn("-r", comandos[0])
             self.assertIn("24", comandos[0])
             self.assertEqual(comandos[0][comandos[0].index("-preset") + 1], "veryfast")
@@ -219,7 +219,7 @@ class VideoRenderTest(unittest.TestCase):
                 self.assertIn(f"concat=n={count + 1}", filtro)
                 self.assertEqual(filtro.count("zoompan="), count)
                 self.assertIn("trim=duration=", filtro)
-                self.assertIn("subtitles=", filtro)
+                self.assertIn("ass=", filtro)
                 for frame in image_inputs:
                     with Image.open(frame) as imagem:
                         self.assertEqual(imagem.size, (1080, 1920))

@@ -28,6 +28,15 @@ QUERIES = (
     ("Lisbon street", "cozy apartment"),
 )
 _IMAGE_SIGNATURES = {"jpg": b"\xff\xd8\xff", "png": b"\x89PNG\r\n\x1a\n"}
+# Ruido/anuncios/detritos de qualquer fonte: fones black friday, liquidificador, roteador, barril...
+BLACKLIST_TITULOS = (
+    "earbud", "earbuds", "fone", "headphone", "headphones", "airpod",
+    "sale", "black friday", "blackfriday", "promo", "promocao", "promoção",
+    "discount", "desconto", "oferta", "liquidificador", "blender", "smoothie",
+    "roteador", "router", "barril", "barrel", "dirt", "sujeira",
+    "screenshot", "printscreen", "captura de tela", "template", "mockup",
+    "poster", "anuncio", "anúncio", "banner",
+)
 _USED_MEDIA = set()
 
 
@@ -78,7 +87,7 @@ def _download(url, destino, max_bytes=80_000_000):
 
             with Image.open(destino) as original:
                 original.load()
-                rgb = original.convert("RGB")
+                rgb = ImageOps.exif_transpose(original).convert("RGB")
                 normalized = ImageOps.fit(rgb, (1080, 1920), method=Image.Resampling.LANCZOS)
                 normalized_path = destino.with_suffix(".jpg")
                 normalized.save(normalized_path, format="JPEG", quality=88, optimize=True)
@@ -110,8 +119,15 @@ def _download(url, destino, max_bytes=80_000_000):
     return destino, kind
 
 
+def _titulo_bloqueado(title):
+    texto = str(title or "").casefold()
+    return any(termo in texto for termo in BLACKLIST_TITULOS)
+
+
 def _candidate(identity, media_url, source_url, provider, title, author="", width=0, height=0,
                kind="video", min_resolution=0):
+    if _titulo_bloqueado(title):
+        return None
     if not media_url or not str(media_url).startswith("https://"):
         return None
     if kind == "image" and max(int(width or 0), int(height or 0)) < max(540, min_resolution):
@@ -128,7 +144,7 @@ def _candidate(identity, media_url, source_url, provider, title, author="", widt
 
 def _coverr(query, api_key):
     payload = _json_request(COVERR_API, {
-        "query": query, "urls": "true", "filter": "is_premium:false", "page_size": 20,
+        "query": query, "urls": "true", "filter": "is_premium:false,is_ai_generated:false", "page_size": 20,
     }, {"x-api-key": api_key})
     hits = payload.get("hits", []) if isinstance(payload, dict) else []
     result = []
@@ -388,12 +404,7 @@ def incorporar_resultado(guiao, resultado):
     updated["creditos_visuais"] = credits
     captions = str(updated.get("legenda") or "")
     captions = re.sub(r"(?im)^\s*Conteudo audiovisual fornecido por .*?(?:\n|$)", "", captions).strip()
-    if credits:
-        names = list(dict.fromkeys(
-            (str(c.get("provider") or "Media") + (" / " + str(c.get("author")) if c.get("author") else ""))
-            for c in credits
-        ))
-        attribution = "Creditos visuais: " + "; ".join(names[:8]) + "."
-        captions = (captions + "\n\n" + attribution).strip()
+    captions = re.sub(r"(?im)^\s*Creditos visuais:.*?(?:\n|$)", "", captions).strip()
+    captions = re.sub(r"(?im)^\s*Créditos visuais:.*?(?:\n|$)", "", captions).strip()
     updated["legenda"] = captions
     return updated

@@ -6,6 +6,8 @@ from tools.conformidade import contar_frases, tem_numero_ou_medida
 
 SISTEMA_PADRAO = "Voce humaniza em portugues brasileiro natural para brasileiros que vivem em Portugal, sem alterar fatos."
 
+from agentes.conteudo.roteirista import TOM_BLOG  # noqa: E402
+
 
 def _validar_resposta(bruto, guiao):
     d = texto.extrair_json(bruto)
@@ -30,6 +32,12 @@ def _validar_resposta(bruto, guiao):
         erros.append("os numeros originais foram alterados")
     if tem_numero_ou_medida(" ".join([*linhas, legenda])):
         erros.append("foram mantidos precos, moedas, percentagens ou medidas fisicas")
+    texto_baixo = (" ".join([*linhas, legenda])).casefold()
+    if any(frase in texto_baixo for frase in TOM_BLOG):
+        erros.append(
+            "tom robotico de blog (ex.: 'primeiro erro comum', 'investir em textos'); "
+            "reescreva como brasileiro conversando no Reels, gancho direto e frases curtas"
+        )
     if erros:
         raise ValueError("; ".join(erros))
     return d, linhas, legenda
@@ -45,7 +53,9 @@ def humanizar(guiao, produto=None):
     pedido_base = (
         "Humanize em portugues brasileiro natural para brasileiros que moram em Portugal, sem acrescentar fatos. Mire 115 a 145 palavras; o limite valido absoluto e 95 a 165. "
         "Mantenha exatamente quatro blocos: Hook, Desenvolvimento, Ponte Comercial para a loja de essenciais em Portugal, Fecho/CTA para tela preta. "
-        "Cada bloco deve ter duas ou tres frases curtas e naturais. Preserve a sequencia e os fatos. Contagens T1, 2 tipos, 3 passos e minutos sao permitidas. "
+        "Cada bloco deve ter duas ou tres frases curtas e naturais, como brasileiro conversando no Reels: gancho direto na primeira frase. "
+        "Proibido tom robotico de blog: nada de 'primeiro erro comum', 'investir em textos', 'neste artigo', 'vale ressaltar' ou listas de artigo. "
+        "Preserve a sequencia e os fatos. Contagens T1, 2 tipos, 3 passos e minutos sao permitidas. "
         "Nunca escreva euros, reais, valores monetarios, porcentagens ou medidas, mesmo como exemplo. Nao generalize sobre nacionalidades ou imigracao. "
         "Se houver produto, preserve somente fatos sustentados pelo titulo real do catalogo. Responda apenas JSON com linhas, legenda e alteracoes.\n\n"
     )

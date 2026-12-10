@@ -6,6 +6,15 @@ from tools.conformidade import contar_frases, tem_numero_ou_medida
 
 SISTEMA_PADRAO = "Voc\u00ea escreve roteiros em portugu\u00eas brasileiro natural para brasileiros que moram em Portugal, sem inventar fatos."
 
+# Tom robotico de blog: falado no Reels, nao lido de um artigo.
+TOM_BLOG = (
+    "primeiro erro comum", "segundo erro comum", "erro comum mais",
+    "investir em textos", "investir em texto", "nesse artigo", "neste artigo",
+    "neste post", "nesse texto", "vale ressaltar", "ressaltando que",
+    "em conclusao", "em conclusão", "diante disso", "outrossim",
+    "primeiramente", "em primeiro lugar,", "no mundo atual",
+)
+
 
 def _validar_resposta(bruto):
     dados = texto.extrair_json(bruto)
@@ -31,6 +40,12 @@ def _validar_resposta(bruto):
     ])
     if tem_numero_ou_medida(verificacao):
         erros.append("ha precos, moedas, percentagens ou medidas fisicas sem fonte")
+    texto_baixo = verificacao.casefold()
+    if any(frase in texto_baixo for frase in TOM_BLOG):
+        erros.append(
+            "tom robotico de blog (ex.: 'primeiro erro comum', 'investir em textos'); "
+            "escreva como brasileiro conversando no Reels, gancho direto e frases curtas"
+        )
     if erros:
         raise ValueError("; ".join(erros))
     hashtags = dados.get("hashtags", [])
@@ -59,7 +74,8 @@ def gerar(tarefa, produto, feedback=None):
     pedido_base = (
         "Escreva um roteiro em portugues brasileiro natural para brasileiros que moram em Portugal. Mire 115 a 145 palavras; o limite valido absoluto e 95 a 165 palavras. "
         "Use exatamente quatro blocos: Hook, Desenvolvimento, Ponte Comercial para a loja de essenciais em Portugal, Fecho/CTA para a tela preta. "
-        "Cada bloco deve ter duas ou tres frases curtas e naturais. "
+        "Cada bloco deve ter duas ou tres frases curtas e naturais, como brasileiro conversando no Reels: gancho direto na primeira frase. "
+        "Proibido tom robotico de blog: nada de 'primeiro erro comum', 'investir em textos', 'neste artigo', 'vale ressaltar' ou listas de artigo. "
         "O Hook pode falar de Portugal vs Brasil ou imigracao com respeito, sem generalizacoes. O Desenvolvimento traz valor pratico verificavel; "
         "a Ponte Comercial e natural, transparente e sem pressao; o Fecho prepara o cartao final. "
         "Nunca escreva euros, reais, valores monetarios, porcentagens ou medidas, mesmo como exemplo. Contagens editoriais simples como T1, 2 tipos, 3 passos e minutos sao permitidas. "

@@ -40,6 +40,29 @@ class AutoReparoTest(unittest.TestCase):
         self.assertEqual(len(pedidos), 2)
         self.assertIn("foram devolvidas", pedidos[1])
 
+    def test_tom_de_blog_e_reparado_nos_dois_cargos(self):
+        blog = LINHAS_LONGAS.copy()
+        blog[0] = (
+            "Primeiro erro comum: organizar sem medir o espaco. "
+            "Cada pessoa arruma a casa a sua maneira. "
+            "Repara no que torna o teu T1 comodo e facil de usar."
+        )
+        boas = LINHAS_LONGAS.copy()
+        with patch.object(roteirista.motor, "executar_agente",
+                          side_effect=[(_json(blog), "mock"), (_json(boas), "mock")]) as ex:
+            resultado, _ = roteirista.gerar({"ideia": "espaco"}, None)
+        self.assertEqual(len(resultado["linhas"]), 4)
+        self.assertEqual(ex.call_count, 2)
+
+        original = {"linhas": LINHAS_LONGAS.copy(),
+                    "legenda": "Conteudo criado com ajuda de IA."}
+        mal = {"linhas": blog, "legenda": original["legenda"], "alteracoes": []}
+        bem = {"linhas": boas, "legenda": original["legenda"], "alteracoes": []}
+        with patch.object(humanizador.motor, "executar_agente",
+                          side_effect=[(json.dumps(mal), "mock"), (json.dumps(bem), "mock")]) as ex2:
+            _novo, _modelo, _alt = humanizador.humanizar(original)
+        self.assertEqual(ex2.call_count, 2)
+
     def test_roteirista_desiste_depois_de_dois_auto_ajustes(self):
         with patch.object(roteirista.motor, "executar_agente", return_value=("{}", "mock")) as executar:
             with self.assertRaisesRegex(ValueError, "apos 2 auto-ajustes"):
