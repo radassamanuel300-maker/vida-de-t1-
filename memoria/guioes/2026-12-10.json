@@ -1,0 +1,55 @@
+{
+  "data": "2026-12-10",
+  "estado": "rejeitado",
+  "pilar": "dicas",
+  "formato": "comparação de custos",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "titulo": "Organização num T1",
+  "gancho": "Muitas pessoas chegam a Portugal e estranham o tamanho compacto das habitações típicas.",
+  "linhas": [
+    "Muitas pessoas chegam a Portugal e estranham o tamanho compacto das habitações típicas, comparando com as casas espaçosas de outras regiões do mundo, como no Brasil, onde a área costuma ser mais ampla. No entanto, a adaptação traz uma nova perspetiva sobre a gestão do espaço.",
+    "Num T1, cada canto conta e a organização torna-se a chave para o bem-estar diário, permitindo criar divisões multifuncionais e manter a harmonia visual sem esforço.",
+    "Para quem procura otimizar a casa, existem várias soluções práticas disponíveis na nossa loja de essenciais em Portugal, pensadas para facilitar o dia a dia.",
+    "Reflita sobre como pequenos detalhes mudam a sua rotina e prepare-se para transformar a sua casa."
+  ],
+  "legenda": "Descubra como viver confortavelmente num espaço compacto. Segue a nossa página para mais dicas diárias.",
+  "hashtags": [
+    "#vidadet1",
+    "#moraremportugal",
+    "#organizacao",
+    "#dicas"
+  ],
+  "storyboard": null,
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "",
+    "conformidade": ""
+  },
+  "alteracoes_humanizador": [],
+  "avisos_adicionados": [],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: O guiao deve ter 110 a 165 palavras; recebeu 51."
+      ]
+    },
+    {
+      "ronda": 2,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: O guiao deve ter 110 a 165 palavras; recebeu 100."
+      ]
+    },
+    {
+      "ronda": 3,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Humanizador: ValueError: Humanizador devolveu estrutura ou contagem de palavras invalida."
+      ]
+    }
+  ]
+}

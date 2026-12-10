@@ -33,3 +33,6 @@
 
 - 2026-12-10 | Diario ocultava mensagem ValueError; Gemini podia devolver JSON fenced ou tool calls com argumentos em objeto | Diagnostico por etapa com Secrets redigidos, parser JSON tolerante e validacao do formato | Teste offline percorre gerar com Gemini simulado, chamada de memoria e JSON Markdown | Nao substituir erro real por apenas o nome da excecao nem aceitar tool_calls sem estrutura valida.
 - 2026-12-10 | O endpoint Gemini pode devolver respostas de ferramenta em formatos OpenAI-like diferentes | Define tool_choice=auto, normaliza IDs e argumentos e simplifica schemas Gemini; valida quatro blocos e parse JSON Markdown no ciclo | Cobertura local simula chamada de memoria e geracao aprovada | Confirmar cada passo do tool calling com dados reais antes de o reativar em producao.
+
+- 2026-12-10: guiao rejeitado depois de 3 rondas (falha tecnica em Humanizador: ValueError: Humanizador devolveu estrutura ou contagem de palavras invalida.).
+- 2026-12-10 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
