@@ -1,11 +1,11 @@
 {
-  "pilar": "custos",
-  "formato": "comparação de custos",
-  "ideia": "Comparação realista entre custos fixos em Portugal e no Brasil sem inventar preços.",
+  "pilar": "dicas",
+  "formato": "lista de 3 dicas",
+  "ideia": "Três erros comuns de quem monta o primeiro T1 em Portugal e como evitá-los sem gastar muito.",
   "produto_id": null,
   "com_afiliado": false,
-  "hora_publicacao": "09:00",
-  "nota": "Abordagem ao tema Portugal vs Brasil com foco em custos fixos de um T1.",
+  "hora_publicacao": "10:00",
+  "nota": "Foco em erros de quem monta o primeiro T1, seguindo os temas estratégicos do CEO.",
   "data": "2026-12-10",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
