@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -111,6 +112,33 @@ class CicloRegeneracaoTest(unittest.TestCase):
         self.assertIn("primeiro motivo", chamadas_roteiro[1])
         self.assertIn("segundo motivo", chamadas_roteiro[2])
         self.assertEqual(len(guardado["rondas"]), 3)
+
+    def test_imprime_erro_real_local_e_redige_segredo_em_todas_as_rondas(self):
+        with tempfile.TemporaryDirectory() as nome:
+            memoria = Path(nome) / "memoria"
+            guioes = memoria / "guioes"
+            guioes.mkdir(parents=True)
+            dia = self.dia
+            (memoria / "tarefas_hoje.json").write_text(json.dumps({
+                "data": dia, "pilar": "casa", "formato": "dicas",
+                "ideia": "Uma ideia simples", "com_afiliado": False,
+            }), encoding="utf-8")
+            with patch.object(ciclo, "MEM", memoria), patch.object(
+                ciclo, "SITE", memoria.parent / "site"
+            ), patch.object(ciclo.texto, "hoje", return_value=dia), patch.object(
+                ciclo.controlo, "pausado", return_value=False
+            ), patch.object(
+                ciclo.roteirista, "gerar", side_effect=ValueError("JSON inválido junto de token-super-secreto")
+            ), patch.dict(os.environ, {"GEMINI_API_KEY": "token-super-secreto"}), patch(
+                "builtins.print"
+            ) as imprimir:
+                self.assertEqual(ciclo.main(), 1)
+            mensagens = [str(chamada.args[0]) for chamada in imprimir.call_args_list]
+            falhas = [mensagem for mensagem in mensagens if mensagem.startswith("Ronda ")]
+            self.assertEqual(len(falhas), 3)
+            self.assertTrue(all("Roteirista" in mensagem and "ValueError" in mensagem for mensagem in falhas))
+            self.assertTrue(all("JSON inválido" in mensagem for mensagem in falhas))
+            self.assertTrue(all("token-super-secreto" not in mensagem for mensagem in falhas))
 
 
 if __name__ == "__main__":

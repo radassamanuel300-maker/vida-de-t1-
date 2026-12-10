@@ -97,6 +97,41 @@ class LlmTest(unittest.TestCase):
             llm.completar([{"role": "user", "content": "teste"}], max_tokens=512, config=config)
         self.assertEqual(pedir.call_args.args[3]["max_tokens"], 2048)
 
+    def test_pedido_com_ferramentas_define_tool_choice_auto(self):
+        config = {
+            "ordem": ["fornecedor"],
+            "fornecedores": {"fornecedor": {
+                "url_base": "https://example.invalid/v1",
+                "chave": "CHAVE_TESTE", "modelos": ["modelo"],
+            }},
+        }
+        resposta = {"choices": [{"message": {"content": "resposta"}}]}
+        with patch.dict(os.environ, {"CHAVE_TESTE": "placeholder"}), patch.object(
+            llm, "_pedir", return_value=resposta
+        ) as pedir:
+            llm.completar_com_ferramentas(
+                [{"role": "user", "content": "teste"}],
+                [{"type": "function", "function": {"name": "f"}}],
+                config=config,
+            )
+        self.assertEqual(pedir.call_args.args[3]["tool_choice"], "auto")
+
+    def test_normaliza_tool_call_legacy_e_argumentos_dict(self):
+        resposta = {"function_call": {"name": "ferramenta", "arguments": {"ok": True}}}
+        normalizada, chamadas = llm._normalizar_tool_calls(resposta)
+        self.assertEqual(chamadas[0]["type"], "function")
+        self.assertEqual(chamadas[0]["function"]["arguments"], '{"ok": true}')
+        self.assertEqual(chamadas[0]["id"], "gemini-call-0")
+        self.assertNotIn("function_call", normalizada)
+
+    def test_schemas_gemini_removem_additional_properties_recursivamente(self):
+        esquema = {"type": "object", "additionalProperties": False, "properties": {
+            "dados": {"type": "object", "additionalProperties": False},
+        }}
+        self.assertEqual(llm._ferramentas_gemini(esquema), {
+            "type": "object", "properties": {"dados": {"type": "object"}}
+        })
+
     def test_ordem_configurada_tenta_gemini_primeiro(self):
         config = llm.carregar_config()
         self.assertEqual(config["ordem"], ["gemini", "openrouter", "nvidia"])

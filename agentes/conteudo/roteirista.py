@@ -14,7 +14,7 @@ def gerar(tarefa, produto, feedback=None):
         "corrigir_estes_problemas": feedback or [],
     }
     pedido = (
-        "Escreve um guião de 120 a 160 palavras, para cerca de 50 a 55 segundos de vídeo. "
+        "Escreve um guião de 110 a 165 palavras, para cerca de 50 a 55 segundos de vídeo. "
         "Usa exatamente quatro blocos em 'linhas': gancho comparativo respeitoso (Portugal/Brasil ou experiência de imigração), "
         "valor prático para viver num T1, ponte natural para a loja de essenciais em Portugal, e fecho que prepara um ecrã preto final. "
         "Cada linha é um bloco de fala e pode conter várias frases. Não generalizes sobre nacionalidades ou imigrantes. "
@@ -34,16 +34,22 @@ def gerar(tarefa, produto, feedback=None):
         temperatura=0.8, max_tokens=900,
     )
     d = texto.extrair_json(bruto)
-    linhas = [str(l).strip() for l in d.get("linhas", []) if str(l).strip()][:12]
+    linhas_brutas = d.get("linhas")
+    if not isinstance(linhas_brutas, list):
+        raise ValueError("Campo linhas do Roteirista tem de ser uma lista com quatro blocos.")
+    linhas = [str(l).strip() for l in linhas_brutas if str(l).strip()]
     if len(linhas) != 4:
         raise ValueError("O guião deve ter exatamente quatro blocos de fala.")
     palavras = texto.contar_palavras(linhas)
     verificacao = " ".join([str(d.get("titulo") or ""), str(d.get("gancho") or ""), *linhas, str(d.get("legenda") or "")])
-    if not 120 <= palavras <= 160:
-        raise ValueError(f"O guião deve ter 120 a 160 palavras; recebeu {palavras}.")
+    if not 110 <= palavras <= 165:
+        raise ValueError(f"O guiao deve ter 110 a 165 palavras; recebeu {palavras}.")
     if tem_numero_ou_medida(verificacao):
         raise ValueError("O guião não pode conter números ou medidas por extenso.")
-    tags = [("#" + str(t).strip().lstrip("#")) for t in d.get("hashtags", []) if str(t).strip()][:5]
+    hashtags = d.get("hashtags", [])
+    if not isinstance(hashtags, list):
+        hashtags = []
+    tags = [("#" + str(t).strip().lstrip("#")) for t in hashtags if str(t).strip()][:5]
     if "#vidadet1" not in [t.lower() for t in tags]:
         tags.append("#vidadet1")
     return {

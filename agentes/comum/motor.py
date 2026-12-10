@@ -36,6 +36,22 @@ def _mensagem_resultado(valor):
     return json.dumps(valor, ensure_ascii=False, default=str)
 
 
+def _argumentos_tool(valor):
+    if isinstance(valor, dict):
+        return valor
+    if not isinstance(valor, str) or not valor.strip():
+        raise ValueError("Os argumentos da ferramenta não são um objeto JSON.")
+    try:
+        dados = json.loads(valor)
+    except json.JSONDecodeError:
+        from agentes.comum.texto import extrair_json
+
+        dados = extrair_json(valor)
+    if not isinstance(dados, dict):
+        raise ValueError("Os argumentos da ferramenta têm de ser um objeto JSON.")
+    return dados
+
+
 def executar_ferramenta(cargo, nome, argumentos):
     """Executa uma ferramenta determinística com as mesmas proteções do motor."""
     if controlo.pausado():
@@ -96,7 +112,7 @@ def executar_agente(
 
         conversa.append({
             "role": "assistant",
-            "content": resposta.get("content"),
+            "content": resposta.get("content") or "",
             "tool_calls": chamadas,
         })
         for indice, chamada in enumerate(chamadas):
@@ -104,7 +120,7 @@ def executar_agente(
             funcao = chamada.get("function") or {}
             nome = funcao.get("name")
             try:
-                argumentos = json.loads(funcao.get("arguments") or "{}")
+                argumentos = _argumentos_tool(funcao.get("arguments"))
                 resultado = executar_tool(identificador, nome, argumentos)
                 saida = {"ok": True, "resultado": resultado}
             except (

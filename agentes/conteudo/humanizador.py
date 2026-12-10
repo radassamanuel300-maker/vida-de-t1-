@@ -14,7 +14,7 @@ def humanizar(guiao, produto=None):
         voz = ""
     pedido = (
         "Humaniza o guião e a legenda em PT-PT sem alterar factos nem acrescentar afirmações. "
-        "Mantém exatamente quatro blocos de fala, 120 a 160 palavras no total, para um vídeo de cerca de 50 a 55 segundos. "
+        "Mantém exatamente quatro blocos de fala, 110 a 165 palavras no total, para um vídeo de cerca de 50 a 55 segundos. "
         "Preserva a sequência: gancho respeitoso, valor prático, ponte para loja de essenciais em Portugal, fecho para ecrã preto. "
         "O resultado deve ter zero algarismos e zero números ou medidas por extenso. "
         "Se houver produto, conserva apenas factos sustentados pelo título do produto recebido. "
@@ -34,7 +34,10 @@ def humanizar(guiao, produto=None):
             temperatura=0.7, max_tokens=900,
         )
         d = texto.extrair_json(bruto)
-        linhas = [str(l).strip() for l in d.get("linhas", []) if str(l).strip()]
+        linhas_brutas = d.get("linhas")
+        if not isinstance(linhas_brutas, list):
+            raise ValueError("Humanizador: campo linhas deve ser uma lista com quatro blocos.")
+        linhas = [str(l).strip() for l in linhas_brutas if str(l).strip()]
         legenda = str(d.get("legenda") or "").strip()
         antes = texto.numeros(" ".join(guiao["linhas"]) + " " + guiao["legenda"])
         depois = texto.numeros(" ".join(linhas) + " " + legenda)
@@ -42,12 +45,12 @@ def humanizar(guiao, produto=None):
         palavras = texto.contar_palavras(linhas)
         if (
             len(linhas) != 4
-            or not 120 <= palavras <= 160
+            or not 110 <= palavras <= 165
             or antes != depois
             or tem_numero_ou_medida(texto_final)
         ):
-            return guiao, "", ["humanização descartada: mexeu em factos ou na estrutura"]
+            raise ValueError("Humanizador devolveu estrutura ou contagem de palavras invalida.")
         novo = dict(guiao, linhas=linhas[:12], legenda=legenda[:400])
         return novo, modelo, [str(a)[:120] for a in d.get("alteracoes", [])][:3]
-    except (RuntimeError, ValueError, KeyError, TypeError) as e:
+    except RuntimeError as e:
         return guiao, "", ["humanização não feita: " + str(e)[:120]]

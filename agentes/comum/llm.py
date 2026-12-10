@@ -66,6 +66,53 @@ def _validar_tool_calls(chamadas):
     return True
 
 
+def _normalizar_tool_calls(resposta):
+    chamadas = resposta.get("tool_calls")
+    if chamadas is None and isinstance(resposta.get("function_call"), dict):
+        chamadas = [{"type": "function", "function": resposta["function_call"]}]
+    if chamadas is None:
+        return resposta, []
+    if not isinstance(chamadas, list):
+        return resposta, None
+    normalizadas = []
+    for indice, chamada in enumerate(chamadas):
+        if not isinstance(chamada, dict):
+            return resposta, None
+        chamada = dict(chamada)
+        funcao = chamada.get("function")
+        if not isinstance(funcao, dict):
+            return resposta, None
+        funcao = dict(funcao)
+        argumentos = funcao.get("arguments")
+        if isinstance(argumentos, dict):
+            argumentos = json.dumps(argumentos, ensure_ascii=False)
+        if not isinstance(argumentos, str):
+            return resposta, None
+        funcao["arguments"] = argumentos
+        chamada["function"] = funcao
+        if not chamada.get("id"):
+            chamada["id"] = f"gemini-call-{indice}"
+        if not chamada.get("type"):
+            chamada["type"] = "function"
+        normalizadas.append(chamada)
+    normalizada = dict(resposta, tool_calls=normalizadas)
+    normalizada.pop("function_call", None)
+    return normalizada, normalizadas
+
+
+def _ferramentas_gemini(ferramentas):
+    """Reduz schemas OpenAI ao subconjunto simples usado nos exemplos Gemini."""
+    if isinstance(ferramentas, dict):
+        return {
+            chave: _ferramentas_gemini(valor)
+            for chave, valor in ferramentas.items()
+            if chave != "additionalProperties"
+        }
+    if isinstance(ferramentas, list):
+        return [_ferramentas_gemini(valor) for valor in ferramentas]
+    return ferramentas
+
+
 def _pedir(metodo, url, chave, corpo=None, timeout=60):
     dados = json.dumps(corpo).encode("utf-8") if corpo is not None else None
     pedido = urllib.request.Request(
@@ -106,20 +153,29 @@ def _resposta_modelo(mensagens, temperatura, max_tokens, config, ferramentas=Non
                 "max_tokens": max_tokens,
             }
             if ferramentas:
-                corpo["tools"] = ferramentas
+                corpo["tools"] = (
+                    _ferramentas_gemini(ferramentas)
+                    if nome == "gemini"
+                    else ferramentas
+                )
+                corpo["tool_choice"] = "auto"
             try:
                 dados = _pedir("POST", forn["url_base"] + "/chat/completions", chave, corpo)
                 escolha = dados["choices"][0]
                 resposta = escolha["message"]
                 if not isinstance(resposta, dict):
                     raise ValueError("resposta do modelo sem mensagem")
-                chamadas = resposta.get("tool_calls") or []
+                resposta, chamadas = _normalizar_tool_calls(resposta)
+                if chamadas is None:
+                    raise ValueError("tool_calls do modelo têm formato inválido")
                 conteudo = _texto_resposta(resposta.get("content"))
                 if chamadas and _validar_tool_calls(chamadas):
                     resposta = dict(resposta)
                     resposta["content"] = conteudo or None
                     return resposta, f"{nome}/{modelo}"
                 if conteudo.strip():
+                    if ferramentas and escolha.get("finish_reason") == "tool_calls":
+                        raise ValueError("O modelo indicou tool_calls mas não devolveu chamadas válidas")
                     resposta = dict(resposta)
                     resposta["content"] = conteudo
                     return resposta, f"{nome}/{modelo}"

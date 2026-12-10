@@ -26,11 +26,26 @@ def gravar_json(caminho, dados):
 
 
 def extrair_json(texto):
-    texto = re.sub(r"```(?:json)?", "", texto or "")
-    ini, fim = texto.find("{"), texto.rfind("}")
-    if ini < 0 or fim <= ini:
-        raise ValueError("sem JSON na resposta")
-    return json.loads(texto[ini:fim + 1])
+    texto = str(texto or "").strip().lstrip("\ufeff")
+    texto = re.sub(r"(?im)^\s*```\s*(?:json)?\s*$", "", texto)
+    decodificador = json.JSONDecoder()
+    erros = []
+    for inicio, caractere in enumerate(texto):
+        if caractere != "{":
+            continue
+        try:
+            valor, _fim = decodificador.raw_decode(texto[inicio:])
+        except json.JSONDecodeError as erro:
+            erros.append(erro)
+            continue
+        if isinstance(valor, dict):
+            return valor
+    if erros:
+        erro = erros[-1]
+        raise ValueError(
+            f"JSON inválido na resposta (linha {erro.lineno}, coluna {erro.colno}): {erro.msg}"
+        ) from erro
+    raise ValueError("sem objeto JSON na resposta")
 
 
 def skill(nome, padrao):

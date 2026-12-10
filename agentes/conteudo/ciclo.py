@@ -1,14 +1,27 @@
 """Ciclo de texto do dia: Roteirista -> Humanizador -> Conformidade (ate 3 rondas).
 Le memoria/tarefas_hoje.json (do CEO). Escreve memoria/guioes/AAAA-MM-DD.json.
 Estados: aprovado (pronto para a fase seguinte) ou rejeitado (fica registado em licoes.md)."""
+import os
 import sys
 
-from agentes.comum import controlo, texto
+from agentes.comum import controlo, llm, texto
 from agentes.conteudo import conformidade, diretor_arte, humanizador, roteirista
 from tools.conformidade import validar_conteudo
 
 MEM = texto.MEM
 SITE = texto.SITE
+_SECRETS = (
+    "ALIEXPRESS_APP_KEY", "ALIEXPRESS_APP_SECRET", "ALIEXPRESS_TRACKING_ID",
+    "GEMINI_API_KEY", "OPENROUTER_API_KEY", "NVIDIA_API_KEY",
+    "BUFFER_API_KEY", "PEXELS_API_KEY",
+)
+
+
+def _diagnostico_erro(exc):
+    valores = [os.environ.get(nome, "").strip() for nome in _SECRETS]
+    detalhe = llm._redigir(str(exc), valores)
+    detalhe = " ".join(detalhe.split())
+    return detalhe[:240] or "sem detalhe"
 
 
 def produto_da_tarefa(tarefa):
@@ -67,16 +80,24 @@ def main(forcar=False):
     m_rot = m_hum = m_conf = ""
     alteracoes, avisos = [], []
     for ronda in range(1, 4):
+        etapa = "Roteirista"
         try:
             guiao, m_rot = roteirista.gerar(tarefa, produto, feedback)
+            etapa = "Humanizador"
             guiao, m_hum, alteracoes = humanizador.humanizar(guiao, produto)
+            etapa = "Diretor de Arte / storyboard"
             guiao["storyboard"] = diretor_arte.preparar_storyboard(guiao)
+            etapa = "Conformidade"
             guiao, aprovado, motivos, m_conf, avisos = conformidade.rever(guiao, tarefa, produto)
-        except (RuntimeError, ValueError, KeyError, TypeError) as exc:
-            motivos = [f"falha tecnica na ronda {ronda}: {type(exc).__name__}"]
+        except Exception as exc:
+            detalhe = _diagnostico_erro(exc)
+            motivos = [f"falha tecnica em {etapa}: {type(exc).__name__}: {detalhe}"]
             historico.append({"ronda": ronda, "aprovado": False, "motivos": motivos})
             feedback = motivos
-            print(f"Ronda {ronda}: falha tecnica ({type(exc).__name__}); vou tentar novamente.")
+            print(
+                f"Ronda {ronda}/3: falha tecnica em {etapa} "
+                f"({type(exc).__name__}): {detalhe}; vou tentar novamente."
+            )
             continue
         historico.append({"ronda": ronda, "aprovado": aprovado, "motivos": motivos})
         if aprovado:

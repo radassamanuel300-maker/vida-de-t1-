@@ -23,3 +23,7 @@
 2026-12-09 | Usar quatro blocos longos com vídeo Pexels vertical, créditos na legenda e cartão final preto | Imagens geradas ou slides estáticos | Conteúdo real creditado, cortes temporizados pela fala e pausa de publicação mantida até aprovação do dono.
 
 2026-12-10 | Tentar Gemini antes de OpenRouter e validar tool calls completas | OpenRouter primeiro, com chamadas truthy sem estrutura | Gemini reduz espera no fallback; respostas incompletas s?o descartadas e seguem para o pr?ximo modelo.
+
+2026-12-10 | Exigir tool_choice=auto no modo Tools Gemini e normalizar tool calls/JSON antes da execu??o | Enviar tools sem escolha expl?cita e aceitar qualquer tool_calls truthy | Alinha o pedido com o exemplo oficial OpenAI-compatible Gemini e transforma respostas malformadas em falhas leg?veis que acionam fallback/ronda seguinte.
+
+2026-12-10 | Gemini OpenAI compatibility: enviar tool_choice=auto e schemas sem additionalProperties | Encaminhar schemas completos sem adapta??o | Reduz incompatibilidades no formato das ferramentas e mant?m valida??o determin?stica no executor local.

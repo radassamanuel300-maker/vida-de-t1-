@@ -20,10 +20,19 @@ AVISO_IA = "Conteúdo criado com ajuda de IA."
 
 
 def verificar_codigo(guiao):
-    todo = " ".join(guiao["linhas"]) + " " + guiao["legenda"] + " " + guiao["titulo"]
+    if not isinstance(guiao, dict):
+        return ["guião deve ser um objeto JSON"]
+    linhas = guiao.get("linhas")
+    if not isinstance(linhas, list) or not all(isinstance(linha, str) for linha in linhas):
+        return ["campo linhas deve ser uma lista de blocos de texto"]
+    legenda = guiao.get("legenda")
+    titulo = guiao.get("titulo")
+    if not isinstance(legenda, str) or not isinstance(titulo, str):
+        return ["campos legenda e titulo devem ser texto"]
+    todo = " ".join(linhas) + " " + legenda + " " + titulo
     motivos = [m for padrao, m in PROIBIDO if re.search(padrao, todo, re.IGNORECASE)]
-    n = texto.contar_palavras(guiao["linhas"])
-    if len(guiao.get("linhas", [])) != 4:
+    n = texto.contar_palavras(linhas)
+    if len(linhas) != 4:
         motivos.append("guião deve ter quatro blocos de fala")
     if not 110 <= n <= 165:
         motivos.append(f"guião com {n} palavras (permitido 110 a 165)")

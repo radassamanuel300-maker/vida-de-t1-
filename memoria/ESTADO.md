@@ -28,3 +28,7 @@
 - 2026-12-09: novo formato de 120-160 palavras em quatro blocos; Pexels video search vertical com crédito na legenda, reserva /v1/search e fundo escuro; render sincronizado a WordBoundary, 24 fps e ecrã preto final. PAUSA e PAUSA_PUBLICACAO mantidas.
 
 - 2026-12-10: convertidos os bytes CP1252 inv?lidos para UTF-8 em tr?s ficheiros de mem?ria; teste novo verifica todos os .md/.json/.py/.txt. Gemini passou para primeiro fornecedor; llm valida tool calls e reporta respostas sem conte?do. 62 testes e compileall passaram. PAUSA_PUBLICACAO continua ativa.
+
+- 2026-12-10: diagn?stico de ronda agora imprime etapa, tipo e erro real resumido com Secrets redigidos. JSON tolera prosa e fences Markdown; Gemini recebe tool_choice=auto e as tool calls/argumentos s?o normalizados antes do motor. Teste E2E offline cobre gerar aprovado com quatro blocos, tool call e respostas Markdown.
+
+- Gemini tool calling agora recebe tool_choice=auto e schemas simplificados; motor aceita argumentos JSON cercados e o ciclo exp?e erro real por etapa com Secrets redigidos.
