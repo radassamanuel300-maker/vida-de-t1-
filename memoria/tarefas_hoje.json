@@ -1,11 +1,11 @@
 {
-  "pilar": "dicas",
-  "formato": "mini história do Mikey",
-  "ideia": "Os erros mais comuns de quem monta o primeiro T1 em Portugal e acha que precisa de comprar tudo no primeiro dia.",
+  "pilar": "custos",
+  "formato": "comparação de custos",
+  "ideia": "Comparação honesta de despesas mensais entre Portugal e Brasil num T1, focando em serviços essenciais sem inventar valores específicos.",
   "produto_id": null,
   "com_afiliado": false,
-  "hora_publicacao": "18:00",
-  "nota": "Aborda erros de montagem do T1 com foco em empatia e sem inventar preços.",
+  "hora_publicacao": "10:30",
+  "nota": "Abordagem do tema Portugal vs Brasil com foco em custos fixos e variáveis, mantendo a realidade do canal.",
   "data": "2026-12-10",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"

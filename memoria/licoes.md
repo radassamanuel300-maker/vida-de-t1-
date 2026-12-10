@@ -36,3 +36,4 @@
 
 - 2026-12-10: guiao rejeitado depois de 3 rondas (falha tecnica em Humanizador: ValueError: Humanizador devolveu estrutura ou contagem de palavras invalida.).
 - 2026-12-10 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
+- 2026-12-10 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | Cada um dos oito visuais precisa durar aproximadamente 5-7 segundos; regenere um roteiro com blocos equilibrados.
