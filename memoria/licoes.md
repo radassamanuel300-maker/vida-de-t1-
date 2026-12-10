@@ -26,3 +26,4 @@
 - 2026-12-09 | Pausa urgente de publicacoes ate aprovacao humana do video | Ficheiros memoria/PAUSA e memoria/PAUSA_PUBLICACAO verificados no CEO e adaptador Buffer | Testes offline confirmam fim limpo sem HEAD/canais/API | Interromper no inicio da etapa para evitar qualquer efeito externo.
 
 - 2026-12-09 | Novo formato curto de Vida de T1 | Pexels v1/videos/search com orientação portrait, créditos guardados na legenda e reserva v1/search/fundo escuro | Mocks verificam pesquisa, download, autorização sem Bearer, créditos, fallback e alinhamento WordBoundary | Nunca imprimir a chave Pexels; manter PAUSA_PUBLICACAO até validação humana do vídeo.
+- 2026-12-10 | Falha na etapa CEO gerar | gerar | Parou sem repetiÃ§Ã£o automÃ¡tica | A geracao do guiao falhou; o video nao sera renderizado.
