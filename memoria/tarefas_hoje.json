@@ -1,11 +1,11 @@
 {
   "pilar": "custos",
   "formato": "comparação de custos",
-  "ideia": "Comparação honesta de despesas mensais entre Portugal e Brasil num T1, focando em serviços essenciais sem inventar valores específicos.",
+  "ideia": "Comparação realista entre custos fixos em Portugal e no Brasil sem inventar preços.",
   "produto_id": null,
   "com_afiliado": false,
-  "hora_publicacao": "10:30",
-  "nota": "Abordagem do tema Portugal vs Brasil com foco em custos fixos e variáveis, mantendo a realidade do canal.",
+  "hora_publicacao": "09:00",
+  "nota": "Abordagem ao tema Portugal vs Brasil com foco em custos fixos de um T1.",
   "data": "2026-12-10",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
