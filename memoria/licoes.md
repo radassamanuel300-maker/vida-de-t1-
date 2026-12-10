@@ -29,3 +29,4 @@
 - 2026-12-10 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
 
 - 2026-12-10 | Di?rio falhou a leitura de mem?ria por byte CP1252 inv?lido; alguns tool calls/respostas vieram vazios | Reparados bytes inv?lidos sem alterar sequ?ncias UTF-8 existentes, adicionado scan UTF-8 estrito e valida??o de estrutura; Gemini agora ? tentado primeiro | Teste cobre todos os ficheiros textuais e fallback de tool call inv?lida | Manter encoding expl?cito nas leituras e n?o aceitar tool_calls apenas por serem truthy.
+- 2026-12-10 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
