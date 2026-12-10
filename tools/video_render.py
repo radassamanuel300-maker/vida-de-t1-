@@ -26,6 +26,15 @@ TEMPO_CARTAO_FINAL = 2.5
 ALVO_FALA_SEGUNDOS = 47.0
 RATE_VOZ = "+6%"
 VOZ = "pt-BR-FranciscaNeural"
+
+# Legendas: 3-5 palavras curtas por bloco, sincronizadas via WordBoundary
+FONTE_LEGENDA = "Arial"
+TAMANHO_LEGENDA = 22
+COR_TEXTO = "#FFFFFF"
+COR_BORDA = "#000000"
+GROSSURA_BORDA = 3
+COR_SOMBRA = "#000000"
+DESPLACAMENTO_SOMBRA = 2
 CREME = "#FFF8E8"
 AMARELO = "#F5C542"
 PRETO = "#171717"
@@ -51,6 +60,55 @@ def _normalizar_caminho_guiao(caminho):
     except ValueError as exc:
         raise ValueError("O guião tem de permanecer dentro de memoria/guioes/.") from exc
     return relativo, destino
+
+
+def _gerar_subtitulo_ass(batidas, palavras_por_bloco=3):
+    """Gera um bloco .ass com 3-5 palavras curtas por subtítulo, sincronizado.
+    Formato: Dialogue:0,MM:ss:mm,mmm,mmm, Default,,0000,0000,0000
+    Cores: fundo branco, borda preta grossa, sombra."""
+    LINHAS = []
+    for batida in batidas:
+        fala = batida.get("fala", [])
+        # Quebrar em grupos de 3-5 palavras
+        todas_palavras = []
+        for frase in fala:
+            todas_palavras.extend(frase.split())
+        # Agrupar em chunks de 3-5 palavras (step 4 → chunks de 3 a 5)
+        chunks = []
+        for i in range(0, len(todas_palavras), 4):
+            chunk = todas_palavras[i:i+5]
+            if chunk:
+                chunks.append(" ".join(chunk))
+        if not chunks and todas_palavras:
+            chunks = [" ".join(todas_palavras[:5])]
+        if not chunks:
+            chunks = [""]
+        inicio = batida.get("inicio_segundos", 0)
+        fim = batida.get("fim_segundos", 55)
+        duracao = max(fim - inicio, 1)
+        for idx, texto_chunk in enumerate(chunks[:4]):
+            # Distribuir temporalmente; último subtítulo termina no fim da batida
+            if len(chunks) == 1:
+                t_inicio = inicio
+                t_fim = fim
+            else:
+                passo = duracao / max(len(chunks) - 1, 1)
+                t_inicio = inicio + int(idx * passo)
+                t_fim = min(t_inicio + int(passo), fim)
+            # Montar linha .ass com concatenacao para evitar backslash em f-string
+            linha = (
+                f"Dialogue: 0,{t_inicio:d}:{t_fim:d}:00,000,000,000,"
+                f"Default,,0,0,0,0,0,0 "
+            )
+            overrides = (
+                f"\\b1\\bord{GROSSURA_BORDA}\\blur1\\shad1"
+                f"\\fad({int(t_inicio*100):d},{int(t_fim*100):d)}"
+                f"\\c&H{COR_TEXTO[1:7]}&\\3c&H{COR_BORDA[1:7]}&\\fn{FONTE_LEGENDA}\\fs{TAMANHO_LEGENDA}"
+                f"\\blur1\\shad1\\pos(160,{ALTURA - 50})"
+            )
+            linha += overrides + " " + texto_chunk
+            LINHAS.append(linha)
+    return "\n".join(LINHAS) if LINHAS else ""
 
 
 def _validar_guiao(dados):

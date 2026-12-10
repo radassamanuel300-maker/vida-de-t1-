@@ -34,8 +34,8 @@ def verificar_codigo(guiao):
     n = texto.contar_palavras(linhas)
     if len(linhas) != 4:
         motivos.append("guião deve ter quatro blocos de fala")
-    if not 95 <= n <= 165:
-        motivos.append(f"guião com {n} palavras (permitido 95 a 165)")
+    if not 115 <= n <= 145:
+        motivos.append(f"guião com {n} palavras (permitido 115 a 145, folga 95 a 165)")
     for indice, bloco in enumerate(linhas, 1):
         if not 2 <= contar_frases(bloco) <= 4:
             motivos.append(f"bloco {indice} deve ter 2 a 4 frases")

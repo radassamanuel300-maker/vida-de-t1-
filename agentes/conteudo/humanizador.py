@@ -20,8 +20,8 @@ def _validar_resposta(bruto, guiao):
     erros = []
     if len(linhas) != 4:
         erros.append(f"foram devolvidos {len(linhas)} blocos; sao necessarios quatro")
-    if not 95 <= palavras <= 165:
-        erros.append(f"foram devolvidas {palavras} palavras; permitido 95 a 165")
+    if not 115 <= palavras <= 145:
+        erros.append(f"foram devolvidas {palavras} palavras; permitido 115 a 145 (folga para 95 a 165)")
     for indice, linha in enumerate(linhas, 1):
         frases = contar_frases(linha)
         if not 2 <= frases <= 4:
