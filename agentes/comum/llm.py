@@ -129,22 +129,39 @@ def _pedir(metodo, url, chave, corpo=None, timeout=45):
         return json.loads(r.read().decode("utf-8"))
 
 
-def _pedir_com_retry(nome, modelo, url, chave, corpo):
+def _pedir_com_retry(nome, modelo, url, chave, corpo, modelos_404=None):
+    """Faz chamada HTTP com retry.
+    - Para Gemini: apenas 2 retries de 2s/4s para HTTP 429/503.
+    - HTTP 404: NUNCA retry; adiciona modelo a lista de desativacao temporaria.
+    - Outros erros: raise imediatamente.
+    - modelos_404: set() compartilhado para rastrear modelos que ja retornaram 404 nesta execucao."""
+    modelos_404 = modelos_404 or set()
     espera_retries = (2, 4)
     retry = 0
     while True:
         try:
             return _pedir("POST", url, chave, corpo, timeout=45)
         except urllib.error.HTTPError as erro:
-            if nome != "gemini" or erro.code not in (429, 503) or retry >= len(espera_retries):
-                raise
-            espera = espera_retries[retry]
-            retry += 1
-            _LOGGER.warning(
-                "Gemini/%s respondeu HTTP %s; nova tentativa %s/2 em %ss",
-                modelo, erro.code, retry, espera,
-            )
-            time.sleep(espera)
+            # HTTP 404: desativa modelo imediatamente, nao tenta retry
+            if erro.code == 404:
+                LOGGER.warning(
+                    "Gemini/%s respondeu HTTP 404 (modelo nao disponivel ou desconhecido); modelo desativado para esta executacao.",
+                    modelo,
+                )
+                modelos_404.add(modelo)
+                raise  # raise para que o loop do resposta_modelo pule este modelo
+            # Para Gemini: retries apenas para 429/503, maximo 2 tentativas
+            if nome == "gemini" and erro.code in (429, 503) and retry < len(espera_retries):
+                espera = espera_retries[retry]
+                retry += 1
+                _LOGGER.warning(
+                    "Gemini/%s respondeu HTTP %s; nova tentativa %s/2 em %ss",
+                    modelo, erro.code, retry, espera,
+                )
+                time.sleep(espera)
+                continue
+            # Qualquer outro erro: raise immediately
+            raise
 
 
 def _resposta_modelo(mensagens, temperatura, max_tokens, config, ferramentas=None):
