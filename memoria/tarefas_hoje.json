@@ -1,12 +1,12 @@
 {
   "pilar": "dicas",
-  "formato": "comparação de custos",
-  "ideia": "",
+  "formato": "mini história do Mikey",
+  "ideia": "Os erros mais comuns de quem monta o primeiro T1 em Portugal e acha que precisa de comprar tudo no primeiro dia.",
   "produto_id": null,
   "com_afiliado": false,
   "hora_publicacao": "18:00",
-  "nota": "decisão de reserva (modelo indisponível)",
+  "nota": "Aborda erros de montagem do T1 com foco em empatia e sem inventar preços.",
   "data": "2026-12-10",
-  "modelo": "reserva",
-  "origem": "reserva"
+  "modelo": "gemini/gemini-3.5-flash-lite",
+  "origem": "modelo"
 }

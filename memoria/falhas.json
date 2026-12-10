@@ -1,5 +1,5 @@
 {
-  "consecutivas": 3,
+  "consecutivas": 0,
   "ultima": "2026-12-10",
-  "motivo": "'utf-8' codec can't decode byte 0xe7 in position 4910: invalid continuation byte"
+  "motivo": ""
 }

@@ -3,4 +3,4 @@
 | 2026-12-07 | openrouter/openrouter/free | achados | achado do dia | 1005008489710437 | sim |
 | 2026-12-08 | reserva | achados | pergunta e resposta | - | nao |
 | 2026-12-09 | reserva | casa pequena | achado do dia | - | nao |
-| 2026-12-10 | reserva | dicas | comparação de custos | - | nao |
+| 2026-12-10 | gemini/gemini-3.5-flash-lite | dicas | mini história do Mikey | - | nao |
