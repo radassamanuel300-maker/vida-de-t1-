@@ -8,7 +8,7 @@ from tools.conformidade import contar_frases, tem_numero_ou_medida, validar_cont
 
 SISTEMA_PADRAO = "Voce e Conformidade de Vida de T1. Revise fatos em portugues brasileiro natural, para brasileiros que moram em Portugal."
 PROIBIDO = [
-    (r"\u20ac|R\$|\$|\beuros?\b|\beur\b", "valor monetario"),
+    (r"\u20ac|R\s?\$|\$|\beuros?\b|\beur\b|\breais?\b", "valor monetario"),
     (r"\d+\s?%|\bpor ?cento\b", "percentagem"),
     (r"\bdescont\w*|\bpromo\w*|\boferta\b|\bsaldos?\b", "desconto ou promoção"),
     (r"\b(eu |já )?(testei|comprei|experimentei|usei)\b", "afirma ter testado ou comprado"),
@@ -40,7 +40,7 @@ def verificar_codigo(guiao):
         if not 2 <= contar_frases(bloco) <= 4:
             motivos.append(f"bloco {indice} deve ter 2 a 4 frases")
     if tem_numero_ou_medida(todo):
-        motivos.append("guião contém número ou medida por extenso")
+        motivos.append("guião contém valor monetário, percentual ou medida sem fonte")
     return motivos
 
 

@@ -30,7 +30,7 @@ def _validar_resposta(bruto):
         str(dados.get("legenda") or ""),
     ])
     if tem_numero_ou_medida(verificacao):
-        erros.append("ha numeros, precos, metricas ou medidas sem fonte")
+        erros.append("ha precos, moedas, percentagens ou medidas fisicas sem fonte")
     if erros:
         raise ValueError("; ".join(erros))
     hashtags = dados.get("hashtags", [])
@@ -54,21 +54,30 @@ def gerar(tarefa, produto, feedback=None):
         "produto": produto,
         "corrigir_estes_problemas": feedback or [],
     }
+    decisao_tematica = " ".join(str(tarefa.get(chave) or "") for chave in ("pilar", "formato", "ideia", "nota")).casefold()
+    tema_custos = any(chave in decisao_tematica for chave in ("custo", "comparacao", "comparação", "despesa"))
     pedido_base = (
-        "Escreva um roteiro em portugues brasileiro natural para brasileiros que moram em Portugal, com 95 a 165 palavras. "
+        "Escreva um roteiro em portugues brasileiro natural para brasileiros que moram em Portugal. Mire 115 a 145 palavras; o limite valido absoluto e 95 a 165 palavras. "
         "Use exatamente quatro blocos: Hook, Desenvolvimento, Ponte Comercial para a loja de essenciais em Portugal, Fecho/CTA para a tela preta. "
-        "Cada bloco deve ter duas a quatro frases naturais, equilibradas para dois visuais de 5 a 7 segundos. "
+        "Cada bloco deve ter duas ou tres frases curtas e naturais. "
         "O Hook pode falar de Portugal vs Brasil ou imigracao com respeito, sem generalizacoes. O Desenvolvimento traz valor pratico verificavel; "
         "a Ponte Comercial e natural, transparente e sem pressao; o Fecho prepara o cartao final. "
-        "Contagens simples ligadas ao tema sao permitidas, por exemplo 2 tipos de imigrantes ou dois erros. "
-        "Nao invente precos, percentuais, estatisticas, metricas, medidas, descontos, resultados ou fatos de produto. "
+        "Nunca escreva euros, reais, valores monetarios, porcentagens ou medidas, mesmo como exemplo. Contagens editoriais simples como T1, 2 tipos, 3 passos e minutos sao permitidas. "
         "Responda apenas JSON com titulo, gancho, linhas (quatro blocos), legenda e hashtags. "
         "Se houver produto, use somente o titulo real recebido do catalogo. Nao diga que alguem testou ou comprou.\n\n"
     )
+    if tema_custos:
+        pedido_base += "Como o pilar e custos/comparacao, compare somente habitos e categorias de despesas, sem qualquer cifra, moeda, porcentagem ou medida; mantenha o alvo de 115 a 145 palavras.\n\n"
     ultimo_erro = ""
     for ajuste in range(3):
         contexto["erro_exato_a_corrigir"] = ultimo_erro
-        pedido = pedido_base + json.dumps(contexto, ensure_ascii=False)
+        ajuste_explicito = (
+            "AUTO-AJUSTE: corrija o erro exato acima. Se excedeu 165 palavras ou incluiu numero proibido, "
+            "enxugue cada bloco para 2-3 frases curtas e remova todo preco, valor monetario, porcentagem e medida. "
+            "Mantenha 115-145 palavras quando possivel.\n\n"
+            if ultimo_erro else ""
+        )
+        pedido = pedido_base + ajuste_explicito + json.dumps(contexto, ensure_ascii=False)
         bruto, modelo = motor.executar_agente(
             "roteirista",
             [

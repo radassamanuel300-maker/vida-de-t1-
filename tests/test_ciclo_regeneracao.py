@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from agentes.conteudo import ciclo
+from tools.conformidade import tem_numero_ou_medida, validar_conteudo
 from tools.video_prep import preparar_storyboard
 from tests.conteudo_ficticio import LINHAS_LONGAS
 
@@ -24,7 +25,7 @@ class CicloRegeneracaoTest(unittest.TestCase):
         }
         self.guiao_valido["storyboard"] = preparar_storyboard(self.guiao_valido)
 
-    def _executar(self, guiao_anterior, forcar=False, revisoes=None, humanizer_fails=False):
+    def _executar(self, guiao_anterior, forcar=False, revisoes=None, humanizer_fails=False, pilar="casa pequena", formato="dicas"):
         revisoes = list(revisoes or [])
         with tempfile.TemporaryDirectory() as nome:
             memoria = Path(nome) / "memoria"
@@ -32,8 +33,8 @@ class CicloRegeneracaoTest(unittest.TestCase):
             guioes.mkdir(parents=True)
             (memoria / "tarefas_hoje.json").write_text(json.dumps({
                 "data": self.dia,
-                "pilar": "casa pequena",
-                "formato": "dicas",
+                "pilar": pilar,
+                "formato": formato,
                 "ideia": "Organizar a sala sem medidas nem quantidades.",
                 "produto_id": None,
                 "com_afiliado": False,
@@ -132,6 +133,43 @@ class CicloRegeneracaoTest(unittest.TestCase):
         self.assertIn("primeiro motivo", chamadas_roteiro[1])
         self.assertIn("segundo motivo", chamadas_roteiro[2])
         self.assertEqual(len(guardado["rondas"]), 3)
+
+    def test_roteiro_de_custos_valido_sem_valores_monetarios(self):
+        """Roteiro de pilar custos/comparacao aprovado sem euros, reais, porcentagens ou medidas."""
+        antigo = {
+            **self.guiao_valido,
+            "estado": "rejeitado",
+            "com_afiliado": False,
+            "pilar": "custos",
+            "formato": "comparação de custos",
+        }
+        revisoes = [
+            (False, ["primeiro motivo"], "conf-1"),
+            (True, [], "conf-2"),
+        ]
+        resultado, chamadas, guardado = self._executar(
+            antigo, revisoes=revisoes, pilar="custos", formato="comparação de custos",
+        )
+        self.assertEqual(resultado, 0)
+        self.assertEqual(guardado["estado"], "aprovado")
+        self.assertEqual(guardado["pilar"], "custos")
+        self.assertEqual(guardado["formato"], "comparação de custos")
+        self.assertTrue(95 <= sum(len(linha.split()) for linha in guardado["linhas"]) <= 165)
+        texto_completo = " ".join([*guardado["linhas"], guardado.get("legenda", "")])
+        # Nenhum valor monetario, moeda, porcentagem ou medida fisica
+        self.assertNotRegex(texto_completo, r"\u20ac|R\s?\$|\$|\beuros?\b|\breais?\b")
+        self.assertNotRegex(texto_completo, r"\d+\s?%")
+        self.assertNotRegex(
+            texto_completo,
+            r"\b\d+(?:[.,]\d+)?\s*(?:cm|mm|km|m|metros|cent[ií]metros|quil[oô]metros|polegadas|litros|ml|kg|quilos|gramas|graus)\b",
+        )
+        self.assertFalse(tem_numero_ou_medida(texto_completo))
+        veredito = validar_conteudo(guardado, False)
+        self.assertTrue(veredito["aprovado"], veredito["motivos"])
+        # Contagens editoriais simples nao sao bloqueadas; dinheiro, percentual e medida sim
+        self.assertFalse(tem_numero_ou_medida("Um T1 arrumado em 3 passos, com 2 tipos de caixas, demora minutos."))
+        self.assertTrue(tem_numero_ou_medida("Isto custa 25 euros e ocupa 2 metros."))
+        self.assertTrue(tem_numero_ou_medida("Desconto de 10%."))
 
     def test_imprime_erro_real_local_e_redige_segredo_em_todas_as_rondas(self):
         with tempfile.TemporaryDirectory() as nome:

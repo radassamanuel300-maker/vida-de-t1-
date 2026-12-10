@@ -16,6 +16,7 @@ Regras:
 import json
 import logging
 import os
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -113,7 +114,7 @@ def _ferramentas_gemini(ferramentas):
     return ferramentas
 
 
-def _pedir(metodo, url, chave, corpo=None, timeout=60):
+def _pedir(metodo, url, chave, corpo=None, timeout=45):
     dados = json.dumps(corpo).encode("utf-8") if corpo is not None else None
     pedido = urllib.request.Request(
         url,
@@ -126,6 +127,24 @@ def _pedir(metodo, url, chave, corpo=None, timeout=60):
     )
     with urllib.request.urlopen(pedido, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
+
+
+def _pedir_com_retry(nome, modelo, url, chave, corpo):
+    espera_retries = (2, 4)
+    retry = 0
+    while True:
+        try:
+            return _pedir("POST", url, chave, corpo, timeout=45)
+        except urllib.error.HTTPError as erro:
+            if nome != "gemini" or erro.code not in (429, 503) or retry >= len(espera_retries):
+                raise
+            espera = espera_retries[retry]
+            retry += 1
+            _LOGGER.warning(
+                "Gemini/%s respondeu HTTP %s; nova tentativa %s/2 em %ss",
+                modelo, erro.code, retry, espera,
+            )
+            time.sleep(espera)
 
 
 def _resposta_modelo(mensagens, temperatura, max_tokens, config, ferramentas=None):
@@ -160,7 +179,9 @@ def _resposta_modelo(mensagens, temperatura, max_tokens, config, ferramentas=Non
                 )
                 corpo["tool_choice"] = "auto"
             try:
-                dados = _pedir("POST", forn["url_base"] + "/chat/completions", chave, corpo)
+                dados = _pedir_com_retry(
+                    nome, modelo, forn["url_base"] + "/chat/completions", chave, corpo
+                )
                 escolha = dados["choices"][0]
                 resposta = escolha["message"]
                 if not isinstance(resposta, dict):

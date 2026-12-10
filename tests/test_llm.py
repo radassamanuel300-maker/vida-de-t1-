@@ -136,6 +136,60 @@ class LlmTest(unittest.TestCase):
         config = llm.carregar_config()
         self.assertEqual(config["ordem"], ["gemini", "openrouter", "nvidia"])
 
+    def test_gemini_503_primeiro_tenta_segundo_gemini(self):
+        """HTTP 503 no primeiro Gemini faz retry (2s, 4s) e cai para o segundo modelo Gemini."""
+        config = {
+            "ordem": ["gemini", "openrouter"],
+            "fornecedores": {
+                "gemini": {
+                    "url_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+                    "chave": "GEMINI_TESTE",
+                    "modelos": ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
+                },
+                "openrouter": {
+                    "url_base": "https://openrouter.ai/api/v1",
+                    "chave": "OPENROUTER_TESTE",
+                    "modelos": ["openrouter/free"],
+                },
+            },
+        }
+        resposta_ok = {"choices": [{"message": {"content": "texto do segundo modelo"}}]}
+        chamadas = []
+
+        def pedir_falso(metodo, url, chave, corpo, **kwargs):
+            chamadas.append((metodo, url, corpo.get("model") if corpo else None))
+            if corpo and corpo.get("model") == "gemini-2.5-flash":
+                raise urllib.error.HTTPError(
+                    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                    503, "high demand", {}, io.BytesIO(b'{"error":"high demand"}'),
+                )
+            return resposta_ok
+
+        esperas = []
+        with patch.dict(os.environ, {"GEMINI_TESTE": "chave-gemini", "OPENROUTER_TESTE": "chave-or"}):
+            with patch.object(llm, "_pedir", side_effect=pedir_falso), patch.object(
+                llm.time, "sleep", side_effect=esperas.append
+            ):
+                with self.assertLogs("agentes.comum.llm", level="WARNING") as logs:
+                    texto, origem = llm.completar(
+                        [{"role": "user", "content": "teste"}], config=config
+                    )
+
+        self.assertEqual(texto, "texto do segundo modelo")
+        self.assertEqual(origem, "gemini/gemini-2.5-flash-lite")
+        # Primeiro modelo: tentativa inicial + 2 retries (2s, 4s); depois o segundo Gemini responde
+        modelos_chamados = [c[2] for c in chamadas]
+        self.assertEqual(
+            modelos_chamados,
+            ["gemini-2.5-flash"] * 3 + ["gemini-2.5-flash-lite"],
+        )
+        self.assertEqual(esperas, [2, 4])
+        # Logs devem avisar sobre retry e nao vazar a chave
+        log_texto = "\n".join(logs.output)
+        self.assertIn("503", log_texto)
+        self.assertNotIn("chave-gemini", log_texto)
+        self.assertNotIn("chave-or", log_texto)
+
     def test_conteudo_em_partes_de_texto_openai_e_normalizado(self):
         config = {
             "ordem": ["fornecedor"],

@@ -4,18 +4,18 @@
     "gemini": {
       "url_base": "https://generativelanguage.googleapis.com/v1beta/openai",
       "chave": "GEMINI_API_KEY",
-      "modelos": ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+      "modelos": ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"]
     },
     "openrouter": {
       "url_base": "https://openrouter.ai/api/v1",
       "chave": "OPENROUTER_API_KEY",
-      "modelos": ["openrouter/free", "nvidia/nemotron-3.5-lightning:free"]
+      "modelos": ["openrouter/free"]
     },
     "nvidia": {
       "url_base": "https://integrate.api.nvidia.com/v1",
       "chave": "NVIDIA_API_KEY",
-      "modelos": ["nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b"]
+      "modelos": ["meta/llama-3.3-70b-instruct", "nvidia/llama-3.1-nemotron-nano-8b-v1"]
     }
   },
-  "nota": "Ordem de fallback: Gemini, OpenRouter e NVIDIA. O router usa pelo menos 2048 max_tokens; respostas vazias ou tool calls incompletas são descartadas para tentar o modelo seguinte."
+  "nota": "Ordem de fallback: Gemini (2 retries de 2s e 4s para HTTP 429/503), OpenRouter free router e NVIDIA; cada chamada tem timeout de 45s. O router usa pelo menos 2048 max_tokens; respostas vazias ou tool calls incompletas são descartadas para tentar o modelo seguinte."
 }

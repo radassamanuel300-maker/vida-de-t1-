@@ -26,10 +26,10 @@ def _validar_resposta(bruto, guiao):
             erros.append(f"bloco {indice} tem {frases} frases; permitido 2 a 4")
     antes = texto.numeros(" ".join(guiao["linhas"]) + " " + guiao["legenda"])
     depois = texto.numeros(" ".join(linhas) + " " + legenda)
-    if antes != depois:
+    if antes != depois and not tem_numero_ou_medida(" ".join(guiao["linhas"]) + " " + guiao["legenda"]):
         erros.append("os numeros originais foram alterados")
     if tem_numero_ou_medida(" ".join([*linhas, legenda])):
-        erros.append("foram introduzidos precos, metricas ou medidas sem fonte")
+        erros.append("foram mantidos precos, moedas, percentagens ou medidas fisicas")
     if erros:
         raise ValueError("; ".join(erros))
     return d, linhas, legenda
@@ -40,17 +40,26 @@ def humanizar(guiao, produto=None):
         voz = (texto.MEM / "voz.md").read_text(encoding="utf-8")[:2000]
     except OSError:
         voz = ""
+    decisao_tematica = " ".join(str(guiao.get(chave) or "") for chave in ("pilar", "formato", "titulo", "gancho")).casefold()
+    tema_custos = any(chave in decisao_tematica for chave in ("custo", "comparacao", "comparação", "despesa"))
     pedido_base = (
-        "Humanize o roteiro em portugues brasileiro natural para brasileiros que moram em Portugal, sem acrescentar fatos. "
+        "Humanize em portugues brasileiro natural para brasileiros que moram em Portugal, sem acrescentar fatos. Mire 115 a 145 palavras; o limite valido absoluto e 95 a 165. "
         "Mantenha exatamente quatro blocos: Hook, Desenvolvimento, Ponte Comercial para a loja de essenciais em Portugal, Fecho/CTA para tela preta. "
-        "Cada bloco deve ter duas a quatro frases naturais, equilibradas para dois visuais de 5 a 7 segundos; total de 95 a 165 palavras. "
-        "Preserve a sequencia e os fatos. Contagens tematicas simples como 2 tipos ou dois erros podem ser mantidas. "
-        "Nao generalize sobre nacionalidades ou imigracao. Nao acrescente precos, percentuais, estatisticas, metricas, medidas, resultados ou fatos de produto. "
+        "Cada bloco deve ter duas ou tres frases curtas e naturais. Preserve a sequencia e os fatos. Contagens T1, 2 tipos, 3 passos e minutos sao permitidas. "
+        "Nunca escreva euros, reais, valores monetarios, porcentagens ou medidas, mesmo como exemplo. Nao generalize sobre nacionalidades ou imigracao. "
         "Se houver produto, preserve somente fatos sustentados pelo titulo real do catalogo. Responda apenas JSON com linhas, legenda e alteracoes.\n\n"
     )
+    if tema_custos:
+        pedido_base += "Como o pilar e custos/comparacao, preserve a comparacao apenas em termos qualitativos, sem cifras, moedas, porcentagens ou medidas; mantenha 115-145 palavras.\n\n"
     ultimo_erro = ""
     for ajuste in range(3):
-        pedido = pedido_base + json.dumps({
+        ajuste_explicito = (
+            "AUTO-AJUSTE: corrija o erro exato acima. Se excedeu 165 palavras ou incluiu numero proibido, "
+            "enxugue cada bloco para 2-3 frases curtas e remova todo preco, valor monetario, porcentagem e medida. "
+            "Mantenha 115-145 palavras quando possivel.\n\n"
+            if ultimo_erro else ""
+        )
+        pedido = pedido_base + ajuste_explicito + json.dumps({
             "voz": voz, "produto_real": produto, "linhas": guiao["linhas"],
             "legenda": guiao["legenda"], "erro_exato_a_corrigir": ultimo_erro,
         }, ensure_ascii=False)

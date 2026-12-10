@@ -3,7 +3,7 @@
 - Fase 1 (estrutura): feita e no GitHub.
 - Fase 2 (conversão de links da AliExpress): funciona de ponta a ponta. Lê título, imagem e comissão, e gera o link de afiliado. A descrição não vem na API e fica `null`. O formato de `site/produtos_entrada.txt` é `link | categoria | quente`.
 - Fase 3 (site): feita. Loja versão 2 no GitHub Pages, em amarelo e branco, com a mascote Mikey, categorias e etiqueta Quente. Endereço: https://radassamanuel300-maker.github.io/vida-de-t1-/ (domínio próprio por decidir).
-- Roteador de modelos (`agentes/comum/llm.py`): escrito e testado sem rede. `memoria/modelos.json` atualizado a 7 de dezembro (Gemini: gemini-3.5-flash-lite e gemini-3.8-flash).
+- Roteador de modelos (`agentes/comum/llm.py`): escrito e testado sem rede. Cascata por timeout de 45s: Gemini (gemini-2.5-flash, gemini-2.5-flash-lite, gemini-3.5-flash-lite; retries 2s/4s em HTTP 429/503), OpenRouter free e NVIDIA rapida (meta/llama-3.3-70b-instruct, nvidia/llama-3.1-nemotron-nano-8b-v1).
 - Teste dos serviços (`scripts/testar_servicos.py`): lê `memoria/modelos.json`, consulta modelos configurados e lista canais Buffer em modo de leitura; workflow passa BUFFER_API_KEY e falha se algum teste falhar. A execução real para validar a nova GEMINI_API_KEY continua pendente.
 - Buffer: chave guardada, por testar. Instagram, TikTok e X por confirmar ligados.
 - Fase 4 (motor, permissões e fluxo de texto): implementada; os cargos de vídeo e publicação usam adaptadores do motor.
@@ -28,6 +28,7 @@
 - 2026-12-09: novo formato de 120-160 palavras em quatro blocos; Pexels video search vertical com crédito na legenda, reserva /v1/search e fundo escuro; render sincronizado a WordBoundary, 24 fps e ecrã preto final. PAUSA e PAUSA_PUBLICACAO mantidas.
 
 - 2026-12-10: convertidos os bytes CP1252 inv?lidos para UTF-8 em tr?s ficheiros de mem?ria; teste novo verifica todos os .md/.json/.py/.txt. Gemini passou para primeiro fornecedor; llm valida tool calls e reporta respostas sem conte?do. 62 testes e compileall passaram. PAUSA_PUBLICACAO continua ativa.
+- 2026-12-10: corrigidos os 3 erros do diario (Gemini 503 sem cascata util, NVIDIA lenta e de timeout, roteiros longos com precos/medidas inventadas). Cascata Gemini 2.5 Flash -> Flash-Lite -> 3.5 Flash-Lite com retries e timeout de 45s, NVIDIA rapida sem o 550B, Roteirista/Humanizador mire 115-145 palavras (limite 95-165) e proibicao de valores monetarios/percentagens/medidas, validador que bloqueia so esses valores. 87 testes e compileall passaram ate esta correcao. PAUSA_PUBLICACAO continua ativa.
 
 - 2026-12-10: diagn?stico de ronda agora imprime etapa, tipo e erro real resumido com Secrets redigidos. JSON tolera prosa e fences Markdown; Gemini recebe tool_choice=auto e as tool calls/argumentos s?o normalizados antes do motor. Teste E2E offline cobre gerar aprovado com quatro blocos, tool call e respostas Markdown.
 

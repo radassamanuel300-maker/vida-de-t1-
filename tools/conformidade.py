@@ -7,8 +7,12 @@ import unicodedata
 AVISO_AFILIADO = "Link de afiliado: podemos receber uma comissão, sem custo extra para ti."
 AVISO_IA = "Conteúdo criado com ajuda de IA."
 _PADROES_BLOQUEADOS = (
-    (re.compile(r"\u20ac|R\$|\$|\beuros?\b|\beur\b", re.IGNORECASE), "valor monetario"),
+    (re.compile(r"\u20ac|R\s?\$|\$|\beuros?\b|\beur\b|\breais?\b", re.IGNORECASE), "valor monetario"),
     (re.compile(r"\d+\s?%|\bpor\s+cento\b", re.IGNORECASE), "percentagem"),
+    (
+        re.compile(r"\b(?:pre[cç]os?|cust(?:a|am|ou|aram)|valor(?:es)?|paguei|pagaram)\s+(?:de\s+)?\d+(?:[.,]\d+)?\b", re.IGNORECASE),
+        "valor monetario sem moeda explicita",
+    ),
     (
         re.compile(
             r"\b(eu\s+)?(testei|comprei|experimentei|usei)\b",
@@ -21,15 +25,7 @@ _PADROES_BLOQUEADOS = (
         re.compile(r"\b(você|vocês|ônibus|celular|geladeira|banheiro)\b", re.IGNORECASE),
         "expressão não adaptada a português de Portugal",
     ),
-    (
-        re.compile(
-            r"\b(regra|truque|método|margem)\s+(?:dos?|de)\s+\d+",
-            re.IGNORECASE,
-        ),
-        "regra ou número sem fonte",
-    ),
 )
-_NUMERO = re.compile(r"\b\d+(?:[.,]\d+)?\b")
 _NUMERO_EXTENSO = (
     r"(?:zero|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|"
     r"onze|doze|treze|catorze|quatorze|quinze|dezasseis|dezesseis|dezessete|"
@@ -39,43 +35,31 @@ _NUMERO_EXTENSO = (
     r"seiscentas|setecentos|setecentas|oitocentos|oitocentas|novecentos|"
     r"novecentas|mil)"
 )
-_NUMERO_POR_EXTENSO = re.compile(
-    r"\b(?:zero|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|"
-    r"doze|treze|catorze|quatorze|quinze|dezasseis|dezesseis|dezessete|"
-    r"dezassete|dezoito|dezanove|dezenove|vinte|trinta|quarenta|cinquenta|"
-    r"sessenta|setenta|oitenta|noventa|cem|cento|duzentos|duzentas|trezentos|"
-    r"trezentas|quatrocentos|quatrocentas|quinhentos|quinhentas|seiscentos|"
-    r"seiscentas|setecentos|setecentas|oitocentos|oitocentas|novecentos|"
-    r"novecentas|mil)\b",
-    re.IGNORECASE,
-)
-_CONTAGEM_SIMPLES = re.compile(
-    r"\b(?:[1-4]|um|uma|dois|duas|tres|quatro)\s+"
-    r"(?:tipos?|erros?|formas?|ideias?|dicas?|passos?|pontos?|motivos?|"
-    r"maneiras?|habitos?|opcoes?|categorias?|exemplos?|coisas?|diferencas?)\b",
-    re.IGNORECASE,
-)
-
 _MEDIDA_EXTENSO = re.compile(
     rf"\b{_NUMERO_EXTENSO}(?:\s+(?:e\s+)?{_NUMERO_EXTENSO}){{0,3}}\s+"
     r"(?:cent[ií]metros?|cm|metros?|m|mil[ií]metros?|mm|quil[oô]metros?|km|"
     r"polegadas?|litros?|mililitros?|ml|quilos?|quilogramas?|gramas?|graus?)\b",
     re.IGNORECASE,
 )
+_MEDIDA_NUMERICA = re.compile(
+    r"\b\d+(?:[.,]\d+)?\s*(?:cm|mm|km|m|metros?|cent[ií]metros?|mil[ií]metros?|"
+    r"quil[oô]metros?|polegadas?|litros?|ml|mililitros?|kg|quilos?|quilogramas?|"
+    r"gramas?|graus?|°\s?[cf])\b",
+    re.IGNORECASE,
+)
 _URL = re.compile(r"https?://\S+", re.IGNORECASE)
 
 
 def tem_numero_ou_medida(texto):
-    """Bloqueia numeros inventados, exceto contagens editoriais simples do tema."""
-    texto = re.sub(r"\bT1\b", " ", str(texto), flags=re.IGNORECASE)
+    """Veta dinheiro, porcentagens e medidas; números editoriais simples são normais."""
+    texto = str(texto)
     sem_acentos = "".join(
         caractere for caractere in unicodedata.normalize("NFKD", texto)
         if not unicodedata.combining(caractere)
     )
-    sem_acentos = _CONTAGEM_SIMPLES.sub(" ", sem_acentos)
     return bool(
-        _NUMERO.search(sem_acentos)
-        or _NUMERO_POR_EXTENSO.search(sem_acentos)
+        any(padrao.search(texto) for padrao, _ in _PADROES_BLOQUEADOS[:3])
+        or _MEDIDA_NUMERICA.search(texto)
         or _MEDIDA_EXTENSO.search(sem_acentos)
     )
 
@@ -104,21 +88,16 @@ def validar_conteudo(conteudo, afiliado=None):
     if not isinstance(conteudo, dict):
         raise TypeError("O conteúdo tem de ser um objeto.")
     texto = _texto_publicavel(conteudo)
-    texto = unicodedata.normalize("NFKD", texto)
-    texto_sem_contagens = _CONTAGEM_SIMPLES.sub(" ", texto)
     motivos = [
         motivo for padrao, motivo in _PADROES_BLOQUEADOS
         if padrao.search(texto)
     ]
-    texto_sem_t1 = re.sub(r"\bT1\b", " ", texto_sem_contagens, flags=re.IGNORECASE)
+    if _MEDIDA_NUMERICA.search(texto):
+        motivos.append("medida sem fonte verificada")
     texto_sem_acentos = "".join(
-        caractere for caractere in unicodedata.normalize("NFKD", texto_sem_t1)
+        caractere for caractere in unicodedata.normalize("NFKD", texto)
         if not unicodedata.combining(caractere)
     )
-    if _NUMERO.search(texto_sem_t1):
-        motivos.append("numero sem fonte verificada")
-    if _NUMERO_POR_EXTENSO.search(texto_sem_acentos):
-        motivos.append("numero por extenso nao permitido")
     if _MEDIDA_EXTENSO.search(texto_sem_acentos):
         motivos.append("medida por extenso sem fonte verificada")
 
