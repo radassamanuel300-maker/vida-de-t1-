@@ -66,7 +66,24 @@ def _escolher_video(video):
         f for f in ficheiros
         if isinstance(f, dict) and f.get("link")
         and int(f.get("height") or 0) > int(f.get("width") or 0)
+        and (
+            "mp4" in str(f.get("file_type") or "").casefold()
+            or urllib.parse.urlparse(str(f.get("link"))).path.casefold().endswith(".mp4")
+        )
     ]
+    hd_leves = [
+        f for f in adequados
+        if 720 <= int(f.get("width") or 0) <= 1080
+        and int(f.get("height") or 0) <= 1920
+    ]
+    if hd_leves:
+        return min(
+            hd_leves,
+            key=lambda f: (
+                int(f.get("file_size") or 0) or float("inf"),
+                abs(int(f.get("width") or 0) - 720),
+            ),
+        )
     suficientemente_grandes = [f for f in adequados if int(f.get("height") or 0) >= 1080]
     return min(suficientemente_grandes, key=lambda f: int(f.get("height") or 0), default=None) or max(
         adequados, key=lambda f: int(f.get("height") or 0), default=None
@@ -100,6 +117,14 @@ def descarregar_clipes(guiao, diretorio=None):
     identificador = _id_guiao(guiao)
     diretorio = Path(diretorio or VIDEO_DIR)
     diretorio.mkdir(parents=True, exist_ok=True)
+    # A cache contém apenas media descartável desta ferramenta; cada run volta a descarregar.
+    for antigo in diretorio.iterdir():
+        if antigo.is_file() and re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}-pexels-[1-4]\.(?:mp4|jpe?g|png)",
+            antigo.name,
+            flags=re.IGNORECASE,
+        ):
+            antigo.unlink()
     chave = os.environ.get("PEXELS_API_KEY", "").strip()
     clips, creditos = [], []
     for indice, batida in enumerate(batidas):

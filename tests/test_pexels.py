@@ -45,11 +45,22 @@ class PexelsTest(unittest.TestCase):
                 video = {
                     "id": 17,
                     "url": "https://www.pexels.com/video/example-17/",
-                    "video_files": [{
-                        "link": "https://videos.pexels.com/example.mp4",
-                        "width": 720,
-                        "height": 1280,
-                    }],
+                    "video_files": [
+                        {
+                            "link": "https://videos.pexels.com/4k.mp4",
+                            "width": 2160,
+                            "height": 3840,
+                            "file_type": "video/mp4",
+                            "file_size": 80_000_000,
+                        },
+                        {
+                            "link": "https://videos.pexels.com/hd-light.mp4",
+                            "width": 720,
+                            "height": 1280,
+                            "file_type": "video/mp4",
+                            "file_size": 4_000_000,
+                        },
+                    ],
                     "user": {"name": "Autora Exemplo", "url": "https://www.pexels.com/@autora/"},
                 }
                 return _Response(json.dumps({"videos": [video]}).encode())
@@ -68,6 +79,8 @@ class PexelsTest(unittest.TestCase):
         self.assertIn("portrait", api_pedido.full_url)
         self.assertEqual(api_pedido.get_header("Authorization"), "secret-mock-value")
         self.assertNotIn("Bearer", api_pedido.get_header("Authorization"))
+        download_requests = [pedido.full_url for pedido in pedidos if "videos.pexels.com" in pedido.full_url]
+        self.assertEqual(download_requests, ["https://videos.pexels.com/hd-light.mp4"] * 4)
         self.assertTrue(all(Path(item["path"]).suffix == ".mp4" for item in resultado["clipes"]))
 
     def test_fallback_v1_search_ou_fundo_escuro_sem_imagens_generativas(self):

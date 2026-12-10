@@ -8,7 +8,6 @@ import re
 import shutil
 import subprocess
 import tempfile
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -124,13 +123,20 @@ def url_video_para_guiao(dados, caminho_guiao):
     return f"{base.rstrip('/')}/videos/{identificador}.mp4"
 
 
-def _remover_mp4_antigos(agora=None):
+def _remover_mp4_antigos(identificador_atual=None):
     VIDEO_DIR.mkdir(parents=True, exist_ok=True)
-    limite = (agora or datetime.now(timezone.utc)) - timedelta(days=3)
     removidos = []
-    for ficheiro in VIDEO_DIR.glob("*.mp4"):
-        modificado = datetime.fromtimestamp(ficheiro.stat().st_mtime, timezone.utc)
-        if modificado < limite:
+    preservar = {
+        f"{identificador_atual}.mp4",
+        f"{identificador_atual}.srt",
+    } if identificador_atual else set()
+    for ficheiro in VIDEO_DIR.iterdir():
+        if not ficheiro.is_file():
+            continue
+        nome = ficheiro.name.casefold()
+        artefacto_video = ficheiro.suffix.casefold() in {".mp4", ".srt"}
+        cena_antiga = re.search(r"-(?:cena|scene)-\d+\.(?:jpg|jpeg|png)$", nome)
+        if (artefacto_video and ficheiro.name not in preservar) or cena_antiga:
             ficheiro.unlink()
             removidos.append(ficheiro.name)
     return removidos
@@ -446,11 +452,11 @@ def _executar_ffmpeg(frames, audio, video, temporario, duracoes=None, legenda=No
     filtros = []
     for indice, duracao in enumerate(duracoes):
         filtros.append(
-            f"[{indice}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+            f"[{indice}:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=1080:1920,"
             f"fps=24,trim=duration={duracao:.4f},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{indice}]"
         )
     card_index = 4
-    filtros.append(f"[{card_index}:v]scale=1080:1920,fps=24,trim=duration={TEMPO_CARTAO_FINAL},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v4]")
+    filtros.append(f"[{card_index}:v]scale=1080:1920:flags=fast_bilinear,fps=24,trim=duration={TEMPO_CARTAO_FINAL},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v4]")
     filtros.append("[v0][v1][v2][v3][v4]concat=n=5:v=1:a=0[vbase]")
     anterior = "vbase"
     if legenda is not None:
@@ -458,8 +464,8 @@ def _executar_ffmpeg(frames, audio, video, temporario, duracoes=None, legenda=No
         filtros.append(f"[{anterior}]subtitles='{srt}':force_style='FontName=Arial,FontSize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=2,Alignment=2,MarginV=340'[vout]")
         anterior = "vout"
     filtros.append(f"[5:a]apad=pad_dur={TEMPO_CARTAO_FINAL},atrim=0:{total:.4f}[aout]")
-    comando += ["-filter_complex", ";".join(filtros), "-map", f"[{anterior}]", "-map", "[aout]",
-                "-t", f"{total:.4f}", "-r", "24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+    comando += ["-filter_complex_threads", "2", "-filter_complex", ";".join(filtros), "-map", f"[{anterior}]", "-map", "[aout]",
+                "-t", f"{total:.4f}", "-r", "24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-threads", "2",
                 "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(video)]
     try:
         subprocess.run(comando, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -540,7 +546,7 @@ def renderizar_video(ficheiro, clipes=None):
     caminho_relativo, caminho_guiao = _normalizar_caminho_guiao(ficheiro)
     dados = json.loads(caminho_guiao.read_text(encoding="utf-8"))
     batidas = _validar_guiao(dados)
-    removidos = _remover_mp4_antigos()
+    removidos = []
     identificador = _id_video(dados, caminho_relativo)
     VIDEO_DIR.mkdir(parents=True, exist_ok=True)
     video, legenda = VIDEO_DIR / f"{identificador}.mp4", VIDEO_DIR / f"{identificador}.srt"
@@ -582,7 +588,7 @@ def renderizar_video(ficheiro, clipes=None):
 
 
     _associar_url(caminho_guiao, dados, url_video)
-    removidos.extend(_remover_mp4_antigos())
+    removidos.extend(_remover_mp4_antigos(identificador))
     return {
         "video": str(video),
         "url_video": url_video,

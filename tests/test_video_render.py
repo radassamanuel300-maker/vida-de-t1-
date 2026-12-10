@@ -68,6 +68,10 @@ class VideoRenderTest(unittest.TestCase):
             recente.write_bytes(b"recent")
             mtime_recente = time.time() - 2 * 24 * 60 * 60
             os.utime(recente, (mtime_recente, mtime_recente))
+            legenda_antiga = video_dir / "recente.srt"
+            legenda_antiga.write_text("old captions", encoding="utf-8")
+            cena_antiga = video_dir / "recente-cena-1.jpg"
+            cena_antiga.write_bytes(b"old scene")
 
             vozes = []
 
@@ -121,7 +125,10 @@ class VideoRenderTest(unittest.TestCase):
             self.assertEqual(depois["creditos_pexels"], [])
             self.assertIn("legenda", depois)
             self.assertFalse(antigo.exists())
-            self.assertTrue(recente.exists())
+            self.assertFalse(recente.exists())
+            self.assertFalse(legenda_antiga.exists())
+            self.assertFalse(cena_antiga.exists())
+            self.assertEqual({path.name for path in video_dir.iterdir()}, {"2026-12-09.mp4", "2026-12-09.srt"})
             filtro = comandos[0][comandos[0].index("-filter_complex") + 1]
             self.assertIn("scale=1080:1920", filtro)
             self.assertIn("concat=n=5", filtro)
@@ -129,6 +136,25 @@ class VideoRenderTest(unittest.TestCase):
             self.assertIn("subtitles=", filtro)
             self.assertIn("-r", comandos[0])
             self.assertIn("24", comandos[0])
+            self.assertEqual(comandos[0][comandos[0].index("-preset") + 1], "veryfast")
+            self.assertEqual(comandos[0][comandos[0].index("-crf") + 1], "24")
+            self.assertEqual(comandos[0][comandos[0].index("-threads") + 1], "2")
+
+    def test_limpeza_mantem_apenas_video_atual_e_apaga_cenas_orfas(self):
+        with tempfile.TemporaryDirectory() as nome:
+            pasta = Path(nome)
+            with patch.object(video_render, "VIDEO_DIR", pasta):
+                for ficheiro in (
+                    "ontem.mp4", "ontem.srt", "hoje.mp4", "hoje.srt",
+                    "ontem-cena-1.jpg", "imagem-manual.png",
+                ):
+                    (pasta / ficheiro).write_bytes(b"asset")
+                removidos = video_render._remover_mp4_antigos("hoje")
+            self.assertEqual(set(removidos), {"ontem.mp4", "ontem.srt", "ontem-cena-1.jpg"})
+            self.assertEqual(
+                {path.name for path in pasta.iterdir()},
+                {"hoje.mp4", "hoje.srt", "imagem-manual.png"},
+            )
 
     def test_guiao_longo_real_desenha_todas_as_cenas_em_1080x1920(self):
         with tempfile.TemporaryDirectory() as nome:
