@@ -29,14 +29,18 @@ class _RespostaHTTP:
 
 
 class FluxoDiarioE2ETest(unittest.TestCase):
-    def _media_mock(self, guiao, diretorio):
+    def _media_mock(self, guiao, diretorio=None, quantidades=None):
+        if diretorio is None:
+            diretorio = guiao.get("_test_video_dir") or tempfile.gettempdir()
+        quantidades = quantidades or (2, 2, 2, 2)
         diretorio = Path(diretorio)
         diretorio.mkdir(parents=True, exist_ok=True)
         visuals = []
-        for index in range(8):
+        for index in range(sum(quantidades)):
             path = diretorio / f"visual-{index}.jpg"
             path.write_bytes(b"mock-image")
-            visuals.append({"path": str(path), "kind": "image", "block": index // 2})
+            block = next(i for i in range(4) if index < sum(quantidades[:i + 1]))
+            visuals.append({"path": str(path), "kind": "image", "block": block})
         return {"clipes": visuals, "visuais": visuals, "creditos": [],
                 "media_real_por_bloco": [2, 2, 2, 2]}
 
@@ -121,6 +125,7 @@ class FluxoDiarioE2ETest(unittest.TestCase):
             data_guiao = {
                 "id": dia,
                 "data": dia,
+                "idioma": "pt-BR",
                 "estado": "aprovado",
                 "com_afiliado": False,
                 "titulo": "Ideias simples para a casa",
@@ -141,12 +146,29 @@ class FluxoDiarioE2ETest(unittest.TestCase):
 
                 async def stream(self):
                     yield {"type": "audio", "data": b"mock-audio"}
-                    for indice, palavra in enumerate(self.texto.split()):
-                        yield {"type": "WordBoundary", "offset": indice * 3_050_000, "duration": 1_500_000, "text": palavra}
+                    palavras = self.texto.split()
+                    cortes = [4.0, 11.0, 17.0, 15.0]
+                    inicio, indice = 0.0, 0
+                    for quantidade, duracao in zip((39, 39, 41, 41), cortes):
+                        for posicao in range(quantidade):
+                            palavra = palavras[indice]
+                            indice += 1
+                            offset = inicio + posicao * duracao / quantidade
+                            extensao = duracao / quantidade
+                            yield {
+                                "type": "WordBoundary",
+                                "offset": round(offset * 10_000_000),
+                                "duration": round(extensao * 10_000_000),
+                                "text": palavra,
+                            }
+                        inicio += duracao
 
             def fake_ffmpeg(comando, **_kwargs):
+                ffmpeg_commands.append(comando)
                 Path(comando[-1]).write_bytes(b"mock-mp4")
                 return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+            ffmpeg_commands = []
 
             with ExitStack() as stack:
                 stack.enter_context(patch.object(ceo, "MEM", memoria))
@@ -169,7 +191,10 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                     if ferramenta == "pexels_descarregar_clipes"
                     else video_render.renderizar_video(args["ficheiro"], args.get("clipes"))
                 )))
-                stack.enter_context(patch.object(pexels, "descarregar_clipes", side_effect=self._media_mock))
+                stack.enter_context(patch.object(
+                    pexels, "descarregar_clipes",
+                    side_effect=lambda guiao, quantidades=None: self._media_mock(guiao, videos, quantidades),
+                ))
                 stack.enter_context(patch.object(video_render, "MEMORIA", memoria))
                 stack.enter_context(patch.object(video_render, "VIDEO_DIR", videos))
                 stack.enter_context(patch.dict(os.environ, {"SITE_BASE_URL": "https://example.github.io/vida-de-t1-"}))
@@ -194,6 +219,9 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                     f"https://example.github.io/vida-de-t1-/videos/{dia}.mp4",
                 )
                 self.assertTrue((videos / f"{dia}.mp4").is_file())
+                filtro = ffmpeg_commands[0][ffmpeg_commands[0].index("-filter_complex") + 1]
+                self.assertEqual(filtro.count("zoompan="), 9)
+                self.assertIn("concat=n=10", filtro)
 
                 self.assertEqual(ceo.main(["--etapa", "publicar"]), 0)
 

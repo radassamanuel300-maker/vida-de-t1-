@@ -49,6 +49,7 @@ class VideoRenderTest(unittest.TestCase):
         guiao = {
             "id": "2026-12-09",
             "data": "2026-12-09",
+            "idioma": "pt-BR",
             "estado": "aprovado",
             "com_afiliado": False,
             "titulo": "Pequenas ideias para o teu T1",
@@ -183,6 +184,7 @@ class VideoRenderTest(unittest.TestCase):
             guiao = {
                 "id": "2026-12-09",
                 "data": "2026-12-09",
+                "idioma": "pt-BR",
                 "estado": "aprovado",
                 "com_afiliado": False,
                 "titulo": "Como criar mais espaço visual numa casa pequena",
@@ -213,8 +215,9 @@ class VideoRenderTest(unittest.TestCase):
                 self.assertEqual(len(image_inputs), 9)
                 self.assertEqual(len(set(image_inputs)), 9)
                 filtro = comando[comando.index("-filter_complex") + 1]
-                self.assertIn("concat=n=9", filtro)
-                self.assertEqual(filtro.count("zoompan="), 8)
+                count = len(visuais)
+                self.assertIn(f"concat=n={count + 1}", filtro)
+                self.assertEqual(filtro.count("zoompan="), count)
                 self.assertIn("trim=duration=", filtro)
                 self.assertIn("subtitles=", filtro)
                 for frame in image_inputs:
@@ -295,7 +298,7 @@ class VideoRenderTest(unittest.TestCase):
 
             args = renderizar.call_args.args
             self.assertEqual(args[0], f"guioes/{dia}.json")
-            self.assertEqual(len(args[1]), 8)
+            self.assertEqual(len(args), 1)
 
     def test_legendas_tem_tres_a_cinco_palavras_e_cartao_preto_com_avisos(self):
         from PIL import Image
@@ -339,6 +342,23 @@ class VideoRenderTest(unittest.TestCase):
         self.assertEqual(len(duracoes), 8)
         self.assertAlmostEqual(sum(duracoes), 47.9, places=5)
         self.assertTrue(all(4.5 <= duracao <= 7.5 for duracao in duracoes))
+
+    def test_planeamento_dinamico_aceita_blocos_de_4_11_e_17_segundos(self):
+        linhas = ["a b c d", "e f g h", "i j k l", "m n o p"]
+        duracoes_bloco = [4.0, 11.0, 17.0, 15.0]
+        limites = []
+        inicio = 0.0
+        for linha, duracao in zip(linhas, duracoes_bloco):
+            palavras = linha.split()
+            for indice, palavra in enumerate(palavras):
+                offset = inicio + (indice + 1) * duracao / len(palavras) - 0.01
+                limites.append({"offset": offset, "duration": 0.01, "text": palavra})
+            inicio += duracao
+        duracoes, quantidades = video_render._planejar_visuais(limites, linhas, 47.0)
+        self.assertEqual(quantidades, [1, 2, 3, 3])
+        self.assertEqual(len(duracoes), 9)
+        self.assertAlmostEqual(sum(duracoes), 47.0, places=6)
+        self.assertTrue(all(d > 0 for d in duracoes))
 
     def test_ffprobe_define_a_duracao_do_audio(self):
         with patch.object(video_render.shutil, "which", return_value="ffprobe"), patch.object(

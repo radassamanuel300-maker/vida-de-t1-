@@ -2,6 +2,7 @@
 Le memoria/tarefas_hoje.json (do CEO). Escreve memoria/guioes/AAAA-MM-DD.json.
 Estados: aprovado (pronto para a fase seguinte) ou rejeitado (fica registado em licoes.md)."""
 import os
+import re
 import sys
 
 from agentes.comum import controlo, llm, texto
@@ -37,13 +38,24 @@ def produto_da_tarefa(tarefa):
 def _motivos_revalidacao(guiao, tarefa):
     if not isinstance(guiao, dict) or guiao.get("estado") != "aprovado":
         return ["o guiao anterior nao esta aprovado"]
+    motivos_compatibilidade = []
+    if guiao.get("idioma") != "pt-BR":
+        motivos_compatibilidade.append("o guiao anterior nao esta identificado como portugues brasileiro (pt-BR)")
+    linhas_guiao = guiao.get("linhas")
+    texto_guiao = " ".join(str(linha) for linha in linhas_guiao) if isinstance(linhas_guiao, list) else ""
+    marcadores_pt_pt = re.findall(
+        r"\b(?:subscr(?:eva|e|ever)|morada|ecr[aã]|telem[oó]vel|autocarro|comboio|frigor[ií]fico|c[oó]modos)\b",
+        texto_guiao.casefold(),
+    )
+    if len(set(marcadores_pt_pt)) >= 2:
+        motivos_compatibilidade.append("o guiao anterior contem vocabulario pt-PT incompatível com a voz pt-BR")
     try:
         motivos = conformidade.verificar_codigo(guiao)
         veto = validar_conteudo(guiao, bool(tarefa.get("com_afiliado")))
         motivos.extend(veto["motivos"])
     except (KeyError, TypeError, ValueError) as exc:
         return [f"nao foi possivel revalidar o guiao anterior: {type(exc).__name__}"]
-    return list(dict.fromkeys(motivos))
+    return list(dict.fromkeys(motivos_compatibilidade + motivos))
 
 
 def main(forcar=False):
@@ -127,6 +139,7 @@ def main(forcar=False):
         "storyboard": storyboard,
         "modelos": {"roteirista": m_rot, "humanizador": m_hum, "conformidade": m_conf},
         "alteracoes_humanizador": alteracoes, "avisos_adicionados": avisos, "rondas": historico,
+        "idioma": "pt-BR",
     })
     if not aprovado:
         with open(MEM / "licoes.md", "a", encoding="utf-8") as ficheiro:

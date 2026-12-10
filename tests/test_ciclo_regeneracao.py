@@ -15,6 +15,7 @@ class CicloRegeneracaoTest(unittest.TestCase):
         self.dia = "2026-12-09"
         self.linhas_validas = LINHAS_LONGAS.copy()
         self.guiao_valido = {
+            "idioma": "pt-BR",
             "titulo": "Ideias simples para a casa",
             "gancho": self.linhas_validas[0],
             "linhas": self.linhas_validas,
@@ -91,6 +92,15 @@ class CicloRegeneracaoTest(unittest.TestCase):
         self.assertEqual(len(guardado["linhas"]), 4)
         self.assertTrue(95 <= sum(len(line.split()) for line in guardado["linhas"]) <= 165)
         self.assertFalse(any("dez centimetros" in line.lower() for line in guardado["linhas"]))
+
+    def test_regenera_guiao_sem_idioma_ptbr_mesmo_se_o_texto_passa(self):
+        antigo = {**self.guiao_valido, "estado": "aprovado", "com_afiliado": False}
+        antigo.pop("idioma")
+        resultado, chamadas, guardado = self._executar(antigo)
+        self.assertEqual(resultado, 0)
+        self.assertEqual(chamadas[0][0], "roteirista")
+        self.assertTrue(any("pt-BR" in motivo for motivo in chamadas[0][1]))
+        self.assertEqual(guardado["idioma"], "pt-BR")
 
     def test_usa_reserva_do_roteirista_se_humanizador_falhar(self):
         antigo = {**self.guiao_valido, "estado": "rejeitado", "com_afiliado": False}

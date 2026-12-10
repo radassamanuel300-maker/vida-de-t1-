@@ -55,6 +55,8 @@ def _normalizar_caminho_guiao(caminho):
 def _validar_guiao(dados):
     if not isinstance(dados, dict) or dados.get("estado") != "aprovado":
         raise PermissionError("O renderizador só aceita guiões aprovados pela Conformidade.")
+    if dados.get("idioma") != "pt-BR":
+        raise ValueError("O guiao precisa ser identificado como pt-BR; regenere-o pelo ciclo de conteudo.")
     storyboard = dados.get("storyboard")
     batidas = storyboard.get("batidas") if isinstance(storyboard, dict) else None
     if (
@@ -449,7 +451,7 @@ def _duracao_ffprobe(caminho):
     resultado = subprocess.run(
         [executavel, "-v", "error", "-show_entries", "format=duration", "-of",
          "default=noprint_wrappers=1:nokey=1", str(caminho)],
-        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30,
     )
     try:
         duracao = float((resultado.stdout or "").strip())
@@ -465,8 +467,8 @@ def _executar_ffmpeg(frames, audio, video, temporario, duracoes=None, legenda=No
     if not executavel:
         raise RuntimeError("ffmpeg executable was not found on PATH.")
     duracoes = [float(x) for x in (duracoes or ())]
-    if len(frames) != 8 or len(duracoes) != 8 or any(d <= 0 for d in duracoes):
-        raise ValueError("O render exige oito visuais unicos e duracoes positivas sincronizadas ao audio.")
+    if not 4 <= len(frames) <= 16 or len(duracoes) != len(frames) or any(d <= 0 for d in duracoes):
+        raise ValueError("O render exige de 1 a 4 visuais unicos por bloco e duracoes sincronizadas ao audio.")
     card_path = Path(ecra_final or (Path(temporario) / "ecra-preto-final.jpg"))
     if not card_path.exists():
         _criar_ecra_final(card_path, False)
@@ -476,7 +478,7 @@ def _executar_ffmpeg(frames, audio, video, temporario, duracoes=None, legenda=No
     extensoes_imagem = {".jpg", ".jpeg", ".png", ".ppm"}
     for frame, duracao in zip(frames, duracoes):
         if Path(frame).suffix.lower() in extensoes_imagem:
-            comando += ["-loop", "1", "-framerate", "24", "-t", f"{duracao:.3f}", "-i", str(frame)]
+            comando += ["-loop", "1", "-framerate", "24", "-t", f"{duracao + 0.1:.4f}", "-i", str(frame)]
         else:
             comando += ["-stream_loop", "-1", "-i", str(frame)]
     comando += ["-loop", "1", "-framerate", "24", "-t", f"{TEMPO_CARTAO_FINAL:.3f}", "-i", str(card_path), "-i", str(audio)]
@@ -484,25 +486,27 @@ def _executar_ffmpeg(frames, audio, video, temporario, duracoes=None, legenda=No
     for indice, (frame, duracao) in enumerate(zip(frames, duracoes)):
         base = f"[{indice}:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=1080:1920,"
         if Path(frame).suffix.lower() in extensoes_imagem:
-            base += "zoompan=z='min(zoom+0.0007,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=24,"
+            base += "zoompan=z='min(1+on*0.00035,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=24,"
         else:
             base += "fps=24,"
         filtros.append(base + f"trim=duration={duracao:.4f},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{indice}]")
-    filtros.append(f"[8:v]scale=1080:1920:flags=fast_bilinear,fps=24,trim=duration={TEMPO_CARTAO_FINAL},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v8]")
-    entradas = "".join(f"[v{i}]" for i in range(8))
-    filtros.append(f"{entradas}[v8]concat=n=9:v=1:a=0[vbase]")
+    card_index = len(frames)
+    audio_index = card_index + 1
+    filtros.append(f"[{card_index}:v]scale=1080:1920:flags=fast_bilinear,fps=24,trim=duration={TEMPO_CARTAO_FINAL},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{card_index}]")
+    entradas = "".join(f"[v{i}]" for i in range(len(frames) + 1))
+    filtros.append(f"{entradas}concat=n={len(frames) + 1}:v=1:a=0[vbase]")
     anterior = "vbase"
     if legenda is not None:
         srt = str(Path(legenda).resolve()).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
         filtros.append(f"[{anterior}]subtitles='{srt}':force_style='FontName=Arial,FontSize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=2,Alignment=2,MarginV=340'[vout]")
         anterior = "vout"
-    filtros.append(f"[9:a]apad=pad_dur={TEMPO_CARTAO_FINAL},atrim=0:{total:.4f}[aout]")
+    filtros.append(f"[{audio_index}:a]apad=pad_dur={TEMPO_CARTAO_FINAL},atrim=0:{total:.6f}[aout]")
     comando += ["-filter_complex_threads", "2", "-filter_complex", ";".join(filtros), "-map", f"[{anterior}]", "-map", "[aout]",
                 "-t", f"{total:.4f}", "-r", "24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-threads", "2",
                 "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(video)]
     try:
-        subprocess.run(comando, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    except subprocess.CalledProcessError as exc:
+        subprocess.run(comando, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=300)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
         if video.exists():
             video.unlink()
         detalhe = (exc.stderr or str(exc))[-1200:]
@@ -566,26 +570,30 @@ def _duracoes_batidas(limites, linhas):
 
 
 
+def _quantidade_cortes(duracao_bloco):
+    import math
+
+    if duracao_bloco <= 7.5:
+        return 1
+    return min(4, max(1, math.ceil(duracao_bloco / 7.0)))
+
+
+def _planejar_visuais(limites, linhas, duracao_audio):
+    blocos = _duracoes_batidas(limites, linhas)
+    blocos[-1] += float(duracao_audio) - sum(blocos)
+    if any(d <= 0 for d in blocos):
+        raise ValueError("Duracao de bloco de fala invalida; nao e possivel sincronizar visuais.")
+    quantidades = [_quantidade_cortes(d) for d in blocos]
+    duracoes = [d / quantidade for d, quantidade in zip(blocos, quantidades) for _ in range(quantidade)]
+    if any(d <= 0 for d in duracoes):
+        raise ValueError("Nao foi possivel dividir o audio em cortes positivos.")
+    # Absorb floating point rounding in the final shot; this must not reject a valid voice.
+    duracoes[-1] += float(duracao_audio) - sum(duracoes)
+    return duracoes, quantidades
+
+
 def _duracoes_visuais(limites, linhas, duracao_audio):
-    saida, cursor, tempo_anterior = [], 0, 0.0
-    for bloco in linhas:
-        palavras = max(1, len(str(bloco).split()))
-        fim_indice = min(len(limites), cursor + palavras)
-        meio_indice = min(fim_indice, cursor + max(1, palavras // 2))
-        if meio_indice <= cursor or fim_indice <= meio_indice:
-            raise ValueError("WordBoundary insuficientes para dois visuais por bloco.")
-        meio = float(limites[meio_indice - 1]["offset"]) + float(limites[meio_indice - 1]["duration"])
-        fim = float(limites[fim_indice - 1]["offset"]) + float(limites[fim_indice - 1]["duration"])
-        if meio <= tempo_anterior or fim <= meio:
-            raise ValueError("WordBoundary fora de ordem temporal ao dividir os visuais.")
-        saida.extend((meio - tempo_anterior, fim - meio))
-        cursor, tempo_anterior = fim_indice, fim
-    if cursor != len(limites):
-        saida[-1] += float(limites[-1]["offset"]) + float(limites[-1]["duration"]) - tempo_anterior
-    saida[-1] += float(duracao_audio) - sum(saida)
-    if any(duracao <= 0 for duracao in saida):
-        raise ValueError("Nao foi possivel dividir o audio em oito visuais positivos.")
-    return saida
+    return _planejar_visuais(limites, linhas, duracao_audio)[0]
 
 def _guardar_assets_no_guiao(caminho, guiao, resultado):
     from tools.pexels import incorporar_resultado
@@ -598,7 +606,7 @@ def _guardar_assets_no_guiao(caminho, guiao, resultado):
 
 
 def renderizar_video(ficheiro, clipes=None):
-    """Gera voz pt-BR, dois visuais por bloco, legendas e cartao final preto."""
+    """Gera voz pt-BR, visuais de duracao dinamica, legendas e cartao final."""
     caminho_relativo, caminho_guiao = _normalizar_caminho_guiao(ficheiro)
     dados = json.loads(caminho_guiao.read_text(encoding="utf-8"))
     _validar_guiao(dados)
@@ -623,21 +631,21 @@ def renderizar_video(ficheiro, clipes=None):
         duracao_audio = _duracao_ffprobe(audio)
         produto = _produto_afiliado(dados)
         _escrever_srt_sincronizado(limites, srt_temporario, produto)
+        duracoes, quantidades = _planejar_visuais(limites, dados["linhas"], duracao_audio)
         assets = clipes
-        if not isinstance(assets, list) or len(assets) != 8 or any(
+        esperado = sum(quantidades)
+        if not isinstance(assets, list) or len(assets) < esperado or any(
             not isinstance(item, dict) or not Path(str(item.get("path") or "")).is_file()
-            for item in assets
+            for item in assets[:esperado]
         ):
             from tools.pexels import descarregar_clipes
-            resultado_media = descarregar_clipes(dados)
+            resultado_media = descarregar_clipes(dados, quantidades=quantidades)
             assets = resultado_media.get("visuais", [])
-            if len(assets) != 8:
-                raise RuntimeError("A cascata de media nao devolveu oito visuais unicos.")
+            if len(assets) != esperado:
+                raise RuntimeError("A cascata de media nao devolveu o numero de visuais calculado para a fala.")
             dados = _guardar_assets_no_guiao(caminho_guiao, dados, resultado_media)
+        assets = assets[:esperado]
         cenas = [Path(item["path"]) for item in assets]
-        duracoes = _duracoes_visuais(limites, dados["linhas"], duracao_audio)
-        if any(not 4.5 <= duracao <= 7.5 for duracao in duracoes):
-            raise RuntimeError("Cada um dos oito visuais precisa durar aproximadamente 5-7 segundos; regenere um roteiro com blocos equilibrados.")
         cartao = temporario / "ecra-preto-final.jpg"
         _criar_ecra_final(cartao, bool(produto), dados.get("creditos_visuais", []))
         _executar_ffmpeg(cenas, audio, video, temporario, duracoes, srt_temporario, cartao)

@@ -1,7 +1,9 @@
 import json
+from io import BytesIO
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 from agentes.comum import permissoes
@@ -29,6 +31,15 @@ def _candidate(identity, query):
         "title": query, "author": "Contributor", "width": 1080, "height": 1920,
         "kind": "image",
     }
+
+
+def _jpeg_bytes():
+    from PIL import Image
+
+    image = Image.new("RGB", (900, 1200), (40, 60, 80))
+    buffer = BytesIO()
+    image.save(buffer, format="JPEG")
+    return buffer.getvalue()
 
 
 class MediaCascadeTest(unittest.TestCase):
@@ -99,13 +110,17 @@ class MediaCascadeTest(unittest.TestCase):
             return [_candidate("item-" + str(len(chamadas)), query)]
 
         def fake_download(request, timeout):
-            return _Response(b"\xff\xd8\xffmock-jpeg-data")
+            return _Response(_jpeg_bytes())
 
         providers = (("Coverr", "unused", coverr), ("Pixabay", "unused", pixabay))
         with tempfile.TemporaryDirectory() as folder, patch.object(
             pexels, "_providers", return_value=providers
         ), patch.object(pexels.urllib.request, "urlopen", side_effect=fake_download):
             result = pexels.descarregar_clipes(self._guiao(), folder)
+            from PIL import Image
+            with Image.open(result["visuais"][0]["path"]) as image:
+                self.assertEqual(image.mode, "RGB")
+                self.assertEqual(image.size, (1080, 1920))
         visuals = result["visuais"]
         self.assertEqual(len(visuals), 8)
         self.assertEqual(len({item["url"] for item in visuals}), 8)
@@ -113,6 +128,28 @@ class MediaCascadeTest(unittest.TestCase):
         self.assertTrue(all(item["provider"] == "Pixabay" for item in visuals))
         self.assertEqual(chamadas[0][0], "Coverr")
         self.assertTrue(all(Path(item["path"]).suffix == ".jpg" for item in visuals))
+
+    def test_http_403_em_candidato_tenta_o_candidato_seguinte(self):
+        requests = []
+
+        def search(query, _key):
+            return [
+                _candidate("bad-" + query.replace(" ", "-"), query),
+                _candidate("good-" + query.replace(" ", "-"), query),
+            ]
+
+        def fake_download(request, timeout):
+            requests.append(request.full_url)
+            if "/bad-" in request.full_url:
+                raise HTTPError(request.full_url, 403, "Forbidden", {}, None)
+            return _Response(_jpeg_bytes())
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+            pexels, "_providers", return_value=(("Coverr", "key", search),)
+        ), patch.object(pexels.urllib.request, "urlopen", side_effect=fake_download):
+            result = pexels.descarregar_clipes(self._guiao(), folder, [1, 1, 1, 1])
+        self.assertEqual(result["media_real_por_bloco"], [1, 1, 1, 1])
+        self.assertTrue(all("good-" in url for url in requests if "/bad-" not in url))
 
     def test_fundo_escuro_reserva_quarto_bloco_mas_primeiros_tres_precisam_media_real(self):
         def search(query, _key):
@@ -124,7 +161,7 @@ class MediaCascadeTest(unittest.TestCase):
             return []
 
         def fake_download(request, timeout):
-            return _Response(b"\xff\xd8\xffmock-jpeg-data")
+            return _Response(_jpeg_bytes())
 
         providers = (("Pixabay", "key", search), ("Openverse", "", fail))
         with tempfile.TemporaryDirectory() as folder, patch.object(
@@ -138,15 +175,26 @@ class MediaCascadeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.object(
             pexels, "_providers", return_value=(("Openverse", "", fail),)
         ):
-            with self.assertRaisesRegex(RuntimeError, "Nenhuma midia real valida.*blocos de fala 1, 2, 3"):
+            with self.assertRaisesRegex(RuntimeError, "Nenhuma midia real valida em qualquer bloco"):
                 pexels.descarregar_clipes(self._guiao(), folder)
+
+        def fourth_block_only(query, _key):
+            if query in {"Lisbon street", "cozy apartment"}:
+                return [_candidate("fourth-" + query.replace(" ", "-"), query)]
+            return []
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+            pexels, "_providers", return_value=(("Pixabay", "key", fourth_block_only),)
+        ), patch.object(pexels.urllib.request, "urlopen", side_effect=fake_download):
+            result = pexels.descarregar_clipes(self._guiao(), folder)
+            self.assertEqual(result["media_real_por_bloco"], [0, 0, 0, 2])
 
     def test_cache_da_mesma_data_e_apagada_antes_de_nova_busca(self):
         def search(query, _key):
             return [_candidate("fresh-" + query.replace(" ", "-"), query)]
 
         def fake_download(request, timeout):
-            return _Response(b"\xff\xd8\xffmock-jpeg-data")
+            return _Response(_jpeg_bytes())
 
         providers = (("Pixabay", "key", search),)
         with tempfile.TemporaryDirectory() as folder, patch.object(

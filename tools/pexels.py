@@ -3,6 +3,8 @@
 import json
 import os
 import re
+import shutil
+import subprocess
 import tempfile
 import urllib.parse
 import urllib.request
@@ -70,6 +72,41 @@ def _download(url, destino, max_bytes=80_000_000):
         raise ValueError("O ficheiro descarregado nao e MP4, WebM, JPG ou PNG valido.")
     destino = Path(destino).with_suffix(ext)
     destino.write_bytes(data)
+    if kind == "image":
+        try:
+            from PIL import Image, ImageOps
+
+            with Image.open(destino) as original:
+                original.load()
+                rgb = original.convert("RGB")
+                normalized = ImageOps.fit(rgb, (1080, 1920), method=Image.Resampling.LANCZOS)
+                normalized_path = destino.with_suffix(".jpg")
+                normalized.save(normalized_path, format="JPEG", quality=88, optimize=True)
+            if normalized_path != destino:
+                destino.unlink(missing_ok=True)
+            destino = normalized_path
+        except Exception as exc:
+            destino.unlink(missing_ok=True)
+            raise ValueError("A imagem nao pode ser normalizada para RGB 1080x1920.") from exc
+    else:
+        ffprobe = shutil.which("ffprobe")
+        if ffprobe:
+            try:
+                probe = subprocess.run(
+                    [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries",
+                     "stream=codec_name,width,height", "-of", "json", str(destino)],
+                    check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    text=True, timeout=20,
+                )
+                streams = json.loads(probe.stdout or "{}").get("streams", [])
+                if not streams or int(streams[0].get("width") or 0) < 1 or int(streams[0].get("height") or 0) < 1:
+                    raise ValueError("Video stream ausente ou sem dimensoes.")
+            except (OSError, subprocess.SubprocessError) as exc:
+                destino.unlink(missing_ok=True)
+                raise ValueError("O video transferido nao e descodificavel pelo ffprobe.") from exc
+            except (TypeError, ValueError) as exc:
+                destino.unlink(missing_ok=True)
+                raise ValueError("O video transferido nao tem um stream visual valido.") from exc
     return destino, kind
 
 
@@ -262,13 +299,16 @@ def _dark_ppm(path, index):
     return str(path)
 
 
-def descarregar_clipes(guiao, diretorio=None):
-    """Obtains eight unique visuals with provider cascade and checks coverage."""
+def descarregar_clipes(guiao, diretorio=None, quantidades=None):
+    """Obtains unique visuals for each block through the free provider cascade."""
     if not isinstance(guiao, dict) or not isinstance(guiao.get("storyboard"), dict):
         raise ValueError("O guiao precisa de storyboard aprovado.")
     batidas = guiao["storyboard"].get("batidas")
     if not isinstance(batidas, list) or len(batidas) != 4:
         raise ValueError("O storyboard precisa de quatro blocos.")
+    quantidades = list(quantidades or (2, 2, 2, 2))
+    if len(quantidades) != 4 or any(not 1 <= int(q) <= 4 for q in quantidades):
+        raise ValueError("Cada um dos quatro blocos precisa de 1 a 4 visuais.")
     identificador = _safe_id(guiao)
     destino_dir = Path(diretorio or VIDEO_DIR)
     destino_dir.mkdir(parents=True, exist_ok=True)
@@ -282,16 +322,20 @@ def descarregar_clipes(guiao, diretorio=None):
     visuals, credits = [], []
     real_per_block = [0, 0, 0, 0]
     errors = []
+    candidate_cache = {}
     for block_index, queries in enumerate(QUERIES):
-        for shot_index in range(2):
-            query = queries[shot_index]
+        for shot_index in range(quantidades[block_index]):
+            query = queries[shot_index % len(queries)]
             chosen = None
             for name, key, search in providers:
-                try:
-                    candidates = search(query, key) if key else search(query)
-                except Exception as exc:  # provider failures are isolated and never include keys
-                    errors.append(f"{name}: {type(exc).__name__}")
-                    continue
+                cache_key = (name, query)
+                if cache_key not in candidate_cache:
+                    try:
+                        candidate_cache[cache_key] = search(query, key) if key else search(query)
+                    except Exception as exc:  # provider failures are isolated and never include keys
+                        errors.append(f"{name}: {type(exc).__name__}")
+                        candidate_cache[cache_key] = []
+                candidates = candidate_cache[cache_key]
                 for candidate in candidates:
                     identity = candidate["id"]
                     if identity in _USED_MEDIA or candidate["url"] in _USED_MEDIA:
@@ -323,16 +367,14 @@ def descarregar_clipes(guiao, diretorio=None):
             chosen["block"] = block_index
             chosen["shot"] = shot_index
             visuals.append(chosen)
-    empty_blocks = [index + 1 for index, count in enumerate(real_per_block[:3]) if count == 0]
-    if empty_blocks:
+    if not any(real_per_block):
         for item in visuals:
             path = Path(item["path"])
             if path.exists() and path.parent == destino_dir:
                 path.unlink()
         providers_text = ", ".join(name for name, _, _ in providers)
         raise RuntimeError(
-            "Nenhuma midia real valida para os blocos de fala "
-            + ", ".join(map(str, empty_blocks)) + ". Fornecedores tentados: " + providers_text
+            "Nenhuma midia real valida em qualquer bloco de fala. Fornecedores tentados: " + providers_text
         )
     return {"clipes": visuals, "visuais": visuals, "creditos": credits,
             "media_real_por_bloco": real_per_block, "erros_fornecedores": errors}

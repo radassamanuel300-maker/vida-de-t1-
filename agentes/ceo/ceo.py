@@ -238,17 +238,7 @@ def gerar(forcar=False):
     dados = ler_json(ficheiro, {})
     if not isinstance(dados, dict) or dados.get("estado") != "aprovado":
         raise RuntimeError(f"O guião de {dia} não foi aprovado pela Conformidade.")
-    resultado_clipes = motor.executar_ferramenta(
-        "diretor-arte", "pexels_descarregar_clipes", {"guiao": dados}
-    )
-    from tools.pexels import incorporar_resultado
-
-    clipes = resultado_clipes.get("clipes", [])
-    dados = incorporar_resultado(dados, resultado_clipes)
-    dados.pop("clipes_pexels", None)
-    dados.pop("visuais", None)
-    ficheiro.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    resultado_video = editor_video.renderizar(f"guioes/{dia}.json", clipes)
+    resultado_video = editor_video.renderizar(f"guioes/{dia}.json")
     print(f"Vídeo ({dia}): {resultado_video['url_video']}")
     return 0
 
