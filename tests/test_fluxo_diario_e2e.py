@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,7 +11,7 @@ from unittest.mock import patch
 
 from agentes.ceo import ceo
 from agentes.conteudo import gestor_publicacao
-from tools import video_render
+from tools import pexels, video_render
 from tools import buffer
 from tools.video_prep import preparar_storyboard
 from tests.conteudo_ficticio import LINHAS_LONGAS
@@ -28,6 +29,17 @@ class _RespostaHTTP:
 
 
 class FluxoDiarioE2ETest(unittest.TestCase):
+    def _media_mock(self, guiao, diretorio):
+        diretorio = Path(diretorio)
+        diretorio.mkdir(parents=True, exist_ok=True)
+        visuals = []
+        for index in range(8):
+            path = diretorio / f"visual-{index}.jpg"
+            path.write_bytes(b"mock-image")
+            visuals.append({"path": str(path), "kind": "image", "block": index // 2})
+        return {"clipes": visuals, "visuais": visuals, "creditos": [],
+                "media_real_por_bloco": [2, 2, 2, 2]}
+
     def test_pausa_publicacao_no_ceo_termina_sem_verificar_video_ou_buffer(self):
         with tempfile.TemporaryDirectory() as nome:
             memoria = Path(nome)
@@ -136,14 +148,13 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                 Path(comando[-1]).write_bytes(b"mock-mp4")
                 return SimpleNamespace(returncode=0, stdout="", stderr="")
 
-            with patch.object(ceo, "MEM", memoria), patch.object(
-                ceo, "SITE", site
-            ), patch.object(ceo, "_ficheiro_guiao_hoje", return_value=(dia, guiao_path)), patch.object(
-                ceo.controlo, "pausado", return_value=False
-            ), patch.object(ceo.controlo, "registar_sucesso"), patch.object(
-                ceo.motor,
-                "executar_agente",
-                return_value=(json.dumps({
+            with ExitStack() as stack:
+                stack.enter_context(patch.object(ceo, "MEM", memoria))
+                stack.enter_context(patch.object(ceo, "SITE", site))
+                stack.enter_context(patch.object(ceo, "_ficheiro_guiao_hoje", return_value=(dia, guiao_path)))
+                stack.enter_context(patch.object(ceo.controlo, "pausado", return_value=False))
+                stack.enter_context(patch.object(ceo.controlo, "registar_sucesso"))
+                llm = stack.enter_context(patch.object(ceo.motor, "executar_agente", return_value=(json.dumps({
                     "pilar": "dicas",
                     "formato": "lista de 3 dicas",
                     "ideia": "Uma rotina simples para a casa.",
@@ -151,47 +162,30 @@ class FluxoDiarioE2ETest(unittest.TestCase):
                     "com_afiliado": False,
                     "hora_publicacao": "18:00",
                     "nota": "",
-                }), "llm-mock"),
-            ) as llm, patch(
-                "agentes.conteudo.ciclo.main", side_effect=criar_guiao_aprovado
-            ), patch.object(
-                ceo.motor,
-                "executar_ferramenta",
-                side_effect=lambda _cargo, ferramenta, args: (
-                    __import__("tools.pexels", fromlist=["descarregar_clipes"]).descarregar_clipes(args["guiao"], videos)
+                }), "llm-mock")))
+                stack.enter_context(patch("agentes.conteudo.ciclo.main", side_effect=criar_guiao_aprovado))
+                stack.enter_context(patch.object(ceo.motor, "executar_ferramenta", side_effect=lambda _cargo, ferramenta, args: (
+                    self._media_mock(args["guiao"], videos)
                     if ferramenta == "pexels_descarregar_clipes"
                     else video_render.renderizar_video(args["ficheiro"], args.get("clipes"))
-                ),
-            ), patch.object(
-                video_render, "MEMORIA", memoria
-            ), patch.object(
-                video_render, "VIDEO_DIR", videos
-            ), patch.dict(
-                os.environ,
-                {"SITE_BASE_URL": "https://example.github.io/vida-de-t1-"},
-            ), patch.dict(
-                sys.modules,
-                {"edge_tts": SimpleNamespace(Communicate=FakeCommunicate)},
-            ), patch.object(
-                video_render.shutil, "which", return_value="ffmpeg"
-            ), patch.object(
-                video_render.subprocess, "run", side_effect=fake_ffmpeg
-            ), patch.object(
-                ceo.urllib.request, "urlopen", return_value=_RespostaHTTP()
-            ) as head, patch.object(
-                gestor_publicacao,
-                "listar_canais",
-                return_value=[{
+                )))
+                stack.enter_context(patch.object(pexels, "descarregar_clipes", side_effect=self._media_mock))
+                stack.enter_context(patch.object(video_render, "MEMORIA", memoria))
+                stack.enter_context(patch.object(video_render, "VIDEO_DIR", videos))
+                stack.enter_context(patch.dict(os.environ, {"SITE_BASE_URL": "https://example.github.io/vida-de-t1-"}))
+                stack.enter_context(patch.dict(sys.modules, {"edge_tts": SimpleNamespace(Communicate=FakeCommunicate)}))
+                stack.enter_context(patch.object(video_render.shutil, "which", return_value="ffmpeg"))
+                stack.enter_context(patch.object(video_render, "_duracao_ffprobe", return_value=47.0))
+                stack.enter_context(patch.object(video_render.subprocess, "run", side_effect=fake_ffmpeg))
+                head = stack.enter_context(patch.object(ceo.urllib.request, "urlopen", return_value=_RespostaHTTP()))
+                channels = stack.enter_context(patch.object(gestor_publicacao, "listar_canais", return_value=[{
                     "id": "buffer-channel-mock",
                     "rede": "instagram",
                     "desligado": False,
                     "bloqueado": False,
-                }],
-            ) as channels, patch.object(
-                gestor_publicacao,
-                "publicar",
-                return_value={"estado": "PostActionSuccess"},
-            ) as buffer_publish, patch("builtins.print"):
+                }]))
+                buffer_publish = stack.enter_context(patch.object(gestor_publicacao, "publicar", return_value={"estado": "PostActionSuccess"}))
+                stack.enter_context(patch("builtins.print"))
                 self.assertEqual(ceo.main(["--etapa", "gerar"]), 0)
                 llm.assert_called_once()
                 saved = json.loads(guiao_path.read_text(encoding="utf-8"))

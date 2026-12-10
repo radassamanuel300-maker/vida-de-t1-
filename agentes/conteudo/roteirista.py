@@ -4,7 +4,7 @@ import json
 from agentes.comum import motor, texto
 from tools.conformidade import contar_frases, tem_numero_ou_medida
 
-SISTEMA_PADRAO = "És o Roteirista do canal Vida de T1 (vídeo vertical, PT-PT). Escreves guiões úteis sem inventar factos."
+SISTEMA_PADRAO = "Voc\u00ea escreve roteiros em portugu\u00eas brasileiro natural para brasileiros que moram em Portugal, sem inventar fatos."
 
 
 def _validar_resposta(bruto):
@@ -55,14 +55,15 @@ def gerar(tarefa, produto, feedback=None):
         "corrigir_estes_problemas": feedback or [],
     }
     pedido_base = (
-        "Escreve um guiao de 95 a 165 palavras, para cerca de 42 a 58 segundos de fala. "
-        "Usa exatamente quatro blocos em linhas: Hook, Desenvolvimento, Ponte Comercial para a loja de essenciais em Portugal, Fecho/CTA. "
-        "Cada bloco deve ter duas a quatro frases naturais. O bloco um pode abrir com Portugal vs Brasil ou uma experiencia de imigracao, sempre respeitosa e sem generalizacoes. "
-        "O bloco dois entrega valor pratico verificavel; o tres faz a ponte comercial sem pressionar; o quatro fecha e prepara a tela preta. "
-        "Contagens simples ligadas ao tema sao permitidas, como 2 tipos de imigrantes ou dois erros. "
-        "Nao inventes precos, percentagens, estatisticas, metricas, medidas, descontos, resultados ou factos de produto. "
-        "Responde apenas com JSON: titulo, gancho, linhas (lista de quatro blocos), legenda e hashtags. "
-        "Se houver produto, usa somente o titulo real recebido do catalogo. Nao afirmes que testaste ou compraste.\n\n"
+        "Escreva um roteiro em portugues brasileiro natural para brasileiros que moram em Portugal, com 95 a 165 palavras. "
+        "Use exatamente quatro blocos: Hook, Desenvolvimento, Ponte Comercial para a loja de essenciais em Portugal, Fecho/CTA para a tela preta. "
+        "Cada bloco deve ter duas a quatro frases naturais, equilibradas para dois visuais de 5 a 7 segundos. "
+        "O Hook pode falar de Portugal vs Brasil ou imigracao com respeito, sem generalizacoes. O Desenvolvimento traz valor pratico verificavel; "
+        "a Ponte Comercial e natural, transparente e sem pressao; o Fecho prepara o cartao final. "
+        "Contagens simples ligadas ao tema sao permitidas, por exemplo 2 tipos de imigrantes ou dois erros. "
+        "Nao invente precos, percentuais, estatisticas, metricas, medidas, descontos, resultados ou fatos de produto. "
+        "Responda apenas JSON com titulo, gancho, linhas (quatro blocos), legenda e hashtags. "
+        "Se houver produto, use somente o titulo real recebido do catalogo. Nao diga que alguem testou ou comprou.\n\n"
     )
     ultimo_erro = ""
     for ajuste in range(3):

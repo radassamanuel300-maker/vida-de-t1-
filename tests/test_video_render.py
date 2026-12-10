@@ -30,6 +30,21 @@ class FakeHTTPResponse:
 
 
 class VideoRenderTest(unittest.TestCase):
+    def _visuais_mock(self, pasta, criar_imagens=False):
+        pasta = Path(pasta)
+        pasta.mkdir(parents=True, exist_ok=True)
+        visuais = []
+        for indice in range(8):
+            path = pasta / f"visual-{indice + 1}.jpg"
+            if criar_imagens:
+                from PIL import Image
+
+                Image.new("RGB", (1080, 1920), (24 + indice, 28, 32)).save(path, format="JPEG")
+            else:
+                path.write_bytes(b"mock-image")
+            visuais.append({"path": str(path), "kind": "image", "provider": "mock", "block": indice // 2})
+        return visuais
+
     def _guiao(self):
         guiao = {
             "id": "2026-12-09",
@@ -72,6 +87,7 @@ class VideoRenderTest(unittest.TestCase):
             legenda_antiga.write_text("old captions", encoding="utf-8")
             cena_antiga = video_dir / "recente-cena-1.jpg"
             cena_antiga.write_bytes(b"old scene")
+            visuais = self._visuais_mock(raiz / "media")
 
             vozes = []
 
@@ -103,13 +119,15 @@ class VideoRenderTest(unittest.TestCase):
             ), patch.object(
                 video_render.shutil, "which", return_value="ffmpeg"
             ), patch.object(
+                video_render, "_duracao_ffprobe", return_value=47.0
+            ), patch.object(
                 video_render.subprocess, "run", side_effect=executar
             ):
                 antes = json.loads(ficheiro.read_text(encoding="utf-8"))
-                resultado = video_render.renderizar_video("guioes/2026-12-09.json")
+                resultado = video_render.renderizar_video("guioes/2026-12-09.json", visuais)
 
             self.assertTrue(vozes)
-            self.assertTrue(all(voz == "pt-PT-DuarteNeural" for voz in vozes))
+            self.assertTrue(all(voz == "pt-BR-FranciscaNeural" for voz in vozes))
             self.assertTrue(Path(resultado["video"]).is_file())
             self.assertTrue(Path(resultado["legendas"]).is_file())
             self.assertGreaterEqual(resultado["segundos"], 50)
@@ -123,7 +141,7 @@ class VideoRenderTest(unittest.TestCase):
             self.assertEqual(depois["linhas"], antes["linhas"])
             self.assertEqual(depois["url_video"], resultado["url_video"])
             self.assertNotIn("clipes_pexels", depois)
-            self.assertEqual(depois["creditos_pexels"], [])
+            self.assertNotIn("visuais", depois)
             self.assertIn("legenda", depois)
             self.assertFalse(antigo.exists())
             self.assertFalse(recente.exists())
@@ -132,7 +150,8 @@ class VideoRenderTest(unittest.TestCase):
             self.assertEqual({path.name for path in video_dir.iterdir()}, {"2026-12-09.mp4", "2026-12-09.srt"})
             filtro = comandos[0][comandos[0].index("-filter_complex") + 1]
             self.assertIn("scale=1080:1920", filtro)
-            self.assertIn("concat=n=5", filtro)
+            self.assertIn("concat=n=9", filtro)
+            self.assertEqual(filtro.count("zoompan="), 8)
             self.assertIn("trim=duration=", filtro)
             self.assertIn("subtitles=", filtro)
             self.assertIn("-r", comandos[0])
@@ -176,6 +195,7 @@ class VideoRenderTest(unittest.TestCase):
             memoria, ficheiro = self._preparar_memoria(raiz, guiao)
             video_dir = raiz / "site" / "videos"
             video_dir.mkdir(parents=True)
+            visuais = self._visuais_mock(raiz / "media", criar_imagens=True)
 
             class FakeCommunicate:
                 def __init__(self, texto, _voice, **kwargs):
@@ -190,10 +210,11 @@ class VideoRenderTest(unittest.TestCase):
 
             def verificar_frames(comando, **_kwargs):
                 image_inputs = [Path(comando[i + 1]) for i, value in enumerate(comando[:-1]) if value == "-i" and str(comando[i + 1]).endswith(".jpg")]
-                self.assertEqual(len(image_inputs), 5)
-                self.assertEqual(len(set(image_inputs)), 5)
+                self.assertEqual(len(image_inputs), 9)
+                self.assertEqual(len(set(image_inputs)), 9)
                 filtro = comando[comando.index("-filter_complex") + 1]
-                self.assertIn("concat=n=5", filtro)
+                self.assertIn("concat=n=9", filtro)
+                self.assertEqual(filtro.count("zoompan="), 8)
                 self.assertIn("trim=duration=", filtro)
                 self.assertIn("subtitles=", filtro)
                 for frame in image_inputs:
@@ -212,9 +233,11 @@ class VideoRenderTest(unittest.TestCase):
             ), patch.object(
                 video_render.shutil, "which", return_value="ffmpeg"
             ), patch.object(
+                video_render, "_duracao_ffprobe", return_value=47.0
+            ), patch.object(
                 video_render.subprocess, "run", side_effect=verificar_frames
             ):
-                resultado = video_render.renderizar_video("guioes/2026-12-09.json")
+                resultado = video_render.renderizar_video("guioes/2026-12-09.json", visuais)
 
             self.assertTrue(Path(resultado["video"]).is_file())
             salvo = json.loads(ficheiro.read_text(encoding="utf-8"))
@@ -258,9 +281,8 @@ class VideoRenderTest(unittest.TestCase):
             ), patch.object(
                 ceo.motor,
                 "executar_ferramenta",
-                side_effect=lambda _cargo, _ferramenta, args: __import__(
-                    "tools.pexels", fromlist=["descarregar_clipes"]
-                ).descarregar_clipes(args["guiao"], videos),
+                return_value={"clipes": self._visuais_mock(raiz / "media"),
+                              "visuais": self._visuais_mock(raiz / "media"), "creditos": []},
             ), patch(
                 "agentes.conteudo.ciclo.main", return_value=0
             ), patch(
@@ -273,7 +295,7 @@ class VideoRenderTest(unittest.TestCase):
 
             args = renderizar.call_args.args
             self.assertEqual(args[0], f"guioes/{dia}.json")
-            self.assertEqual(len(args[1]), 4)
+            self.assertEqual(len(args[1]), 8)
 
     def test_legendas_tem_tres_a_cinco_palavras_e_cartao_preto_com_avisos(self):
         from PIL import Image
@@ -306,6 +328,24 @@ class VideoRenderTest(unittest.TestCase):
         self.assertEqual(len(duracoes), 4)
         self.assertAlmostEqual(sum(duracoes), 160 * 0.3 - 0.1, places=5)
         self.assertTrue(all(duracao > 0 for duracao in duracoes))
+
+    def test_oito_visuais_dividem_os_blocos_e_ficam_sincronizados_ao_audio(self):
+        limites = [
+            {"offset": indice * 0.3, "duration": 0.2, "text": "palavra"}
+            for indice in range(160)
+        ]
+        linhas = ["palavra " * 39, "palavra " * 39, "palavra " * 42, "palavra " * 40]
+        duracoes = video_render._duracoes_visuais(limites, linhas, 47.9)
+        self.assertEqual(len(duracoes), 8)
+        self.assertAlmostEqual(sum(duracoes), 47.9, places=5)
+        self.assertTrue(all(4.5 <= duracao <= 7.5 for duracao in duracoes))
+
+    def test_ffprobe_define_a_duracao_do_audio(self):
+        with patch.object(video_render.shutil, "which", return_value="ffprobe"), patch.object(
+            video_render.subprocess, "run", return_value=SimpleNamespace(stdout="48.75")
+        ) as executar:
+            self.assertEqual(video_render._duracao_ffprobe("voz.mp3"), 48.75)
+        self.assertIn("-show_entries", executar.call_args.args[0])
 
     def test_nao_renderiza_guiao_reprovado(self):
         with tempfile.TemporaryDirectory() as nome:

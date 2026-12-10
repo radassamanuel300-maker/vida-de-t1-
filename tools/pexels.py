@@ -1,4 +1,4 @@
-"""Pesquisa e descarrega clips Pexels; reserva local escura quando indisponível."""
+"""Cascata de media gratuita, sem dependencias alem da biblioteca padrao."""
 
 import json
 import os
@@ -8,171 +8,350 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-VIDEO_DIR = Path(tempfile.gettempdir()) / "vida-de-t1-pexels"
-VIDEO_SEARCH = "https://api.pexels.com/v1/videos/search"
-LARGURA, ALTURA = 1080, 1920
+
+VIDEO_DIR = Path(tempfile.gettempdir()) / "vida-de-t1-media"
+USER_AGENT = "VidaDeT1/1.0 (https://github.com/radassamanuel300-maker/vida-de-t1-/)"
+COVERR_API = "https://api.coverr.co/videos"
+PIXABAY_VIDEO_API = "https://pixabay.com/api/videos/"
+PIXABAY_IMAGE_API = "https://pixabay.com/api/"
+UNSPLASH_API = "https://api.unsplash.com/search/photos"
+PEXELS_VIDEO_API = "https://api.pexels.com/v1/videos/search"
+PEXELS_IMAGE_API = "https://api.pexels.com/v1/search"
+OPENVERSE_API = "https://api.openverse.org/v1/images/"
+WIKIMEDIA_API = "https://commons.wikimedia.org/w/api.php"
+QUERIES = (
+    ("small apartment", "moving boxes"),
+    ("tiny kitchen", "home cooking"),
+    ("home essentials", "small storage"),
+    ("Lisbon street", "cozy apartment"),
+)
+_IMAGE_SIGNATURES = {"jpg": b"\xff\xd8\xff", "png": b"\x89PNG\r\n\x1a\n"}
+_USED_MEDIA = set()
 
 
-def _id_guiao(guiao):
-    identificador = str(guiao.get("id") or guiao.get("data") or "").strip()
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", identificador):
-        raise ValueError("O guião não tem um identificador seguro para os clips.")
-    return identificador
+def _safe_id(guiao):
+    value = str(guiao.get("id") or guiao.get("data") or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", value):
+        raise ValueError("O guiao nao tem um identificador seguro para media.")
+    return value
 
 
-def _query(batida, indice):
-    """Uma consulta inglesa por bloco; blocos 1-3 t?m temas visuais distintos."""
-    consultas = (
-        "person moving into Lisbon apartment boxes",
-        "small apartment kitchen organizing storage",
-        "home essentials shopping Portugal apartment",
+def _json_request(url, params, headers=None, timeout=25):
+    query = urllib.parse.urlencode(params, doseq=True)
+    separator = "&" if "?" in url else "?"
+    request = urllib.request.Request(
+        url + (separator + query if query else ""),
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json", **(headers or {})},
     )
-    return consultas[min(indice, 2)]
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8"))
 
 
-def _consultas(indice):
-    principal = _query({}, indice)
-    ampla = "lisbon street" if indice == 0 else "cozy apartment"
-    return (principal, ampla) if indice < 3 else ()
-
-def _json_request(url, chave, parametros):
-    pedido = urllib.request.Request(
-        url + "?" + urllib.parse.urlencode(parametros),
-        headers={"Authorization": chave, "Accept": "application/json"},
-    )
-    with urllib.request.urlopen(pedido, timeout=30) as resposta:
-        return json.loads(resposta.read().decode("utf-8"))
-
-
-def _bytes(url):
+def _download(url, destino, max_bytes=80_000_000):
     parsed = urllib.parse.urlparse(str(url))
     if parsed.scheme != "https" or not parsed.netloc:
-        raise ValueError("Pexels devolveu um URL de media inválido.")
-    pedido = urllib.request.Request(str(url), headers={"Accept": "video/*,image/*"})
-    with urllib.request.urlopen(pedido, timeout=60) as resposta:
-        dados = resposta.read()
-    if not dados:
-        raise ValueError("Pexels devolveu media vazia.")
-    return dados
+        raise ValueError("O fornecedor devolveu um URL de media invalido.")
+    request = urllib.request.Request(
+        str(url), headers={"User-Agent": USER_AGENT, "Accept": "video/mp4,video/webm,image/jpeg,image/png,*/*"}
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        data = response.read(max_bytes + 1)
+    if not data or len(data) > max_bytes:
+        raise ValueError("Media vazia ou maior do que o limite permitido.")
+    if data.startswith(_IMAGE_SIGNATURES["jpg"]):
+        ext, kind = ".jpg", "image"
+    elif data.startswith(_IMAGE_SIGNATURES["png"]):
+        ext, kind = ".png", "image"
+    elif len(data) > 12 and data[4:8] == b"ftyp":
+        ext, kind = ".mp4", "video"
+    elif data.startswith(b"\x1aE\xdf\xa3"):
+        ext, kind = ".webm", "video"
+    else:
+        raise ValueError("O ficheiro descarregado nao e MP4, WebM, JPG ou PNG valido.")
+    destino = Path(destino).with_suffix(ext)
+    destino.write_bytes(data)
+    return destino, kind
 
 
-def _escolher_video(video):
-    ficheiros = video.get("video_files") or []
-    adequados = [
-        f for f in ficheiros
-        if isinstance(f, dict) and f.get("link")
-        and int(f.get("height") or 0) > int(f.get("width") or 0)
-        and (
-            "mp4" in str(f.get("file_type") or "").casefold()
-            or urllib.parse.urlparse(str(f.get("link"))).path.casefold().endswith(".mp4")
+def _candidate(identity, media_url, source_url, provider, title, author="", width=0, height=0,
+               kind="video", min_resolution=0):
+    if not media_url or not str(media_url).startswith("https://"):
+        return None
+    if kind == "image" and max(int(width or 0), int(height or 0)) < max(540, min_resolution):
+        return None
+    if kind == "video" and (width or height) and max(int(width or 0), int(height or 0)) < max(540, min_resolution):
+        return None
+    return {
+        "id": str(identity or media_url), "url": str(media_url),
+        "source_url": str(source_url or media_url), "provider": provider,
+        "title": str(title or provider), "author": str(author or ""),
+        "width": int(width or 0), "height": int(height or 0), "kind": kind,
+    }
+
+
+def _coverr(query, api_key):
+    payload = _json_request(COVERR_API, {
+        "query": query, "urls": "true", "filter": "is_premium:false", "page_size": 20,
+    }, {"x-api-key": api_key})
+    hits = payload.get("hits", []) if isinstance(payload, dict) else []
+    result = []
+    for item in hits:
+        urls = item.get("urls") or {}
+        result.append(_candidate(
+            item.get("id"), urls.get("mp4_download") or urls.get("mp4"),
+            "https://coverr.co/videos/" + str(item.get("id", "")), "Coverr",
+            item.get("title"), width=item.get("max_width"), height=item.get("max_height"),
+            kind="video",
+        ))
+        if result[-1]:
+            result[-1]["license"] = item.get("license")
+            result[-1]["license_url"] = item.get("license_url")
+            result[-1]["license_version"] = item.get("license_version")
+    return [item for item in result if item]
+
+
+def _pixabay(query, api_key):
+    result = []
+    videos = _json_request(PIXABAY_VIDEO_API, {
+        "key": api_key, "q": query, "per_page": 30, "safesearch": "true",
+    })
+    for item in videos.get("hits", []):
+        renditions = item.get("videos") or {}
+        choices = sorted(renditions.values(), key=lambda x: int(x.get("size") or 10**12))
+        selected = next((v for v in choices if v.get("url") and max(int(v.get("width") or 0), int(v.get("height") or 0)) >= 540), None)
+        if selected:
+            result.append(_candidate(
+                item.get("id"), selected.get("url"), item.get("pageURL"), "Pixabay",
+                item.get("tags"), item.get("user"), selected.get("width"), selected.get("height"), "video",
+            ))
+    images = _json_request(PIXABAY_IMAGE_API, {
+        "key": api_key, "q": query, "image_type": "photo", "orientation": "vertical",
+        "per_page": 30, "safesearch": "true",
+    })
+    for item in images.get("hits", []):
+        result.append(_candidate(
+            item.get("id"), item.get("largeImageURL") or item.get("webformatURL"),
+            item.get("pageURL"), "Pixabay", item.get("tags"), item.get("user"),
+            item.get("imageWidth"), item.get("imageHeight"), "image",
+        ))
+    return [item for item in result if item]
+
+
+def _unsplash(query, api_key):
+    payload = _json_request(UNSPLASH_API, {
+        "query": query, "per_page": 30, "orientation": "portrait", "content_filter": "high",
+    }, {"Authorization": "Client-ID " + api_key})
+    result = []
+    for item in payload.get("results", []):
+        urls = item.get("urls") or {}
+        raw = urls.get("raw") or urls.get("regular") or ""
+        if raw:
+            separator = "&" if "?" in raw else "?"
+            raw += separator + "w=1200&fm=jpg&q=85"
+        links = item.get("links") or {}
+        result.append(_candidate(
+            item.get("id"), raw, item.get("links", {}).get("html"), "Unsplash",
+            item.get("alt_description") or item.get("description"),
+            (item.get("user") or {}).get("name"), item.get("width"), item.get("height"), "image",
+        ))
+        if links.get("download_location"):
+            result[-1]["download_location"] = links["download_location"]
+    return [item for item in result if item]
+
+
+def _pexels(query, api_key):
+    result = []
+    videos = _json_request(PEXELS_VIDEO_API, {
+        "query": query, "orientation": "portrait", "per_page": 30,
+    }, {"Authorization": api_key})
+    for item in videos.get("videos", []):
+        choices = item.get("video_files") or []
+        choices = sorted(choices, key=lambda x: (int(x.get("file_size") or 10**12), abs(int(x.get("width") or 0) - 720)))
+        selected = next((v for v in choices if v.get("link") and 540 <= int(v.get("width") or 0) <= 1080), None)
+        user = item.get("user") or {}
+        if selected:
+            result.append(_candidate(
+                item.get("id"), selected.get("link"), item.get("url"), "Pexels",
+                item.get("url"), user.get("name"), selected.get("width"), selected.get("height"), "video",
+            ))
+    photos = _json_request(PEXELS_IMAGE_API, {
+        "query": query, "orientation": "portrait", "per_page": 30,
+    }, {"Authorization": api_key})
+    for item in photos.get("photos", []):
+        src = item.get("src") or {}
+        result.append(_candidate(
+            item.get("id"), src.get("large2x") or src.get("original"), item.get("url"),
+            "Pexels", item.get("alt"), item.get("photographer"), item.get("width"),
+            item.get("height"), "image",
+        ))
+    return [item for item in result if item]
+
+
+def _openverse(query):
+    payload = _json_request(OPENVERSE_API, {
+        "q": query, "license_type": "commercial", "page_size": 30,
+        "mature": "false",
+    })
+    result = []
+    for item in payload.get("results", []):
+        filetype = str(item.get("filetype") or "").lower().lstrip(".")
+        if filetype not in {"jpg", "jpeg", "png"}:
+            continue
+        candidate = _candidate(
+            item.get("id"), item.get("url"), item.get("foreign_landing_url"),
+            "Openverse", item.get("title"), item.get("creator"), item.get("width"),
+            item.get("height"), "image",
         )
-    ]
-    hd_leves = [
-        f for f in adequados
-        if 540 <= int(f.get("width") or 0) <= 1080
-        and int(f.get("height") or 0) <= 1920
-    ]
-    if hd_leves:
-        return min(
-            hd_leves,
-            key=lambda f: (
-                int(f.get("file_size") or 0) or float("inf"),
-                abs(int(f.get("width") or 0) - 720),
-            ),
-        )
-    suficientemente_grandes = [f for f in adequados if int(f.get("height") or 0) >= 1080]
-    return min(suficientemente_grandes, key=lambda f: int(f.get("height") or 0), default=None) or max(
-        adequados, key=lambda f: int(f.get("height") or 0), default=None
+        if candidate:
+            candidate["license"] = item.get("license")
+            candidate["license_url"] = item.get("license_url")
+            candidate["license_version"] = item.get("license_version")
+            result.append(candidate)
+    return [item for item in result if item]
+
+
+def _wikimedia(query):
+    payload = _json_request(WIKIMEDIA_API, {
+        "action": "query", "generator": "search", "gsrsearch": query,
+        "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo",
+        "iiprop": "url|mime|size", "iiurlwidth": 1200, "format": "json", "formatversion": 2,
+    })
+    pages = ((payload.get("query") or {}).get("pages") or [])
+    result = []
+    for item in pages:
+        title = str(item.get("title") or "")
+        if re.search(r"\b(map|mapa|maps)\b", title, re.IGNORECASE):
+            continue
+        info = next(iter(item.get("imageinfo") or []), {})
+        mime = str(info.get("mime") or "").lower()
+        width, height = int(info.get("width") or 0), int(info.get("height") or 0)
+        if mime not in {"image/jpeg", "image/png", "video/mp4", "video/webm"}:
+            continue
+        if max(width, height) < 720:
+            continue
+        result.append(_candidate(
+            item.get("pageid"), info.get("thumburl") or info.get("url"),
+            "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_")),
+            "Wikimedia Commons", title, "Wikimedia Commons", width, height,
+            "video" if mime.startswith("video/") else "image", min_resolution=720,
+        ))
+    return [item for item in result if item]
+
+
+def _providers():
+    return (
+        ("Coverr", os.environ.get("COVERR_API_KEY", "").strip(), _coverr),
+        ("Pixabay", os.environ.get("PIXABAY_API_KEY", "").strip(), _pixabay),
+        ("Unsplash", os.environ.get("UNSPLASH_ACCESS_KEY", "").strip(), _unsplash),
+        ("Pexels", os.environ.get("PEXELS_API_KEY", "").strip(), _pexels),
+        ("Openverse", "", _openverse),
+        ("Wikimedia Commons", "", _wikimedia),
     )
 
 
-def _escuro(destino, indice):
-    from PIL import Image, ImageDraw
-
-    tons = ((14, 14, 16), (18, 17, 16), (16, 17, 19), (15, 15, 17))
-    imagem = Image.new("RGB", (LARGURA, ALTURA), tons[indice % len(tons)])
-    ImageDraw.Draw(imagem).rectangle((0, ALTURA - 18, LARGURA, ALTURA), fill=(34, 32, 27))
-    imagem.save(destino, format="JPEG", quality=88)
+def _dark_ppm(path, index):
+    """Minimalista e nao-preto: gerado em PPM sem bibliotecas de imagem."""
+    tones = ((18, 19, 23), (22, 20, 18), (17, 21, 22), (23, 21, 17))
+    r, g, b = tones[index % len(tones)]
+    header = f"P6\n1080 1920\n255\n".encode("ascii")
+    row = bytes((r, g, b)) * 1080
+    with Path(path).open("wb") as stream:
+        stream.write(header)
+        for _ in range(1920):
+            stream.write(row)
+    return str(path)
 
 
 def descarregar_clipes(guiao, diretorio=None):
-    """Obtém quatro clips verticais; devolve paths e créditos sem expor a chave."""
+    """Obtains eight unique visuals with provider cascade and checks coverage."""
     if not isinstance(guiao, dict) or not isinstance(guiao.get("storyboard"), dict):
-        raise ValueError("O guião precisa de storyboard aprovado.")
+        raise ValueError("O guiao precisa de storyboard aprovado.")
     batidas = guiao["storyboard"].get("batidas")
     if not isinstance(batidas, list) or len(batidas) != 4:
         raise ValueError("O storyboard precisa de quatro blocos.")
-    identificador = _id_guiao(guiao)
-    diretorio = Path(diretorio or VIDEO_DIR)
-    diretorio.mkdir(parents=True, exist_ok=True)
-    # A cache contém apenas media descartável desta ferramenta; cada run volta a descarregar.
-    for antigo in diretorio.iterdir():
-        if antigo.is_file() and re.fullmatch(
-            r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}-pexels-[1-4]\.(?:mp4|jpe?g|png)",
-            antigo.name,
-            flags=re.IGNORECASE,
-        ):
-            antigo.unlink()
-    chave = os.environ.get("PEXELS_API_KEY", "").strip()
-    clips, creditos = [], []
-    for indice, batida in enumerate(batidas):
-        destino = diretorio / f"{identificador}-pexels-{indice + 1}"
-        if indice >= 3:
-            caminho = destino.with_suffix(".jpg")
-            _escuro(caminho, indice)
-            clips.append({"path": str(caminho), "tipo": "fallback_escuro"})
-            continue
-        try:
-            if not chave:
-                raise RuntimeError("Pexels indisponível.")
-            escolha = None
-            for consulta in _consultas(indice):
+    identificador = _safe_id(guiao)
+    destino_dir = Path(diretorio or VIDEO_DIR)
+    destino_dir.mkdir(parents=True, exist_ok=True)
+    global _USED_MEDIA
+    _USED_MEDIA = set()
+    # Discard only this script's dated cache so a rerun fetches fresh media.
+    for old in destino_dir.glob(f"{identificador}-media-*"):
+        if old.is_file():
+            old.unlink()
+    providers = _providers()
+    visuals, credits = [], []
+    real_per_block = [0, 0, 0, 0]
+    errors = []
+    for block_index, queries in enumerate(QUERIES):
+        for shot_index in range(2):
+            query = queries[shot_index]
+            chosen = None
+            for name, key, search in providers:
                 try:
-                    dados = _json_request(VIDEO_SEARCH, chave, {
-                        "query": consulta, "orientation": "portrait",
-                        "per_page": 10, "locale": "en-US",
-                    })
-                    videos = dados.get("videos") or []
-                    escolha = next(((video, _escolher_video(video)) for video in videos
-                                    if isinstance(video, dict) and _escolher_video(video)), None)
-                    if escolha:
-                        break
-                except Exception:
+                    candidates = search(query, key) if key else search(query)
+                except Exception as exc:  # provider failures are isolated and never include keys
+                    errors.append(f"{name}: {type(exc).__name__}")
                     continue
-            if escolha is None:
-                raise RuntimeError("Pexels sem resultados verticais; usar fundo escuro.")
-            video, ficheiro = escolha
-            caminho = destino.with_suffix(".mp4")
-            caminho.write_bytes(_bytes(ficheiro["link"]))
-            autor_obj = video.get("user") if isinstance(video.get("user"), dict) else {}
-            credito = {
-                "autor": str(autor_obj.get("name") or "Criador Pexels"),
-                "url": str(autor_obj.get("url") or video.get("url") or "https://www.pexels.com/videos/"),
-                "tipo": "vídeo",
-            }
-            clips.append({"path": str(caminho), "tipo": "video"})
-            creditos.append(credito)
-        except Exception:
-            caminho = destino.with_suffix(".jpg")
-            _escuro(caminho, indice)
-            clips.append({"path": str(caminho), "tipo": "fallback_escuro"})
-    return {"clipes": clips, "creditos": creditos}
+                for candidate in candidates:
+                    identity = candidate["id"]
+                    if identity in _USED_MEDIA or candidate["url"] in _USED_MEDIA:
+                        continue
+                    path = destino_dir / f"{identificador}-media-{block_index + 1}-{shot_index + 1}"
+                    try:
+                        if name == "Unsplash" and candidate.get("download_location"):
+                            _json_request(candidate["download_location"], {},
+                                          {"Authorization": "Client-ID " + key})
+                        saved, kind = _download(candidate["url"], path)
+                    except Exception as exc:
+                        errors.append(f"{name} media: {type(exc).__name__}")
+                        continue
+                    candidate.update({"path": str(saved), "kind": kind, "query": query})
+                    chosen = candidate
+                    _USED_MEDIA.update((identity, candidate["url"]))
+                    real_per_block[block_index] += 1
+                    credits.append({
+                        "provider": name, "author": candidate["author"],
+                        "title": candidate["title"], "url": candidate["source_url"],
+                    })
+                    break
+                if chosen:
+                    break
+            if chosen is None:
+                placeholder = destino_dir / f"{identificador}-media-{block_index + 1}-{shot_index + 1}.ppm"
+                chosen = {"path": _dark_ppm(placeholder, block_index), "kind": "fallback_dark",
+                          "provider": "local", "author": "", "url": "", "title": "fundo escuro", "query": query}
+            chosen["block"] = block_index
+            chosen["shot"] = shot_index
+            visuals.append(chosen)
+    empty_blocks = [index + 1 for index, count in enumerate(real_per_block[:3]) if count == 0]
+    if empty_blocks:
+        for item in visuals:
+            path = Path(item["path"])
+            if path.exists() and path.parent == destino_dir:
+                path.unlink()
+        providers_text = ", ".join(name for name, _, _ in providers)
+        raise RuntimeError(
+            "Nenhuma midia real valida para os blocos de fala "
+            + ", ".join(map(str, empty_blocks)) + ". Fornecedores tentados: " + providers_text
+        )
+    return {"clipes": visuals, "visuais": visuals, "creditos": credits,
+            "media_real_por_bloco": real_per_block, "erros_fornecedores": errors}
 
 
 def incorporar_resultado(guiao, resultado):
-    atualizado = dict(guiao)
-    atualizado["clipes_pexels"] = resultado.get("clipes", [])
-    creditos = resultado.get("creditos", [])
-    atualizado["creditos_pexels"] = creditos
-    legenda = str(atualizado.get("legenda") or "")
-    legenda = re.sub(
-        r"(?im)^\s*Conteúdo audiovisual fornecido por Pexels[^\n]*(?:\n|$)",
-        "",
-        legenda,
-    ).strip()
-    if creditos:
-        autores = list(dict.fromkeys(str(item.get("autor") or "Criador Pexels") for item in creditos))
-        linha = "Conteúdo audiovisual fornecido por Pexels (https://www.pexels.com/). Créditos: " + ", ".join(autores) + "."
-        legenda = (legenda + "\n\n" + linha).strip()
-    atualizado["legenda"] = legenda
-    return atualizado
+    updated = dict(guiao)
+    visuals = resultado.get("visuais", resultado.get("clipes", []))
+    updated["visuais"] = visuals
+    credits = resultado.get("creditos", [])
+    updated["creditos_visuais"] = credits
+    captions = str(updated.get("legenda") or "")
+    captions = re.sub(r"(?im)^\s*Conteudo audiovisual fornecido por .*?(?:\n|$)", "", captions).strip()
+    if credits:
+        names = list(dict.fromkeys(
+            (str(c.get("provider") or "Media") + (" / " + str(c.get("author")) if c.get("author") else ""))
+            for c in credits
+        ))
+        attribution = "Creditos visuais: " + "; ".join(names[:8]) + "."
+        captions = (captions + "\n\n" + attribution).strip()
+    updated["legenda"] = captions
+    return updated

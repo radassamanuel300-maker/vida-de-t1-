@@ -6,7 +6,7 @@ import re
 from agentes.comum import motor, texto
 from tools.conformidade import contar_frases, tem_numero_ou_medida, validar_conteudo
 
-SISTEMA_PADRAO = "És o agente de Conformidade do canal Vida de T1. Reprovas qualquer afirmação não sustentada."
+SISTEMA_PADRAO = "Voce e Conformidade de Vida de T1. Revise fatos em portugues brasileiro natural, para brasileiros que moram em Portugal."
 PROIBIDO = [
     (r"\u20ac|R\$|\$|\beuros?\b|\beur\b", "valor monetario"),
     (r"\d+\s?%|\bpor ?cento\b", "percentagem"),
@@ -61,11 +61,12 @@ def acrescentar_avisos(guiao, com_afiliado):
 
 def revisar_modelo(guiao, tarefa, produto):
     pedido = (
-        "Revê este guião. Reprova se disser algo sobre o produto que não esteja no título do produto, "
-        "se contiver preço, desconto, estatística ou número inventado, se afirmar que alguém testou ou comprou, "
-        "ou se prometer resultados (saúde, dinheiro, garantias). Responde SÓ com JSON: "
-        '{"aprovado": true/false, "motivos": [frases curtas]}.\n\n'
-        + json.dumps({"produto": produto, "guiao": guiao["linhas"], "legenda": guiao["legenda"], "pilar": tarefa.get("pilar")}, ensure_ascii=False)
+        "Revise este roteiro em portugues brasileiro natural para brasileiros que moram em Portugal. "
+        "Reprove se incluir afirmacao sobre produto que nao esteja no titulo recebido, preco, desconto, "
+        "percentual, estatistica, metrica, medida inventada, alegacao de teste/compra ou promessa de resultado. "
+        "Contagens tematicas simples como 2 tipos ou dois erros sao permitidas. "
+        "Responda somente JSON: {\"aprovado\": true/false, \"motivos\": [frases curtas]}.\n\n"
+        + json.dumps({"produto": produto, "roteiro": guiao["linhas"], "legenda": guiao["legenda"], "pilar": tarefa.get("pilar")}, ensure_ascii=False)
     )
     bruto, modelo = motor.executar_agente(
         "conformidade",

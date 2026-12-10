@@ -246,6 +246,7 @@ def gerar(forcar=False):
     clipes = resultado_clipes.get("clipes", [])
     dados = incorporar_resultado(dados, resultado_clipes)
     dados.pop("clipes_pexels", None)
+    dados.pop("visuais", None)
     ficheiro.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     resultado_video = editor_video.renderizar(f"guioes/{dia}.json", clipes)
     print(f"Vídeo ({dia}): {resultado_video['url_video']}")

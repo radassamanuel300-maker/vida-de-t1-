@@ -20,6 +20,15 @@ def limpar(texto, chaves):
 
 
 def main():
+    # Optional visual providers: report presence only; never print credential values.
+    for fornecedor, variavel in (
+        ("Coverr", "COVERR_API_KEY"),
+        ("Pixabay", "PIXABAY_API_KEY"),
+        ("Unsplash", "UNSPLASH_ACCESS_KEY"),
+        ("Pexels", "PEXELS_API_KEY"),
+    ):
+        estado = "configurada" if os.environ.get(variavel, "").strip() else "nao configurada (opcional)"
+        print(f"Media {fornecedor}: {estado}")
     cfg = json.loads((RAIZ / "memoria" / "modelos.json").read_text(encoding="utf-8"))
     chaves = [os.environ.get(f["chave"], "").strip() for f in cfg["fornecedores"].values()]
     total = fornecedores_falhados = 0

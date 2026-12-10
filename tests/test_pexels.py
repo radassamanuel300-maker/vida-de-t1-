@@ -4,12 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from PIL import Image
-
 from agentes.comum import permissoes
 from tools import pexels
-from tests.conteudo_ficticio import LINHAS_LONGAS
-from tools.video_prep import preparar_storyboard
 
 
 class _Response:
@@ -22,105 +18,151 @@ class _Response:
     def __exit__(self, *_args):
         return False
 
-    def read(self):
+    def read(self, *_args):
         return self.value
 
 
-class PexelsTest(unittest.TestCase):
+def _candidate(identity, query):
+    return {
+        "id": identity, "url": f"https://media.example/{identity}.jpg",
+        "source_url": f"https://source.example/{identity}", "provider": "Pixabay",
+        "title": query, "author": "Contributor", "width": 1080, "height": 1920,
+        "kind": "image",
+    }
+
+
+class MediaCascadeTest(unittest.TestCase):
     def _guiao(self):
-        guiao = {
-            "id": "pexels-test",
-            "estado": "aprovado",
-            "linhas": LINHAS_LONGAS.copy(),
-        }
-        guiao["storyboard"] = preparar_storyboard(guiao)
-        return guiao
+        return {"data": "2026-12-10", "storyboard": {"batidas": [{}, {}, {}, {}]}}
 
-    def test_pesquisa_clips_verticais_guarda_creditos_e_nao_prefixa_chave(self):
-        pedidos = []
+    def test_coverr_usa_filtro_free_urls_user_agent_e_chave_no_header(self):
+        requests = []
 
-        def fake_urlopen(pedido, timeout):
-            pedidos.append(pedido)
-            if pedido.full_url.startswith(pexels.VIDEO_SEARCH):
-                video = {
-                    "id": 17,
-                    "url": "https://www.pexels.com/video/example-17/",
-                    "video_files": [
-                        {
-                            "link": "https://videos.pexels.com/4k.mp4",
-                            "width": 2160,
-                            "height": 3840,
-                            "file_type": "video/mp4",
-                            "file_size": 80_000_000,
-                        },
-                        {
-                            "link": "https://videos.pexels.com/hd-light.mp4",
-                            "width": 720,
-                            "height": 1280,
-                            "file_type": "video/mp4",
-                            "file_size": 4_000_000,
-                        },
-                    ],
-                    "user": {"name": "Autora Exemplo", "url": "https://www.pexels.com/@autora/"},
-                }
-                return _Response(json.dumps({"videos": [video]}).encode())
-            return _Response(b"fake-video-bytes")
+        def fake_open(request, timeout):
+            requests.append(request)
+            return _Response(json.dumps({"hits": [{
+                "id": "coverr-1", "title": "Apartment", "max_width": 1080,
+                "max_height": 1920,
+                "urls": {"mp4": "https://cdn.example/coverr.mp4"},
+            }]}).encode())
 
-        with tempfile.TemporaryDirectory() as nome, patch.dict(
-            "os.environ", {"PEXELS_API_KEY": "secret-mock-value"}
-        ), patch.object(pexels.urllib.request, "urlopen", side_effect=fake_urlopen):
-            resultado = pexels.descarregar_clipes(self._guiao(), Path(nome))
+        with patch.object(pexels.urllib.request, "urlopen", side_effect=fake_open):
+            candidates = pexels._coverr("small apartment", "mock-only-secret")
+        self.assertEqual(len(candidates), 1)
+        self.assertIn("urls=true", requests[0].full_url)
+        self.assertIn("filter=is_premium%3Afalse", requests[0].full_url)
+        self.assertEqual(requests[0].get_header("X-api-key"), "mock-only-secret")
+        self.assertEqual(requests[0].get_header("User-agent"), pexels.USER_AGENT)
 
-        self.assertEqual(len(resultado["clipes"]), 4)
-        self.assertEqual(len(resultado["creditos"]), 3)
-        self.assertEqual(resultado["creditos"][0]["autor"], "Autora Exemplo")
-        self.assertEqual(len(pedidos), 6)
-        api_pedido = pedidos[0]
-        self.assertIn("portrait", api_pedido.full_url)
-        self.assertEqual(api_pedido.get_header("Authorization"), "secret-mock-value")
-        self.assertNotIn("Bearer", api_pedido.get_header("Authorization"))
-        download_requests = [pedido.full_url for pedido in pedidos if "videos.pexels.com" in pedido.full_url]
-        self.assertEqual(download_requests, ["https://videos.pexels.com/hd-light.mp4"] * 3)
-        self.assertTrue(all(Path(item["path"]).suffix == ".mp4" for item in resultado["clipes"][:3]))
-        self.assertEqual(resultado["clipes"][3]["tipo"], "fallback_escuro")
+    def test_unsplash_public_auth_is_client_id_and_download_event_is_retained(self):
+        requests = []
 
-    def test_fallback_query_ampla_e_fundo_escuro_sem_imagens_generativas(self):
-        pedidos = []
-        def fake_urlopen(pedido, timeout):
-            pedidos.append(pedido.full_url)
-            return _Response(b'{"videos":[]}')
-        with tempfile.TemporaryDirectory() as nome, patch.dict(
-            "os.environ", {"PEXELS_API_KEY": "secret-mock-value"}
-        ), patch.object(pexels.urllib.request, "urlopen", side_effect=fake_urlopen):
-            resultado = pexels.descarregar_clipes(self._guiao(), Path(nome))
-            self.assertEqual(len(pedidos), 6)
-            self.assertIn("lisbon+street", pedidos[1])
-            self.assertIn("cozy+apartment", pedidos[3])
-            self.assertTrue(all(item["tipo"] == "fallback_escuro" for item in resultado["clipes"]))
-            with Image.open(resultado["clipes"][0]["path"]) as imagem:
-                self.assertEqual(imagem.size, (1080, 1920))
-                self.assertLess(max(imagem.getpixel((500, 500))), 40)
+        def fake_open(request, timeout):
+            requests.append(request)
+            return _Response(json.dumps({"results": [{
+                "id": "unsplash-1", "width": 1080, "height": 1920,
+                "urls": {"raw": "https://images.unsplash.com/photo?id=abc"},
+                "links": {"html": "https://unsplash.com/photos/one",
+                          "download_location": "https://api.unsplash.com/photos/one/download"},
+                "user": {"name": "Photo Author"},
+            }]}).encode())
 
-    def test_permissoes_pexels_sao_apenas_diretor_de_arte_e_editor(self):
+        with patch.object(pexels.urllib.request, "urlopen", side_effect=fake_open):
+            candidates = pexels._unsplash("small apartment", "access-mock")
+        self.assertEqual(candidates[0]["download_location"], "https://api.unsplash.com/photos/one/download")
+        self.assertEqual(requests[0].get_header("Authorization"), "Client-ID access-mock")
+        self.assertIn("&w=1200&fm=jpg&q=85", candidates[0]["url"])
+
+    def test_wikimedia_accepts_only_supported_large_media_and_rejects_maps(self):
+        payload = {"query": {"pages": [
+            {"pageid": 1, "title": "File:map.jpg", "imageinfo": [{"mime": "image/jpeg", "width": 1200, "height": 900, "url": "https://x/map.jpg"}]},
+            {"pageid": 2, "title": "File:small.jpg", "imageinfo": [{"mime": "image/jpeg", "width": 640, "height": 480, "url": "https://x/small.jpg"}]},
+            {"pageid": 3, "title": "File:animated.gif", "imageinfo": [{"mime": "image/gif", "width": 1200, "height": 900, "url": "https://x/animated.gif"}]},
+            {"pageid": 4, "title": "File:vector.svg", "imageinfo": [{"mime": "image/svg+xml", "width": 1200, "height": 900, "url": "https://x/vector.svg"}]},
+            {"pageid": 5, "title": "File:room.webm", "imageinfo": [{"mime": "video/webm", "width": 1280, "height": 720, "url": "https://x/room.webm"}]},
+        ]}}
+        with patch.object(pexels, "_json_request", return_value=payload) as request:
+            candidates = pexels._wikimedia("cozy apartment")
+        self.assertEqual([item["id"] for item in candidates], ["5"])
+        self.assertEqual(candidates[0]["kind"], "video")
+        self.assertEqual(request.call_args.args[1]["iiprop"], "url|mime|size")
+
+    def test_cascata_mantem_oito_media_unicas_e_respeita_prioridade(self):
+        chamadas = []
+
+        def coverr(query, _key):
+            chamadas.append(("Coverr", query))
+            raise TimeoutError("mock Coverr indisponivel")
+
+        def pixabay(query, _key):
+            chamadas.append(("Pixabay", query))
+            return [_candidate("item-" + str(len(chamadas)), query)]
+
+        def fake_download(request, timeout):
+            return _Response(b"\xff\xd8\xffmock-jpeg-data")
+
+        providers = (("Coverr", "unused", coverr), ("Pixabay", "unused", pixabay))
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+            pexels, "_providers", return_value=providers
+        ), patch.object(pexels.urllib.request, "urlopen", side_effect=fake_download):
+            result = pexels.descarregar_clipes(self._guiao(), folder)
+        visuals = result["visuais"]
+        self.assertEqual(len(visuals), 8)
+        self.assertEqual(len({item["url"] for item in visuals}), 8)
+        self.assertEqual(result["media_real_por_bloco"], [2, 2, 2, 2])
+        self.assertTrue(all(item["provider"] == "Pixabay" for item in visuals))
+        self.assertEqual(chamadas[0][0], "Coverr")
+        self.assertTrue(all(Path(item["path"]).suffix == ".jpg" for item in visuals))
+
+    def test_fundo_escuro_reserva_quarto_bloco_mas_primeiros_tres_precisam_media_real(self):
+        def search(query, _key):
+            if query in {"Lisbon street", "cozy apartment"}:
+                return []
+            return [_candidate("id-" + query.replace(" ", "-"), query)]
+
+        def fail(_query):
+            return []
+
+        def fake_download(request, timeout):
+            return _Response(b"\xff\xd8\xffmock-jpeg-data")
+
+        providers = (("Pixabay", "key", search), ("Openverse", "", fail))
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+            pexels, "_providers", return_value=providers
+        ), patch.object(pexels.urllib.request, "urlopen", side_effect=fake_download):
+            result = pexels.descarregar_clipes(self._guiao(), folder)
+            self.assertEqual(result["media_real_por_bloco"], [2, 2, 2, 0])
+            self.assertEqual([item["kind"] for item in result["visuais"][-2:]], ["fallback_dark", "fallback_dark"])
+            self.assertTrue(all(Path(item["path"]).stat().st_size > 100 for item in result["visuais"][-2:]))
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+            pexels, "_providers", return_value=(("Openverse", "", fail),)
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Nenhuma midia real valida.*blocos de fala 1, 2, 3"):
+                pexels.descarregar_clipes(self._guiao(), folder)
+
+    def test_cache_da_mesma_data_e_apagada_antes_de_nova_busca(self):
+        def search(query, _key):
+            return [_candidate("fresh-" + query.replace(" ", "-"), query)]
+
+        def fake_download(request, timeout):
+            return _Response(b"\xff\xd8\xffmock-jpeg-data")
+
+        providers = (("Pixabay", "key", search),)
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+            pexels, "_providers", return_value=providers
+        ), patch.object(pexels.urllib.request, "urlopen", side_effect=fake_download):
+            stale = Path(folder) / "2026-12-10-media-old.jpg"
+            stale.write_bytes(b"old")
+            result = pexels.descarregar_clipes(self._guiao(), folder)
+            self.assertFalse(stale.exists())
+            self.assertEqual(len(result["visuais"]), 8)
+
+    def test_permissoes_da_cascata_continuam_apenas_editoriais(self):
         permissoes.verificar_permissao("diretor-arte", "pexels_descarregar_clipes")
         permissoes.verificar_permissao("editor-video", "pexels_descarregar_clipes")
         with self.assertRaises(PermissionError):
             permissoes.verificar_permissao("roteirista", "pexels_descarregar_clipes")
-
-    def test_creditos_incorporados_na_legenda_com_link_visivel_pexels(self):
-        guiao = {"legenda": "Uma ideia para a casa."}
-        atualizado = pexels.incorporar_resultado(guiao, {
-            "clipes": [],
-            "creditos": [
-                {"autor": "Autora Um", "url": "https://www.pexels.com/@uma/"},
-                {"autor": "Autor Dois", "url": "https://www.pexels.com/@dois/"},
-            ],
-        })
-        self.assertIn("Pexels (https://www.pexels.com/)", atualizado["legenda"])
-        self.assertIn("Autora Um", atualizado["legenda"])
-        self.assertIn("Autor Dois", atualizado["legenda"])
-        reserva = pexels.incorporar_resultado(atualizado, {"clipes": [], "creditos": []})
-        self.assertNotIn("Pexels", reserva["legenda"])
 
 
 if __name__ == "__main__":

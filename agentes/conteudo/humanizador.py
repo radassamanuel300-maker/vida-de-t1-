@@ -4,7 +4,7 @@ import json
 from agentes.comum import motor, texto
 from tools.conformidade import contar_frases, tem_numero_ou_medida
 
-SISTEMA_PADRAO = "És o Humanizador do canal Vida de T1. Ajustas a voz sem mudar factos."
+SISTEMA_PADRAO = "Voce humaniza em portugues brasileiro natural para brasileiros que vivem em Portugal, sem alterar fatos."
 
 
 def _validar_resposta(bruto, guiao):
@@ -41,12 +41,12 @@ def humanizar(guiao, produto=None):
     except OSError:
         voz = ""
     pedido_base = (
-        "Humaniza o guiao em PT-PT sem acrescentar factos. Mantem exatamente quatro blocos: Hook, "
-        "Desenvolvimento, Ponte Comercial para loja de essenciais em Portugal, Fecho/CTA. Cada bloco "
-        "tem 2 a 4 frases naturais e o total tem 95 a 165 palavras (42 a 58 segundos). Contagens "
-        "tematicas simples como 2 tipos ou dois erros sao permitidas. Preserva a sequencia e os factos. "
-        "Nao inventes precos, percentagens, estatisticas, metricas, medidas ou afirmacoes de produto. "
-        "Responde apenas JSON com linhas, legenda e alteracoes.\n\n"
+        "Humanize o roteiro em portugues brasileiro natural para brasileiros que moram em Portugal, sem acrescentar fatos. "
+        "Mantenha exatamente quatro blocos: Hook, Desenvolvimento, Ponte Comercial para a loja de essenciais em Portugal, Fecho/CTA para tela preta. "
+        "Cada bloco deve ter duas a quatro frases naturais, equilibradas para dois visuais de 5 a 7 segundos; total de 95 a 165 palavras. "
+        "Preserve a sequencia e os fatos. Contagens tematicas simples como 2 tipos ou dois erros podem ser mantidas. "
+        "Nao generalize sobre nacionalidades ou imigracao. Nao acrescente precos, percentuais, estatisticas, metricas, medidas, resultados ou fatos de produto. "
+        "Se houver produto, preserve somente fatos sustentados pelo titulo real do catalogo. Responda apenas JSON com linhas, legenda e alteracoes.\n\n"
     )
     ultimo_erro = ""
     for ajuste in range(3):

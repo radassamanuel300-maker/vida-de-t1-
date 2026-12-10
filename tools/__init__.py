@@ -141,7 +141,7 @@ TOOLS_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "video_render_gerar",
-            "description": "Renderiza áudio pt-PT, legendas e MP4 9:16 para um guião aprovado.",
+            "description": "Renderizes audio pt-BR, eight speech-synced unique visuals, subtitles and an MP4 9:16 for an approved four-block script.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -152,7 +152,7 @@ TOOLS_SCHEMAS = [
                     "clipes": {
                         "type": "array",
                         "items": {"type": "object"},
-                        "description": "Ficheiros Pexels descarregados para os quatro blocos, opcional.",
+                        "description": "Eight unique local media files, two for each approved speech block, optional.",
                     },
                 },
                 "required": ["ficheiro"],
@@ -164,7 +164,7 @@ TOOLS_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "pexels_descarregar_clipes",
-            "description": "Obtém quatro clips verticais Pexels e guarda os créditos para a legenda; reserva fundo escuro minimalista se a API falhar.",
+            "description": "Obtains eight unique visuals from Coverr, Pixabay, Unsplash, Pexels, Openverse, and Wikimedia Commons; keeps credits and requires media in speech blocks 1-3.",
             "parameters": {
                 "type": "object",
                 "properties": {"guiao": {"type": "object"}},
