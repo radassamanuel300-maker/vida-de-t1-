@@ -34,9 +34,9 @@ class ConformidadeTest(unittest.TestCase):
         resultado = validar_conteudo(guiao)
         self.assertTrue(resultado["aprovado"], resultado["motivos"])
 
-    def test_intervalo_110_a_165_palavras_inclusivo(self):
+    def test_intervalo_95_a_165_palavras_inclusivo(self):
         palavras_base = " ".join(LINHAS_LONGAS).split()
-        for quantidade in (110, 165):
+        for quantidade in (95, 165):
             palavras = palavras_base[:quantidade]
             cortes = (0, quantidade // 4, quantidade // 2, (3 * quantidade) // 4, quantidade)
             guiao = dict(self.guiao)
@@ -66,12 +66,21 @@ class ConformidadeTest(unittest.TestCase):
         self.assertFalse(resultado["aprovado"])
         self.assertTrue(any("medida por extenso" in motivo for motivo in resultado["motivos"]))
 
-    def test_bloqueia_numero_escrito_por_extenso(self):
+    def test_permite_contagem_tematicas_simples(self):
         guiao = dict(self.guiao)
-        guiao["linhas"] = ["Dois passos simples ajudam a organizar a sala."]
+        guiao["linhas"] = LINHAS_LONGAS.copy()
+        guiao["titulo"] = "2 tipos de imigrantes e dois erros de quem monta o primeiro T1"
+
         resultado = validar_conteudo(guiao)
-        self.assertFalse(resultado["aprovado"])
-        self.assertTrue(any("numero por extenso" in motivo for motivo in resultado["motivos"]))
+        self.assertTrue(resultado["aprovado"], resultado["motivos"])
+
+    def test_bloqueia_precos_percentagens_e_metricas(self):
+        for frase in ("Custa 5 euros.", "A poupan?a ? 10%.", "A casa mede 12 metros."):
+            guiao = dict(self.guiao, linhas=LINHAS_LONGAS.copy())
+            guiao["linhas"][0] += " " + frase
+            resultado = validar_conteudo(guiao)
+            with self.subTest(frase=frase):
+                self.assertFalse(resultado["aprovado"])
 
     def test_rejeita_storyboard_fora_dos_tempos(self):
         guiao = dict(self.guiao)

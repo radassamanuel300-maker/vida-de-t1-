@@ -23,7 +23,7 @@ ALTURA = 1920
 DURACAO = 55
 TEMPOS_BATIDAS = ((0, 13), (13, 26), (26, 39), (39, 50))
 TEMPO_CARTAO_FINAL = 5.0
-ALVO_FALA_SEGUNDOS = 48.5
+ALVO_FALA_SEGUNDOS = 47.5
 VOZ = "pt-PT-DuarteNeural"
 CREME = "#FFF8E8"
 AMARELO = "#F5C542"
@@ -405,23 +405,30 @@ def _citar_concat(caminho):
     return caminho.as_posix().replace("'", "'\\''")
 
 
-def _criar_ecra_final(caminho, produto):
+def _criar_ecra_final(caminho, produto, creditos=None):
     from PIL import Image, ImageDraw
 
     imagem = Image.new("RGB", (LARGURA, ALTURA), (0, 0, 0))
     draw = ImageDraw.Draw(imagem)
     secoes = [
-        ("Vê o link na bio", 64),
-        ("Obs.: se não estiver na bio deste perfil, está no Instagram (@vidadet1)", 43),
+        ("V\u00ea o link na bio", 64),
+        ("Obs.: se n\u00e3o estiver na bio deste perfil, est\u00e1 no Instagram (@vidadet1)", 43),
     ]
     if produto:
-        secoes.append(("Link de afiliado: podemos receber comissão, sem custo extra para ti.", 38))
-    secoes.append(("Conteúdo criado com ajuda de IA.", 36))
-    posicoes = ((270, 450), (650, 730), (1160, 1400), (1530, 1690))
+        secoes.append(("Link de afiliado: podemos receber comiss\u00e3o, sem custo extra para ti.", 38))
+    nomes = list(dict.fromkeys(str(item.get("autor") or "Criador Pexels") for item in (creditos or [])))
+    secoes.append(("V\u00eddeos Pexels: " + (", ".join(nomes[:5]) if nomes else "sem clip externo nesta cena"), 28))
+    secoes.append(("Conte\u00fado criado com ajuda de IA.", 32))
+    topo = 240
+    posicoes = []
+    for _, tamanho in secoes:
+        altura = _fonte(tamanho, True).getbbox("?gj")[3] + 14
+        posicoes.append((topo, topo + 220))
+        topo += 270
     for (texto, tamanho), (y1, y2) in zip(secoes, posicoes):
         fonte = _fonte(tamanho, True)
         linhas = _quebrar_linhas(draw, texto, fonte, 900)
-        altura = draw.textbbox((0, 0), "Ágj", font=fonte)[3] + 12
+        altura = draw.textbbox((0, 0), "\u00c1gj", font=fonte)[3] + 12
         total = len(linhas) * altura
         y = y1 + max(0, (y2 - y1 - total) // 2)
         for linha in linhas:
@@ -556,10 +563,10 @@ def renderizar_video(ficheiro, clipes=None):
         temporario = Path(nome_temporario)
         audio, srt_temporario = temporario / "voz.mp3", temporario / f"{identificador}.srt"
         rate = 0
-        for tentativa in range(2):
+        for tentativa in range(3):
             limites = _gerar_audio(texto, audio, f"{rate:+d}%")
             fim_fala = max(float(item["offset"]) + float(item["duration"]) for item in limites)
-            if abs(fim_fala - ALVO_FALA_SEGUNDOS) <= 1 or tentativa == 1:
+            if abs(fim_fala - ALVO_FALA_SEGUNDOS) <= 1 or tentativa == 2:
                 break
             fator = (1 + rate / 100) * (fim_fala / ALVO_FALA_SEGUNDOS)
             rate = max(-20, min(40, round((fator - 1) * 100)))
@@ -581,7 +588,7 @@ def renderizar_video(ficheiro, clipes=None):
         cenas = [Path(item["path"]) for item in assets]
         duracoes = _duracoes_batidas(limites, dados["linhas"])
         cartao = temporario / "ecra-preto-final.jpg"
-        _criar_ecra_final(cartao, bool(produto))
+        _criar_ecra_final(cartao, bool(produto), dados.get("creditos_pexels", []))
         _executar_ffmpeg(cenas, audio, video, temporario, duracoes, srt_temporario, cartao)
         shutil.copy2(srt_temporario, legenda)
 

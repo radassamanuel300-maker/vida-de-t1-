@@ -84,7 +84,19 @@ def main(forcar=False):
         try:
             guiao, m_rot = roteirista.gerar(tarefa, produto, feedback)
             etapa = "Humanizador"
-            guiao, m_hum, alteracoes = humanizador.humanizar(guiao, produto)
+            guiao_roteirista = guiao
+            try:
+                guiao, m_hum, alteracoes = humanizador.humanizar(guiao_roteirista, produto)
+            except Exception as erro_humanizador:
+                reserva = dict(guiao_roteirista)
+                if conformidade.verificar_codigo(reserva):
+                    raise
+                veto_reserva = validar_conteudo(reserva, bool(tarefa.get("com_afiliado")))
+                if not veto_reserva["aprovado"]:
+                    raise ValueError("Humanizador falhou (" + _diagnostico_erro(erro_humanizador) + "); reserva do Roteirista reprovada: " + "; ".join(veto_reserva["motivos"])) from erro_humanizador
+                guiao = reserva
+                m_hum = "reserva-roteirista"
+                alteracoes = ["Humanizador falhou; usado guiao do Roteirista aprovado na Conformidade."]
             etapa = "Diretor de Arte / storyboard"
             guiao["storyboard"] = diretor_arte.preparar_storyboard(guiao)
             etapa = "Conformidade"

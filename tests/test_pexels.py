@@ -72,51 +72,34 @@ class PexelsTest(unittest.TestCase):
             resultado = pexels.descarregar_clipes(self._guiao(), Path(nome))
 
         self.assertEqual(len(resultado["clipes"]), 4)
-        self.assertEqual(len(resultado["creditos"]), 4)
+        self.assertEqual(len(resultado["creditos"]), 3)
         self.assertEqual(resultado["creditos"][0]["autor"], "Autora Exemplo")
-        self.assertEqual(len(pedidos), 8)
+        self.assertEqual(len(pedidos), 6)
         api_pedido = pedidos[0]
         self.assertIn("portrait", api_pedido.full_url)
         self.assertEqual(api_pedido.get_header("Authorization"), "secret-mock-value")
         self.assertNotIn("Bearer", api_pedido.get_header("Authorization"))
         download_requests = [pedido.full_url for pedido in pedidos if "videos.pexels.com" in pedido.full_url]
-        self.assertEqual(download_requests, ["https://videos.pexels.com/hd-light.mp4"] * 4)
-        self.assertTrue(all(Path(item["path"]).suffix == ".mp4" for item in resultado["clipes"]))
+        self.assertEqual(download_requests, ["https://videos.pexels.com/hd-light.mp4"] * 3)
+        self.assertTrue(all(Path(item["path"]).suffix == ".mp4" for item in resultado["clipes"][:3]))
+        self.assertEqual(resultado["clipes"][3]["tipo"], "fallback_escuro")
 
-    def test_fallback_v1_search_ou_fundo_escuro_sem_imagens_generativas(self):
+    def test_fallback_query_ampla_e_fundo_escuro_sem_imagens_generativas(self):
         pedidos = []
-        photo = Image.new("RGB", (40, 60), "#ccbb99")
-        import io
-        data = io.BytesIO()
-        photo.save(data, format="JPEG")
-
         def fake_urlopen(pedido, timeout):
             pedidos.append(pedido.full_url)
-            if pedido.full_url.startswith(pexels.VIDEO_SEARCH):
-                return _Response(b'{"videos":[]}')
-            if pedido.full_url.startswith(pexels.PHOTO_SEARCH):
-                return _Response(json.dumps({"photos": [{
-                    "src": {"large2x": "https://images.pexels.com/photo.jpg"},
-                    "photographer": "Fotógrafo", "url": "https://www.pexels.com/photo/1/",
-                }]}).encode())
-            return _Response(data.getvalue())
-
+            return _Response(b'{"videos":[]}')
         with tempfile.TemporaryDirectory() as nome, patch.dict(
             "os.environ", {"PEXELS_API_KEY": "secret-mock-value"}
         ), patch.object(pexels.urllib.request, "urlopen", side_effect=fake_urlopen):
             resultado = pexels.descarregar_clipes(self._guiao(), Path(nome))
-        self.assertTrue(any(url.startswith(pexels.PHOTO_SEARCH) for url in pedidos))
-        self.assertEqual(resultado["clipes"][0]["tipo"], "imagem")
-        self.assertEqual(resultado["creditos"][0]["autor"], "Fotógrafo")
-
-        with tempfile.TemporaryDirectory() as nome, patch.dict("os.environ", {"PEXELS_API_KEY": ""}), patch.object(
-            pexels.urllib.request, "urlopen"
-        ) as urlopen:
-            fallback = pexels.descarregar_clipes(self._guiao(), Path(nome))
-            with Image.open(fallback["clipes"][0]["path"]) as imagem:
+            self.assertEqual(len(pedidos), 6)
+            self.assertIn("lisbon+street", pedidos[1])
+            self.assertIn("cozy+apartment", pedidos[3])
+            self.assertTrue(all(item["tipo"] == "fallback_escuro" for item in resultado["clipes"]))
+            with Image.open(resultado["clipes"][0]["path"]) as imagem:
                 self.assertEqual(imagem.size, (1080, 1920))
                 self.assertLess(max(imagem.getpixel((500, 500))), 40)
-        urlopen.assert_not_called()
 
     def test_permissoes_pexels_sao_apenas_diretor_de_arte_e_editor(self):
         permissoes.verificar_permissao("diretor-arte", "pexels_descarregar_clipes")

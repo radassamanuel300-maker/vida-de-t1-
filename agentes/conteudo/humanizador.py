@@ -2,9 +2,37 @@
 import json
 
 from agentes.comum import motor, texto
-from tools.conformidade import tem_numero_ou_medida
+from tools.conformidade import contar_frases, tem_numero_ou_medida
 
 SISTEMA_PADRAO = "És o Humanizador do canal Vida de T1. Ajustas a voz sem mudar factos."
+
+
+def _validar_resposta(bruto, guiao):
+    d = texto.extrair_json(bruto)
+    linhas_brutas = d.get("linhas")
+    if not isinstance(linhas_brutas, list):
+        raise ValueError("campo linhas deve ser uma lista com quatro blocos")
+    linhas = [str(l).strip() for l in linhas_brutas if str(l).strip()]
+    legenda = str(d.get("legenda") or "").strip()
+    palavras = texto.contar_palavras(linhas)
+    erros = []
+    if len(linhas) != 4:
+        erros.append(f"foram devolvidos {len(linhas)} blocos; sao necessarios quatro")
+    if not 95 <= palavras <= 165:
+        erros.append(f"foram devolvidas {palavras} palavras; permitido 95 a 165")
+    for indice, linha in enumerate(linhas, 1):
+        frases = contar_frases(linha)
+        if not 2 <= frases <= 4:
+            erros.append(f"bloco {indice} tem {frases} frases; permitido 2 a 4")
+    antes = texto.numeros(" ".join(guiao["linhas"]) + " " + guiao["legenda"])
+    depois = texto.numeros(" ".join(linhas) + " " + legenda)
+    if antes != depois:
+        erros.append("os numeros originais foram alterados")
+    if tem_numero_ou_medida(" ".join([*linhas, legenda])):
+        erros.append("foram introduzidos precos, metricas ou medidas sem fonte")
+    if erros:
+        raise ValueError("; ".join(erros))
+    return d, linhas, legenda
 
 
 def humanizar(guiao, produto=None):
@@ -12,45 +40,32 @@ def humanizar(guiao, produto=None):
         voz = (texto.MEM / "voz.md").read_text(encoding="utf-8")[:2000]
     except OSError:
         voz = ""
-    pedido = (
-        "Humaniza o guião e a legenda em PT-PT sem alterar factos nem acrescentar afirmações. "
-        "Mantém exatamente quatro blocos de fala, 110 a 165 palavras no total, para um vídeo de cerca de 50 a 55 segundos. "
-        "Preserva a sequência: gancho respeitoso, valor prático, ponte para loja de essenciais em Portugal, fecho para ecrã preto. "
-        "O resultado deve ter zero algarismos e zero números ou medidas por extenso. "
-        "Se houver produto, conserva apenas factos sustentados pelo título do produto recebido. "
-        "Responde SÓ com JSON com as chaves "
-        '"linhas" (lista), "legenda" (texto) e "alteracoes" (lista de até 3 frases curtas sobre o que mudaste).\n\n'
-        + json.dumps({
-            "voz": voz,
-            "produto_real": produto,
-            "linhas": guiao["linhas"],
-            "legenda": guiao["legenda"],
-        }, ensure_ascii=False)
+    pedido_base = (
+        "Humaniza o guiao em PT-PT sem acrescentar factos. Mantem exatamente quatro blocos: Hook, "
+        "Desenvolvimento, Ponte Comercial para loja de essenciais em Portugal, Fecho/CTA. Cada bloco "
+        "tem 2 a 4 frases naturais e o total tem 95 a 165 palavras (42 a 58 segundos). Contagens "
+        "tematicas simples como 2 tipos ou dois erros sao permitidas. Preserva a sequencia e os factos. "
+        "Nao inventes precos, percentagens, estatisticas, metricas, medidas ou afirmacoes de produto. "
+        "Responde apenas JSON com linhas, legenda e alteracoes.\n\n"
     )
-    try:
+    ultimo_erro = ""
+    for ajuste in range(3):
+        pedido = pedido_base + json.dumps({
+            "voz": voz, "produto_real": produto, "linhas": guiao["linhas"],
+            "legenda": guiao["legenda"], "erro_exato_a_corrigir": ultimo_erro,
+        }, ensure_ascii=False)
         bruto, modelo = motor.executar_agente(
             "humanizador",
-            [{"role": "system", "content": texto.skill("humanizador", SISTEMA_PADRAO)}, {"role": "user", "content": pedido}],
-            temperatura=0.7, max_tokens=900,
+            [{"role": "system", "content": texto.skill("humanizador", SISTEMA_PADRAO)},
+             {"role": "user", "content": pedido}],
+            temperatura=0.7, max_tokens=1200,
         )
-        d = texto.extrair_json(bruto)
-        linhas_brutas = d.get("linhas")
-        if not isinstance(linhas_brutas, list):
-            raise ValueError("Humanizador: campo linhas deve ser uma lista com quatro blocos.")
-        linhas = [str(l).strip() for l in linhas_brutas if str(l).strip()]
-        legenda = str(d.get("legenda") or "").strip()
-        antes = texto.numeros(" ".join(guiao["linhas"]) + " " + guiao["legenda"])
-        depois = texto.numeros(" ".join(linhas) + " " + legenda)
-        texto_final = " ".join([*linhas, legenda])
-        palavras = texto.contar_palavras(linhas)
-        if (
-            len(linhas) != 4
-            or not 110 <= palavras <= 165
-            or antes != depois
-            or tem_numero_ou_medida(texto_final)
-        ):
-            raise ValueError("Humanizador devolveu estrutura ou contagem de palavras invalida.")
-        novo = dict(guiao, linhas=linhas[:12], legenda=legenda[:400])
-        return novo, modelo, [str(a)[:120] for a in d.get("alteracoes", [])][:3]
-    except RuntimeError as e:
-        return guiao, "", ["humanização não feita: " + str(e)[:120]]
+        try:
+            d, linhas, legenda = _validar_resposta(bruto, guiao)
+            novo = dict(guiao, linhas=linhas, legenda=legenda[:400])
+            return novo, modelo, [str(a)[:120] for a in d.get("alteracoes", [])][:3]
+        except ValueError as erro:
+            ultimo_erro = str(erro)
+            if ajuste == 2:
+                raise ValueError(f"Humanizador: {ultimo_erro} (apos 2 auto-ajustes).") from erro
+    raise AssertionError("ciclo interno de reparacao terminou inesperadamente")

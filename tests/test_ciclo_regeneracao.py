@@ -23,7 +23,7 @@ class CicloRegeneracaoTest(unittest.TestCase):
         }
         self.guiao_valido["storyboard"] = preparar_storyboard(self.guiao_valido)
 
-    def _executar(self, guiao_anterior, forcar=False, revisoes=None):
+    def _executar(self, guiao_anterior, forcar=False, revisoes=None, humanizer_fails=False):
         revisoes = list(revisoes or [])
         with tempfile.TemporaryDirectory() as nome:
             memoria = Path(nome) / "memoria"
@@ -48,6 +48,8 @@ class CicloRegeneracaoTest(unittest.TestCase):
 
             def humanizar(guiao, produto=None):
                 chamadas.append(("humanizador", None))
+                if humanizer_fails:
+                    raise ValueError("estrutura invalida apos reparacao")
                 return guiao, "humanizador-mock", []
 
             def revisar(_guiao, _tarefa, _produto):
@@ -87,8 +89,16 @@ class CicloRegeneracaoTest(unittest.TestCase):
         self.assertTrue(any("palavras" in motivo or "numero" in motivo or "medida" in motivo for motivo in chamadas[0][1]))
         self.assertEqual(guardado["estado"], "aprovado")
         self.assertEqual(len(guardado["linhas"]), 4)
-        self.assertTrue(120 <= sum(len(line.split()) for line in guardado["linhas"]) <= 160)
+        self.assertTrue(95 <= sum(len(line.split()) for line in guardado["linhas"]) <= 165)
         self.assertFalse(any("dez centimetros" in line.lower() for line in guardado["linhas"]))
+
+    def test_usa_reserva_do_roteirista_se_humanizador_falhar(self):
+        antigo = {**self.guiao_valido, "estado": "rejeitado", "com_afiliado": False}
+        resultado, chamadas, guardado = self._executar(antigo, humanizer_fails=True)
+        self.assertEqual(resultado, 0)
+        self.assertEqual(guardado["estado"], "aprovado")
+        self.assertEqual(guardado["modelos"]["humanizador"], "reserva-roteirista")
+        self.assertTrue(any("humanizador falhou" in aviso.lower() for aviso in guardado["alteracoes_humanizador"]))
 
     def test_forcar_regenera_guiao_existente_ainda_valido(self):
         valido = {**self.guiao_valido, "estado": "aprovado", "com_afiliado": False, "produto_id": None}

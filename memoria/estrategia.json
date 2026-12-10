@@ -1,7 +1,28 @@
 {
-  "pilares": ["custos", "casa pequena", "cozinhar para um", "dicas", "achados"],
-  "formatos": ["lista de 3 dicas", "comparação de custos", "antes e depois", "pergunta e resposta", "mini história do Mikey", "achado do dia"],
-  "proporcao_afiliado": [0.2, 0.4],
+  "pilares": [
+    "custos",
+    "casa pequena",
+    "cozinhar para um",
+    "dicas",
+    "achados"
+  ],
+  "formatos": [
+    "lista de 3 dicas",
+    "comparação de custos",
+    "antes e depois",
+    "pergunta e resposta",
+    "mini história do Mikey",
+    "achado do dia"
+  ],
+  "proporcao_afiliado": [
+    0.2,
+    0.4
+  ],
   "posts_por_dia": 3,
-  "nota": "Valores iniciais (sementes) de 7 de dezembro de 2026. O CEO ajusta ao domingo, quando houver dados."
+  "nota": "Valores iniciais (sementes) de 7 de dezembro de 2026. O CEO ajusta ao domingo, quando houver dados.",
+  "temas": [
+    "Portugal vs Brasil sem inventar precos",
+    "2 tipos de imigrantes, com respeito e sem generalizacoes",
+    "erros de quem monta o primeiro T1"
+  ]
 }

@@ -1,6 +1,5 @@
 """Pesquisa e descarrega clips Pexels; reserva local escura quando indisponível."""
 
-import io
 import json
 import os
 import re
@@ -11,7 +10,6 @@ from pathlib import Path
 
 VIDEO_DIR = Path(tempfile.gettempdir()) / "vida-de-t1-pexels"
 VIDEO_SEARCH = "https://api.pexels.com/v1/videos/search"
-PHOTO_SEARCH = "https://api.pexels.com/v1/search"
 LARGURA, ALTURA = 1080, 1920
 
 
@@ -23,21 +21,19 @@ def _id_guiao(guiao):
 
 
 def _query(batida, indice):
-    texto = " ".join(str(x) for x in batida.get("fala", [])).casefold()
-    if any(palavra in texto for palavra in ("cozinha", "refeição", "fogão")):
-        return "small apartment kitchen cooking"
-    if any(palavra in texto for palavra in ("arrum", "organiza", "prateleira", "arruma")):
-        return "small apartment organization storage"
-    if any(palavra in texto for palavra in ("loja", "essenciais", "catálogo", "artigo")):
-        return "home essentials small apartment"
+    """Uma consulta inglesa por bloco; blocos 1-3 t?m temas visuais distintos."""
     consultas = (
-        "person moving into a small apartment",
-        "small apartment living room natural light",
-        "home essentials small apartment organization",
-        "cozy small apartment interior",
+        "person moving into Lisbon apartment boxes",
+        "small apartment kitchen organizing storage",
+        "home essentials shopping Portugal apartment",
     )
-    return consultas[indice]
+    return consultas[min(indice, 2)]
 
+
+def _consultas(indice):
+    principal = _query({}, indice)
+    ampla = "lisbon street" if indice == 0 else "cozy apartment"
+    return (principal, ampla) if indice < 3 else ()
 
 def _json_request(url, chave, parametros):
     pedido = urllib.request.Request(
@@ -73,7 +69,7 @@ def _escolher_video(video):
     ]
     hd_leves = [
         f for f in adequados
-        if 720 <= int(f.get("width") or 0) <= 1080
+        if 540 <= int(f.get("width") or 0) <= 1080
         and int(f.get("height") or 0) <= 1920
     ]
     if hd_leves:
@@ -99,14 +95,6 @@ def _escuro(destino, indice):
     imagem.save(destino, format="JPEG", quality=88)
 
 
-def _guardar_imagem(conteudo, destino):
-    from PIL import Image, ImageOps
-
-    with Image.open(io.BytesIO(conteudo)) as imagem:
-        imagem = ImageOps.fit(imagem.convert("RGB"), (LARGURA, ALTURA), method=Image.Resampling.LANCZOS)
-        imagem.save(destino, format="JPEG", quality=90)
-
-
 def descarregar_clipes(guiao, diretorio=None):
     """Obtém quatro clips verticais; devolve paths e créditos sem expor a chave."""
     if not isinstance(guiao, dict) or not isinstance(guiao.get("storyboard"), dict):
@@ -129,39 +117,30 @@ def descarregar_clipes(guiao, diretorio=None):
     clips, creditos = [], []
     for indice, batida in enumerate(batidas):
         destino = diretorio / f"{identificador}-pexels-{indice + 1}"
+        if indice >= 3:
+            caminho = destino.with_suffix(".jpg")
+            _escuro(caminho, indice)
+            clips.append({"path": str(caminho), "tipo": "fallback_escuro"})
+            continue
         try:
             if not chave:
                 raise RuntimeError("Pexels indisponível.")
-            try:
-                dados = _json_request(VIDEO_SEARCH, chave, {
-                    "query": _query(batida, indice),
-                    "orientation": "portrait",
-                    "per_page": 10,
-                    "locale": "en-US",
-                })
-            except Exception:
-                dados = {}
-            videos = dados.get("videos") or []
-            escolha = next(((video, _escolher_video(video)) for video in videos
-                            if isinstance(video, dict) and _escolher_video(video)), None)
-            if escolha is None:
-                reserva = _json_request(PHOTO_SEARCH, chave, {
-                    "query": _query(batida, indice), "orientation": "portrait", "per_page": 5,
-                })
-                fotos = reserva.get("photos") or []
-                foto = next((f for f in fotos if isinstance(f, dict) and (
-                    f.get("src", {}).get("large2x") or f.get("src", {}).get("original")
-                )), None)
-                if foto:
-                    caminho = destino.with_suffix(".jpg")
-                    _guardar_imagem(_bytes(foto["src"].get("large2x") or foto["src"].get("original")), caminho)
-                    autor = str(foto.get("photographer") or "Fotógrafo Pexels")
-                    pagina = str(foto.get("url") or "https://www.pexels.com/")
-                    credito = {"autor": autor, "url": pagina, "tipo": "fotografia"}
-                    clips.append({"path": str(caminho), "tipo": "imagem"})
-                    creditos.append(credito)
+            escolha = None
+            for consulta in _consultas(indice):
+                try:
+                    dados = _json_request(VIDEO_SEARCH, chave, {
+                        "query": consulta, "orientation": "portrait",
+                        "per_page": 10, "locale": "en-US",
+                    })
+                    videos = dados.get("videos") or []
+                    escolha = next(((video, _escolher_video(video)) for video in videos
+                                    if isinstance(video, dict) and _escolher_video(video)), None)
+                    if escolha:
+                        break
+                except Exception:
                     continue
-                raise RuntimeError("Pexels sem resultados verticais.")
+            if escolha is None:
+                raise RuntimeError("Pexels sem resultados verticais; usar fundo escuro.")
             video, ficheiro = escolha
             caminho = destino.with_suffix(".mp4")
             caminho.write_bytes(_bytes(ficheiro["link"]))

@@ -31,6 +31,7 @@ ESTRATEGIA_PADRAO = {
     "formatos": ["lista de 3 dicas", "comparação de custos", "antes e depois", "pergunta e resposta", "mini história do Mikey", "achado do dia"],
     "proporcao_afiliado": [0.2, 0.4],
     "posts_por_dia": 3,
+    "temas": ["Portugal vs Brasil sem inventar precos", "2 tipos de imigrantes, com respeito e sem generalizacoes", "erros de quem monta o primeiro T1"],
 }
 
 
@@ -144,7 +145,7 @@ def pedir_ao_modelo(estrategia, prods, historico, dia):
         "Decide o conteúdo de HOJE. Responde SÓ com um objeto JSON, sem texto à volta, com as chaves: "
         '"pilar" (um dos pilares), "formato" (um dos formatos), "ideia" (uma frase), '
         '"produto_id" (id de produtos_disponiveis ou null), "com_afiliado" (true/false), '
-        '"hora_publicacao" ("HH:MM"), "nota" (uma frase). Não inventes preços, descontos nem resultados.\n\n'
+        '"hora_publicacao" ("HH:MM"), "nota" (uma frase). Escolhe um tema de estrategia.temas: Portugal vs Brasil sem inventar precos; 2 tipos de imigrantes com respeito; erros de quem monta o primeiro T1. Nao inventes precos, descontos nem resultados.\n\n'
         + json.dumps(contexto, ensure_ascii=False)
     )
     texto, modelo = motor.executar_agente(
@@ -160,23 +161,38 @@ def registar(dia, modelo, dec):
     if not ficheiro.exists():
         ficheiro.write_text(CABECALHO, encoding="utf-8")
     linha = f"| {dia.isoformat()} | {modelo} | {dec['pilar']} | {dec['formato']} | {dec['produto_id'] or '-'} | {'sim' if dec['com_afiliado'] else 'nao'} |\n"
-    with open(ficheiro, "a", encoding="utf-8") as f:
-        f.write(linha)
+    existentes = ficheiro.read_text(encoding="utf-8").splitlines(keepends=True)
+    restantes = [item for item in existentes if not item.startswith(f"| {dia.isoformat()} |")]
+    ficheiro.write_text("".join(restantes) + linha, encoding="utf-8")
+
+
+def _data_utc():
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).date()
 
 
 def _decidir(forcar=False):
     if controlo.pausado():
         print("Empresa em PAUSA (existe memoria/PAUSA). Nada feito.")
         return 0
-    from datetime import datetime, timezone
-    dia = datetime.now(timezone.utc).date()
+    dia = _data_utc()
     estrategia = ler_json(MEM / "estrategia.json", ESTRATEGIA_PADRAO)
     for k, v in ESTRATEGIA_PADRAO.items():
         estrategia.setdefault(k, v)
-    historico, prods = ultimos_registos(10), produtos()
-    if historico and historico[-1]["data"] == dia.isoformat():
-        print("O CEO já decidiu hoje (" + dia.isoformat() + "); reutilizo a decisão para permitir repetir a geração.")
+    historico, prods = ultimos_registos(50), produtos()
+    hoje = dia.isoformat()
+    try:
+        licoes = (MEM / "licoes.md").read_text(encoding="utf-8")
+    except OSError:
+        licoes = ""
+    falhou_hoje = any(linha.startswith(f"- {hoje}:") and "falha" in linha.casefold() for linha in licoes.splitlines())
+    decisao_hoje = next((registro for registro in reversed(historico) if registro["data"] == hoje), None)
+    if decisao_hoje and not falhou_hoje:
+        print("O CEO ja decidiu hoje (" + hoje + "); reutilizo a decisao.")
         return 0
+    if falhou_hoje:
+        historico = [registro for registro in historico if registro["data"] != hoje]
+        print("A run anterior de hoje falhou; vou escolher uma nova decisao.")
     origem, modelo = "modelo", ""
     try:
         bruto, modelo = pedir_ao_modelo(estrategia, prods, historico, dia)

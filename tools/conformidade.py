@@ -7,7 +7,7 @@ import unicodedata
 AVISO_AFILIADO = "Link de afiliado: podemos receber uma comissão, sem custo extra para ti."
 AVISO_IA = "Conteúdo criado com ajuda de IA."
 _PADROES_BLOQUEADOS = (
-    (re.compile(r"€|\beuros?\b|\beur\b", re.IGNORECASE), "valor monetário"),
+    (re.compile(r"\u20ac|R\$|\$|\beuros?\b|\beur\b", re.IGNORECASE), "valor monetario"),
     (re.compile(r"\d+\s?%|\bpor\s+cento\b", re.IGNORECASE), "percentagem"),
     (
         re.compile(
@@ -49,6 +49,13 @@ _NUMERO_POR_EXTENSO = re.compile(
     r"novecentas|mil)\b",
     re.IGNORECASE,
 )
+_CONTAGEM_SIMPLES = re.compile(
+    r"\b(?:[1-4]|um|uma|dois|duas|tres|quatro)\s+"
+    r"(?:tipos?|erros?|formas?|ideias?|dicas?|passos?|pontos?|motivos?|"
+    r"maneiras?|habitos?|opcoes?|categorias?|exemplos?|coisas?|diferencas?)\b",
+    re.IGNORECASE,
+)
+
 _MEDIDA_EXTENSO = re.compile(
     rf"\b{_NUMERO_EXTENSO}(?:\s+(?:e\s+)?{_NUMERO_EXTENSO}){{0,3}}\s+"
     r"(?:cent[ií]metros?|cm|metros?|m|mil[ií]metros?|mm|quil[oô]metros?|km|"
@@ -59,17 +66,23 @@ _URL = re.compile(r"https?://\S+", re.IGNORECASE)
 
 
 def tem_numero_ou_medida(texto):
-    """Detecta algarismos e numeros por extenso, sem tratar T1 como numero."""
+    """Bloqueia numeros inventados, exceto contagens editoriais simples do tema."""
     texto = re.sub(r"\bT1\b", " ", str(texto), flags=re.IGNORECASE)
     sem_acentos = "".join(
         caractere for caractere in unicodedata.normalize("NFKD", texto)
         if not unicodedata.combining(caractere)
     )
+    sem_acentos = _CONTAGEM_SIMPLES.sub(" ", sem_acentos)
     return bool(
-        _NUMERO.search(texto)
+        _NUMERO.search(sem_acentos)
         or _NUMERO_POR_EXTENSO.search(sem_acentos)
         or _MEDIDA_EXTENSO.search(sem_acentos)
     )
+
+
+def contar_frases(bloco):
+    partes = re.split(r"(?<=[.!?])\s+", str(bloco).strip())
+    return len([parte for parte in partes if parte.strip()])
 
 
 def _texto_publicavel(conteudo):
@@ -91,11 +104,13 @@ def validar_conteudo(conteudo, afiliado=None):
     if not isinstance(conteudo, dict):
         raise TypeError("O conteúdo tem de ser um objeto.")
     texto = _texto_publicavel(conteudo)
+    texto = unicodedata.normalize("NFKD", texto)
+    texto_sem_contagens = _CONTAGEM_SIMPLES.sub(" ", texto)
     motivos = [
         motivo for padrao, motivo in _PADROES_BLOQUEADOS
         if padrao.search(texto)
     ]
-    texto_sem_t1 = re.sub(r"\bT1\b", " ", texto, flags=re.IGNORECASE)
+    texto_sem_t1 = re.sub(r"\bT1\b", " ", texto_sem_contagens, flags=re.IGNORECASE)
     texto_sem_acentos = "".join(
         caractere for caractere in unicodedata.normalize("NFKD", texto_sem_t1)
         if not unicodedata.combining(caractere)
@@ -112,8 +127,12 @@ def validar_conteudo(conteudo, afiliado=None):
         palavras = sum(len(re.findall(r"\b\w+\b", str(linha))) for linha in linhas)
         if len(linhas) != 4:
             motivos.append("guião deve ter quatro frases, uma por batida")
-        if not 110 <= palavras <= 165:
-            motivos.append(f"guião com {palavras} palavras (permitido: 110 a 165)")
+        if not 95 <= palavras <= 165:
+            motivos.append(f"guiao com {palavras} palavras (permitido: 95 a 165)")
+        for indice, bloco in enumerate(linhas, 1):
+            frases = contar_frases(bloco)
+            if not 2 <= frases <= 4:
+                motivos.append(f"bloco {indice} tem {frases} frases (permitido: 2 a 4)")
 
     legenda = str(conteudo.get("legenda") or "").casefold()
     tem_afiliado = bool(conteudo.get("com_afiliado")) if afiliado is None else bool(afiliado)

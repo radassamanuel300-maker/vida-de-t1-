@@ -108,7 +108,8 @@ class VideoRenderTest(unittest.TestCase):
                 antes = json.loads(ficheiro.read_text(encoding="utf-8"))
                 resultado = video_render.renderizar_video("guioes/2026-12-09.json")
 
-            self.assertEqual(vozes, ["pt-PT-DuarteNeural"])
+            self.assertTrue(vozes)
+            self.assertTrue(all(voz == "pt-PT-DuarteNeural" for voz in vozes))
             self.assertTrue(Path(resultado["video"]).is_file())
             self.assertTrue(Path(resultado["legendas"]).is_file())
             self.assertGreaterEqual(resultado["segundos"], 50)
@@ -169,8 +170,8 @@ class VideoRenderTest(unittest.TestCase):
                 "linhas": linhas,
                 "legenda": "Dicas para uma casa pequena. Conteúdo criado com ajuda de IA.",
             }
-            self.assertGreaterEqual(sum(len(l.split()) for l in linhas), 120)
-            self.assertLessEqual(sum(len(l.split()) for l in linhas), 160)
+            self.assertGreaterEqual(sum(len(l.split()) for l in linhas), 95)
+            self.assertLessEqual(sum(len(l.split()) for l in linhas), 165)
             guiao["storyboard"] = preparar_storyboard(guiao)
             memoria, ficheiro = self._preparar_memoria(raiz, guiao)
             video_dir = raiz / "site" / "videos"

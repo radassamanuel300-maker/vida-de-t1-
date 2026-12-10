@@ -4,11 +4,11 @@ import json
 import re
 
 from agentes.comum import motor, texto
-from tools.conformidade import tem_numero_ou_medida, validar_conteudo
+from tools.conformidade import contar_frases, tem_numero_ou_medida, validar_conteudo
 
 SISTEMA_PADRAO = "És o agente de Conformidade do canal Vida de T1. Reprovas qualquer afirmação não sustentada."
 PROIBIDO = [
-    (r"€|\beuros?\b|\beur\b", "valor em euros"),
+    (r"\u20ac|R\$|\$|\beuros?\b|\beur\b", "valor monetario"),
     (r"\d+\s?%|\bpor ?cento\b", "percentagem"),
     (r"\bdescont\w*|\bpromo\w*|\boferta\b|\bsaldos?\b", "desconto ou promoção"),
     (r"\b(eu |já )?(testei|comprei|experimentei|usei)\b", "afirma ter testado ou comprado"),
@@ -34,8 +34,11 @@ def verificar_codigo(guiao):
     n = texto.contar_palavras(linhas)
     if len(linhas) != 4:
         motivos.append("guião deve ter quatro blocos de fala")
-    if not 110 <= n <= 165:
-        motivos.append(f"guião com {n} palavras (permitido 110 a 165)")
+    if not 95 <= n <= 165:
+        motivos.append(f"guião com {n} palavras (permitido 95 a 165)")
+    for indice, bloco in enumerate(linhas, 1):
+        if not 2 <= contar_frases(bloco) <= 4:
+            motivos.append(f"bloco {indice} deve ter 2 a 4 frases")
     if tem_numero_ou_medida(todo):
         motivos.append("guião contém número ou medida por extenso")
     return motivos
