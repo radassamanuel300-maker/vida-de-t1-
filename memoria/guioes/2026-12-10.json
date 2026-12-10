@@ -1,37 +1,86 @@
 {
   "data": "2026-12-10",
-  "estado": "rejeitado",
+  "estado": "aprovado",
   "pilar": "dicas",
   "formato": "lista de 3 dicas",
   "produto_id": null,
   "com_afiliado": false,
-  "hora_publicacao": "10:00",
-  "titulo": "Erros clássicos ao montar o T1 em Portugal",
-  "gancho": "Montar o seu primeiro T1 em Portugal pode parecer simples, mas alguns deslizes básicos atrapalham a rotina da casa nova. Muita gente chega cheia de planos e acaba tropeçando em detalhes fáceis de evit",
+  "hora_publicacao": "18:00",
+  "titulo": "Erros comuns ao montar o primeiro T1 em Portugal",
+  "gancho": "Chegar em Portugal e querer mobiliar o seu T1 inteiro logo na primeira semana é uma armadilha clássica. A ansiedade de ver a casa pronta faz a gente cometer deslizes que pesam na rotina e no espaço. S",
   "linhas": [
-    "Exagerar na quantidade de móveis antes de entender o espaço real da sala é um deslize clássico. As divisões por aqui costumam ser compactas e cada canto livre faz diferença no dia a dia.",
-    "Ignorar o isolamento térmico na hora de escolher os têxteis para o quarto também atrapalha bastante. Trocar mantas leves por opções encorpadas garante conforto genuíno nas noites frias.",
-    "Comprar tudo de uma vez só impede que você perceba o que realmente falta na sua rotina. Observar o espaço por algumas semanas ajuda a priorizar utilidades práticas sem acumular tralha.",
-    "Guardar essas dicas evita dor de cabeça na hora de organizar o seu lar. Deixe seu comentário contando qual foi o seu maior desafio ao chegar."
+    "Comprar móveis grandes demais antes de entender a circulação real dos cômodos compactos é um erro comum por aqui. Cada espaço conta muito no dia a dia, então vale planejar tudo com calma antes de fechar qualquer pedido.",
+    "Encher os armários com itens de decoração desnecessários que só acumulam pó e ocupam espaço precioso também atrapalha bastante. Priorizar a funcionalidade traz muito mais leveza para a organização da casa logo nos primeiros meses.",
+    "Ignorar a importância de observar a iluminação natural e o aquecimento de cada divisão antes de comprar mantas pesadas estraga o conforto. Entender como o apartamento reage ao clima local muda totalmente o seu bem-estar diário.",
+    "Aproveite cada etapa dessa mudança com paciência para deixar o seu cantinho com a sua cara aos poucos. Salve este vídeo para consultar sempre que precisar reorganizar os espaços por aqui."
   ],
-  "legenda": "Montar um T1 em Portugal exige paciência e escolhas inteligentes para o dia a dia. Conta aqui nos comentários o que mais te surpreendeu na sua mudança!\n\nConteúdo criado com ajuda de IA.",
+  "legenda": "Montar a primeira casa em Portugal exige calma e estratégia para evitar excessos no dia a dia do T1.\n\nConteúdo criado com ajuda de IA.",
   "hashtags": [
-    "#vidadet1",
-    "#moraremportugal",
-    "#brasileirosemportugal",
-    "#mudancaportugal",
-    "#rotina"
+    "#vidadet1"
   ],
-  "storyboard": null,
+  "storyboard": {
+    "duracao_segundos": 55,
+    "formato": "9:16",
+    "estilo": "flat 2D",
+    "personagem": "Mikey",
+    "batidas": [
+      {
+        "inicio_segundos": 0,
+        "fim_segundos": 13,
+        "visual": "Gancho visual comparativo, respeitoso e sem estereótipos.",
+        "fala": [
+          "Comprar móveis grandes demais antes de entender a circulação real dos cômodos compactos é um erro comum por aqui. Cada espaço conta muito no dia a dia, então vale planejar tudo com calma antes de fechar qualquer pedido."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 13,
+        "fim_segundos": 26,
+        "visual": "Mostra uma dica prática para viver num T1.",
+        "fala": [
+          "Encher os armários com itens de decoração desnecessários que só acumulam pó e ocupam espaço precioso também atrapalha bastante. Priorizar a funcionalidade traz muito mais leveza para a organização da casa logo nos primeiros meses."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 26,
+        "fim_segundos": 39,
+        "visual": "Ponte transparente para a loja de essenciais em Portugal.",
+        "fala": [
+          "Ignorar a importância de observar a iluminação natural e o aquecimento de cada divisão antes de comprar mantas pesadas estraga o conforto. Entender como o apartamento reage ao clima local muda totalmente o seu bem-estar diário."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 39,
+        "fim_segundos": 50,
+        "visual": "Fecho falado que prepara o ecrã preto final.",
+        "fala": [
+          "Aproveite cada etapa dessa mudança com paciência para deixar o seu cantinho com a sua cara aos poucos. Salve este vídeo para consultar sempre que precisar reorganizar os espaços por aqui."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      }
+    ],
+    "aviso_afiliado": false,
+    "titulo": "Erros comuns ao montar o primeiro T1 em Portugal"
+  },
   "modelos": {
     "roteirista": "gemini/gemini-3.5-flash-lite",
     "humanizador": "gemini/gemini-3.5-flash-lite",
-    "conformidade": ""
+    "conformidade": "gemini/gemini-3.5-flash-lite"
   },
   "alteracoes_humanizador": [
-    "H",
-    "u",
-    "m"
+    "C",
+    "o",
+    "r"
   ],
   "avisos_adicionados": [
     "aviso de IA"
@@ -39,25 +88,60 @@
   "rondas": [
     {
       "ronda": 1,
-      "aprovado": false,
-      "motivos": [
-        "expressão não adaptada a português de Portugal"
-      ]
-    },
-    {
-      "ronda": 2,
-      "aprovado": false,
-      "motivos": [
-        "expressão não adaptada a português de Portugal"
-      ]
-    },
-    {
-      "ronda": 3,
-      "aprovado": false,
-      "motivos": [
-        "falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidas 59 palavras; permitido 115 a 145 (folga para 95 a 165); bloco 1 tem 1 frases; permitido 2 a 4; bloco 2 tem 1 frases; permitido 2 a 4; bloco 3 tem 1 frases; permitido 2 a 4; bloco 4 tem 1 frases; permitido 2 a 4 "
-      ]
+      "aprovado": true,
+      "motivos": []
     }
   ],
-  "idioma": "pt-BR"
+  "idioma": "pt-BR",
+  "creditos_visuais": [
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Building covered in plants ",
+      "url": "https://coverr.co/videos/lN9PxFM0Bj"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Duct-tape Moving Van.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ADuct-tape_Moving_Van.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "View of a kitchen",
+      "url": "https://coverr.co/videos/4E2vdW7BEf"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Stuffing a turkey",
+      "url": "https://coverr.co/videos/aGfJlf9vL2"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:ONE FAMILY OF FOUR MOVED INTO THE ATTIC OF THEIR HOME TO SEE IF THEY COULD LIVE WITHOUT \"ESSENTIALS\" AND DO THEIR... - NARA - 555444.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3AONE_FAMILY_OF_FOUR_MOVED_INTO_THE_ATTIC_OF_THEIR_HOME_TO_SEE_IF_THEY_COULD_LIVE_WITHOUT_%22ESSENTIALS%22_AND_DO_THEIR..._-_NARA_-_555444.jpg"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Small urine storage tank (5966436771).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASmall_urine_storage_tank_%285966436771%29.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "A young man uses his smartphone standing on the street",
+      "url": "https://coverr.co/videos/pWpxw4G5a5"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Happy father preparing a baby room",
+      "url": "https://coverr.co/videos/UperpIsTzG"
+    }
+  ],
+  "url_video": "https://radassamanuel300-maker.github.io/vida-de-t1-/videos/2026-12-10.mp4"
 }
