@@ -1,0 +1,63 @@
+{
+  "data": "2026-12-10",
+  "estado": "rejeitado",
+  "pilar": "dicas",
+  "formato": "lista de 3 dicas",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "10:00",
+  "titulo": "Erros clássicos ao montar o T1 em Portugal",
+  "gancho": "Montar o seu primeiro T1 em Portugal pode parecer simples, mas alguns deslizes básicos atrapalham a rotina da casa nova. Muita gente chega cheia de planos e acaba tropeçando em detalhes fáceis de evit",
+  "linhas": [
+    "Exagerar na quantidade de móveis antes de entender o espaço real da sala é um deslize clássico. As divisões por aqui costumam ser compactas e cada canto livre faz diferença no dia a dia.",
+    "Ignorar o isolamento térmico na hora de escolher os têxteis para o quarto também atrapalha bastante. Trocar mantas leves por opções encorpadas garante conforto genuíno nas noites frias.",
+    "Comprar tudo de uma vez só impede que você perceba o que realmente falta na sua rotina. Observar o espaço por algumas semanas ajuda a priorizar utilidades práticas sem acumular tralha.",
+    "Guardar essas dicas evita dor de cabeça na hora de organizar o seu lar. Deixe seu comentário contando qual foi o seu maior desafio ao chegar."
+  ],
+  "legenda": "Montar um T1 em Portugal exige paciência e escolhas inteligentes para o dia a dia. Conta aqui nos comentários o que mais te surpreendeu na sua mudança!\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#vidadet1",
+    "#moraremportugal",
+    "#brasileirosemportugal",
+    "#mudancaportugal",
+    "#rotina"
+  ],
+  "storyboard": null,
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "gemini/gemini-3.5-flash-lite",
+    "conformidade": ""
+  },
+  "alteracoes_humanizador": [
+    "H",
+    "u",
+    "m"
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": false,
+      "motivos": [
+        "expressão não adaptada a português de Portugal"
+      ]
+    },
+    {
+      "ronda": 2,
+      "aprovado": false,
+      "motivos": [
+        "expressão não adaptada a português de Portugal"
+      ]
+    },
+    {
+      "ronda": 3,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidas 59 palavras; permitido 115 a 145 (folga para 95 a 165); bloco 1 tem 1 frases; permitido 2 a 4; bloco 2 tem 1 frases; permitido 2 a 4; bloco 3 tem 1 frases; permitido 2 a 4; bloco 4 tem 1 frases; permitido 2 a 4 "
+      ]
+    }
+  ],
+  "idioma": "pt-BR"
+}
