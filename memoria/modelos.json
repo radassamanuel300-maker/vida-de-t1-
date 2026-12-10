@@ -1,5 +1,5 @@
 {
-  "ordem": ["openrouter", "gemini", "nvidia"],
+  "ordem": ["gemini", "openrouter", "nvidia"],
   "fornecedores": {
     "gemini": {
       "url_base": "https://generativelanguage.googleapis.com/v1beta/openai",
@@ -17,5 +17,5 @@
       "modelos": ["nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b"]
     }
   },
-  "nota": "Ordem de fallback: OpenRouter, Gemini e NVIDIA, para tentar Gemini antes dos modelos NVIDIA com timeout longo. O router usa pelo menos 2048 max_tokens para reservar espaco suficiente a modelos de reasoning."
+  "nota": "Ordem de fallback: Gemini, OpenRouter e NVIDIA. O router usa pelo menos 2048 max_tokens; respostas vazias ou tool calls incompletas são descartadas para tentar o modelo seguinte."
 }

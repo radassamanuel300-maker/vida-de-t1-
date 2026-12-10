@@ -97,9 +97,60 @@ class LlmTest(unittest.TestCase):
             llm.completar([{"role": "user", "content": "teste"}], max_tokens=512, config=config)
         self.assertEqual(pedir.call_args.args[3]["max_tokens"], 2048)
 
-    def test_ordem_configurada_tenta_gemini_antes_de_nvidia(self):
+    def test_ordem_configurada_tenta_gemini_primeiro(self):
         config = llm.carregar_config()
-        self.assertEqual(config["ordem"], ["openrouter", "gemini", "nvidia"])
+        self.assertEqual(config["ordem"], ["gemini", "openrouter", "nvidia"])
+
+    def test_conteudo_em_partes_de_texto_openai_e_normalizado(self):
+        config = {
+            "ordem": ["fornecedor"],
+            "fornecedores": {
+                "fornecedor": {
+                    "url_base": "https://example.invalid/v1",
+                    "chave": "CHAVE_TESTE",
+                    "modelos": ["modelo"],
+                }
+            },
+        }
+        resposta = {"choices": [{"message": {"content": [
+            {"type": "text", "text": "texto "}, {"type": "text", "text": "final"}
+        ]}}]}
+        with patch.dict(os.environ, {"CHAVE_TESTE": "placeholder"}), patch.object(
+            llm, "_pedir", return_value=resposta
+        ):
+            self.assertEqual(
+                llm.completar([{"role": "user", "content": "teste"}], config=config)[0],
+                "texto final",
+            )
+
+    def test_tool_call_incompleta_e_descartada_antes_do_fallback(self):
+        config = {
+            "ordem": ["primeiro", "reserva"],
+            "fornecedores": {
+                nome: {
+                    "url_base": "https://example.invalid/v1",
+                    "chave": f"{nome.upper()}_TESTE",
+                    "modelos": [f"modelo-{nome}"],
+                }
+                for nome in ("primeiro", "reserva")
+            },
+        }
+        incompleta = {"choices": [{"message": {"content": None, "tool_calls": [{"id": "call-1"}]}}]}
+        valida = {"choices": [{"message": {"content": None, "tool_calls": [{
+            "id": "call-2", "function": {"name": "memoria_ler", "arguments": "{}"}
+        }]}}]}
+        variaveis = {"PRIMEIRO_TESTE": "primeiro-placeholder", "RESERVA_TESTE": "reserva-placeholder"}
+        with patch.dict(os.environ, variaveis), patch.object(
+            llm, "_pedir", side_effect=[incompleta, valida]
+        ) as pedir, self.assertLogs("agentes.comum.llm", level="WARNING"):
+            resposta, origem = llm.completar_com_ferramentas(
+                [{"role": "user", "content": "teste"}],
+                [{"type": "function", "function": {"name": "memoria_ler"}}],
+                config=config,
+            )
+        self.assertEqual(pedir.call_count, 2)
+        self.assertEqual(origem, "reserva/modelo-reserva")
+        self.assertEqual(resposta["tool_calls"][0]["id"], "call-2")
 
 
 

@@ -20,4 +20,6 @@
 
 2026-12-09 | Manter PAUSA e PAUSA_PUBLICACAO ativos ate aprovacao humana da qualidade do video | Continuar ciclo/postagens enquanto se corrige qualidade | Bloqueia chamadas ao Buffer e permite que workflow agendado termine sem abrir Issue.
 
-2026-12-09 | Usar quatro blocos longos com vÌdeo Pexels vertical, crÈditos na legenda e cart„o final preto | Imagens geradas ou slides est·ticos | Conte˙do real creditado, cortes temporizados pela fala e pausa de publicaÁ„o mantida atÈ aprovaÁ„o do dono.
+2026-12-09 | Usar quatro blocos longos com v√≠deo Pexels vertical, cr√©ditos na legenda e cart√£o final preto | Imagens geradas ou slides est√°ticos | Conte√∫do real creditado, cortes temporizados pela fala e pausa de publica√ß√£o mantida at√© aprova√ß√£o do dono.
+
+2026-12-10 | Tentar Gemini antes de OpenRouter e validar tool calls completas | OpenRouter primeiro, com chamadas truthy sem estrutura | Gemini reduz espera no fallback; respostas incompletas s?o descartadas e seguem para o pr?ximo modelo.

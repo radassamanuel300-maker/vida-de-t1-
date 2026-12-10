@@ -37,6 +37,35 @@ def _redigir(texto, chaves):
     return texto
 
 
+def _texto_resposta(conteudo):
+    if isinstance(conteudo, str):
+        return conteudo
+    if isinstance(conteudo, list):
+        partes = [
+            item.get("text", "")
+            for item in conteudo
+            if isinstance(item, dict) and isinstance(item.get("text"), str)
+        ]
+        return "".join(partes)
+    return ""
+
+
+def _validar_tool_calls(chamadas):
+    if not isinstance(chamadas, list) or not chamadas:
+        return False
+    for chamada in chamadas:
+        if not isinstance(chamada, dict):
+            return False
+        funcao = chamada.get("function")
+        if not isinstance(funcao, dict):
+            return False
+        if not isinstance(funcao.get("name"), str) or not funcao["name"].strip():
+            return False
+        if not isinstance(funcao.get("arguments"), str):
+            return False
+    return True
+
+
 def _pedir(metodo, url, chave, corpo=None, timeout=60):
     dados = json.dumps(corpo).encode("utf-8") if corpo is not None else None
     pedido = urllib.request.Request(
@@ -80,14 +109,28 @@ def _resposta_modelo(mensagens, temperatura, max_tokens, config, ferramentas=Non
                 corpo["tools"] = ferramentas
             try:
                 dados = _pedir("POST", forn["url_base"] + "/chat/completions", chave, corpo)
-                resposta = dados["choices"][0]["message"]
+                escolha = dados["choices"][0]
+                resposta = escolha["message"]
                 if not isinstance(resposta, dict):
                     raise ValueError("resposta do modelo sem mensagem")
                 chamadas = resposta.get("tool_calls") or []
-                conteudo = resposta.get("content")
-                if chamadas or (isinstance(conteudo, str) and conteudo.strip()):
+                conteudo = _texto_resposta(resposta.get("content"))
+                if chamadas and _validar_tool_calls(chamadas):
+                    resposta = dict(resposta)
+                    resposta["content"] = conteudo or None
                     return resposta, f"{nome}/{modelo}"
-                raise ValueError("resposta vazia")
+                if conteudo.strip():
+                    resposta = dict(resposta)
+                    resposta["content"] = conteudo
+                    return resposta, f"{nome}/{modelo}"
+                motivo = "resposta vazia"
+                if escolha.get("finish_reason") == "length":
+                    motivo = "resposta vazia: limite de tokens atingido"
+                elif resposta.get("reasoning"):
+                    motivo = "resposta sem conteúdo visível após reasoning"
+                elif chamadas:
+                    motivo = "tool_calls incompletas ou inválidas"
+                raise ValueError(motivo)
             except urllib.error.HTTPError as e:
                 detalhe = _redigir(e.read().decode("utf-8", "replace")[:200], chaves)
                 erro = f"HTTP {e.code} {detalhe}"

@@ -25,4 +25,6 @@
 
 - 2026-12-09: Postagens pausadas pelo dono com memoria/PAUSA e memoria/PAUSA_PUBLICACAO. CEO gerar/publicar e tools/buffer.py terminam sem erro fatal nem chamadas ao Buffer quando pausados.
 
-- 2026-12-09: novo formato de 120-160 palavras em quatro blocos; Pexels video search vertical com crÈdito na legenda, reserva /v1/search e fundo escuro; render sincronizado a WordBoundary, 24 fps e ecr„ preto final. PAUSA e PAUSA_PUBLICACAO mantidas.
+- 2026-12-09: novo formato de 120-160 palavras em quatro blocos; Pexels video search vertical com cr√©dito na legenda, reserva /v1/search e fundo escuro; render sincronizado a WordBoundary, 24 fps e ecr√£ preto final. PAUSA e PAUSA_PUBLICACAO mantidas.
+
+- 2026-12-10: convertidos os bytes CP1252 inv?lidos para UTF-8 em tr?s ficheiros de mem?ria; teste novo verifica todos os .md/.json/.py/.txt. Gemini passou para primeiro fornecedor; llm valida tool calls e reporta respostas sem conte?do. 62 testes e compileall passaram. PAUSA_PUBLICACAO continua ativa.

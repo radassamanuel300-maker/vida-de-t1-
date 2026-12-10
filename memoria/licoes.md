@@ -25,5 +25,7 @@
 
 - 2026-12-09 | Pausa urgente de publicacoes ate aprovacao humana do video | Ficheiros memoria/PAUSA e memoria/PAUSA_PUBLICACAO verificados no CEO e adaptador Buffer | Testes offline confirmam fim limpo sem HEAD/canais/API | Interromper no inicio da etapa para evitar qualquer efeito externo.
 
-- 2026-12-09 | Novo formato curto de Vida de T1 | Pexels v1/videos/search com orientaÁ„o portrait, crÈditos guardados na legenda e reserva v1/search/fundo escuro | Mocks verificam pesquisa, download, autorizaÁ„o sem Bearer, crÈditos, fallback e alinhamento WordBoundary | Nunca imprimir a chave Pexels; manter PAUSA_PUBLICACAO atÈ validaÁ„o humana do vÌdeo.
+- 2026-12-09 | Novo formato curto de Vida de T1 | Pexels v1/videos/search com orienta√ß√£o portrait, cr√©ditos guardados na legenda e reserva v1/search/fundo escuro | Mocks verificam pesquisa, download, autoriza√ß√£o sem Bearer, cr√©ditos, fallback e alinhamento WordBoundary | Nunca imprimir a chave Pexels; manter PAUSA_PUBLICACAO at√© valida√ß√£o humana do v√≠deo.
 - 2026-12-10 | Falha na etapa CEO gerar | gerar | Parou sem repeti√ß√£o autom√°tica | A geracao do guiao falhou; o video nao sera renderizado.
+
+- 2026-12-10 | Di?rio falhou a leitura de mem?ria por byte CP1252 inv?lido; alguns tool calls/respostas vieram vazios | Reparados bytes inv?lidos sem alterar sequ?ncias UTF-8 existentes, adicionado scan UTF-8 estrito e valida??o de estrutura; Gemini agora ? tentado primeiro | Teste cobre todos os ficheiros textuais e fallback de tool call inv?lida | Manter encoding expl?cito nas leituras e n?o aceitar tool_calls apenas por serem truthy.
