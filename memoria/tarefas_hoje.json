@@ -1,12 +1,12 @@
 {
-  "pilar": "dicas",
+  "pilar": "achados",
   "formato": "lista de 3 dicas",
-  "ideia": "Três erros clássicos de quem monta o primeiro T1 em Portugal e acha que precisa de tudo logo no primeiro dia.",
+  "ideia": "Três erros clássicos ao montar o primeiro T1 em Portugal e como evitá-los.",
   "produto_id": null,
   "com_afiliado": false,
-  "hora_publicacao": "18:00",
-  "nota": "Abordagem focada em estratégia e erros comuns do primeiro T1, sem inventar preços nem usar produtos repetidos.",
-  "data": "2026-12-10",
+  "hora_publicacao": "10:00",
+  "nota": "Foco no tema de erros de quem monta o primeiro T1, sem inventar preços.",
+  "data": "2026-12-11",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }

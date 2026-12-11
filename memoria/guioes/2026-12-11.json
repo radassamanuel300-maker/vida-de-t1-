@@ -1,0 +1,62 @@
+{
+  "data": "2026-12-11",
+  "estado": "rejeitado",
+  "pilar": "achados",
+  "formato": "lista de 3 dicas",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "10:00",
+  "titulo": "Erros ao montar o primeiro T1 em Portugal",
+  "gancho": "Muita gente erra feio ao montar a casa nova logo na chegada.",
+  "linhas": [
+    "Muita gente erra feio ao montar a casa nova logo na chegada. Tentar trazer a mudança inteira do Brasil só ocupa espaço e atrapalha a sua rotina.",
+    "No seu T1, priorize o essencial para o dia a dia e evite exageros nos primeiros meses. Medir bem os cantos antes de escolher qualquer mobília evita aquela dor de cabeça na hora de encaixar tudo.",
+    "Organizar cada cômodo com calma muda totalmente a sua rotina por aqui. Quando a gente simplifica o espaço e foca no que importa, a adaptação flui muito melhor no novo país.",
+    "Se você quer deixar seu cantinho mais prático sem complicação, aproveite para conferir as novidades no perfil. Já segue a página para acompanhar tudo sobre a vida em Portugal."
+  ],
+  "legenda": "Montar um T1 em Portugal exige foco no que realmente importa no dia a dia. Comente aqui qual foi a sua maior dificuldade na mudança!\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#vidadet1",
+    "#moraremportugal",
+    "#brasileirosemportugal",
+    "#mudancaportugal"
+  ],
+  "storyboard": null,
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "gemini/gemini-3.5-flash-lite",
+    "conformidade": ""
+  },
+  "alteracoes_humanizador": [
+    "E",
+    "x",
+    "p"
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidas 146 palavras; permitido 115 a 145 (folga para 95 a 165) (apos 2 auto-ajustes)."
+      ]
+    },
+    {
+      "ronda": 2,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidas 78 palavras; permitido 115 a 145 (folga para 95 a 165); bloco 3 tem 1 frases; permitido 2 a 4; bloco 4 tem 1 frases; permitido 2 a 4 (apos 2 auto-ajustes)."
+      ]
+    },
+    {
+      "ronda": 3,
+      "aprovado": false,
+      "motivos": [
+        "expressão não adaptada a português de Portugal"
+      ]
+    }
+  ],
+  "idioma": "pt-BR"
+}

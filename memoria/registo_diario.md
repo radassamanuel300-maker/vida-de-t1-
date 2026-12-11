@@ -4,3 +4,4 @@
 | 2026-12-08 | reserva | achados | pergunta e resposta | - | nao |
 | 2026-12-09 | reserva | casa pequena | achado do dia | - | nao |
 | 2026-12-10 | gemini/gemini-3.5-flash-lite | dicas | lista de 3 dicas | - | nao |
+| 2026-12-11 | gemini/gemini-3.5-flash-lite | achados | lista de 3 dicas | - | nao |

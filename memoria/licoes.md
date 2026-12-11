@@ -45,3 +45,6 @@
 
 - 2026-12-10: guiao rejeitado depois de 3 rondas (falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidas 59 palavras; permitido 115 a 145 (folga para 95 a 165); bloco 1 tem 1 frases; permitido 2 a 4; bloco 2 tem 1 frases; permitido 2 a).
 - 2026-12-10 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
+
+- 2026-12-11: guiao rejeitado depois de 3 rondas (expressão não adaptada a português de Portugal).
+- 2026-12-11 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
