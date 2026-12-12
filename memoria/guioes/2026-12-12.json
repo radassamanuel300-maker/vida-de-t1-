@@ -1,0 +1,150 @@
+{
+  "data": "2026-12-12",
+  "estado": "aprovado",
+  "pilar": "custos",
+  "formato": "comparação de custos",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "titulo": "Expectativas de Custos num T1",
+  "gancho": "Muita gente chega a Portugal achando que o custo de vida num T1 vai seguir exatamente a mesma lógica do Brasil. Mas a verdade é que a dinâmica das contas muda bastante na prática diária. Separamos doi",
+  "linhas": [
+    "Muita gente chega a Portugal achando que o custo de vida num T1 vai seguir a mesma lógica do Brasil. Só que a dinâmica das contas muda bastante na prática diária.",
+    "No Brasil a gente olha mais para o valor bruto do aluguel e do mercado. Aqui em Portugal, as despesas fixas com energia, água e telecomunicações pesam bastante no mês.",
+    "Organizar a casa começa por conhecer bem essas categorias antes de fechar o contrato do seu T1. Entender o peso real de cada conta ajuda a manter a tranquilidade durante o ano todo.",
+    "Curtiu a dica para organizar suas contas com mais tranquilidade por aqui? Então salva este vídeo para rever depois e confere o perfil para mais bastidores da vida na Europa."
+  ],
+  "legenda": "Ajustar o orçamento num T1 em Portugal exige entender novas categorias de despesas e hábitos diários. Salve o vídeo e siga para mais.\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#vidadet1",
+    "#moraremportugal",
+    "#brasileirosemportugal",
+    "#custodevida"
+  ],
+  "storyboard": {
+    "duracao_segundos": 55,
+    "formato": "9:16",
+    "estilo": "flat 2D",
+    "personagem": "Mikey",
+    "batidas": [
+      {
+        "inicio_segundos": 0,
+        "fim_segundos": 13,
+        "visual": "Gancho visual comparativo, respeitoso e sem estereótipos.",
+        "fala": [
+          "Muita gente chega a Portugal achando que o custo de vida num T1 vai seguir a mesma lógica do Brasil. Só que a dinâmica das contas muda bastante na prática diária."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 13,
+        "fim_segundos": 26,
+        "visual": "Mostra uma dica prática para viver num T1.",
+        "fala": [
+          "No Brasil a gente olha mais para o valor bruto do aluguel e do mercado. Aqui em Portugal, as despesas fixas com energia, água e telecomunicações pesam bastante no mês."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 26,
+        "fim_segundos": 39,
+        "visual": "Ponte transparente para a loja de essenciais em Portugal.",
+        "fala": [
+          "Organizar a casa começa por conhecer bem essas categorias antes de fechar o contrato do seu T1. Entender o peso real de cada conta ajuda a manter a tranquilidade durante o ano todo."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 39,
+        "fim_segundos": 50,
+        "visual": "Fecho falado que prepara o ecrã preto final.",
+        "fala": [
+          "Curtiu a dica para organizar suas contas com mais tranquilidade por aqui? Então salva este vídeo para rever depois e confere o perfil para mais bastidores da vida na Europa."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      }
+    ],
+    "aviso_afiliado": false,
+    "titulo": "Expectativas de Custos num T1"
+  },
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "gemini/gemini-3.5-flash-lite",
+    "conformidade": "gemini/gemini-3.5-flash-lite"
+  },
+  "alteracoes_humanizador": [
+    "A",
+    "j",
+    "u"
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": true,
+      "motivos": []
+    }
+  ],
+  "idioma": "pt-BR",
+  "creditos_visuais": [
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Building covered in plants ",
+      "url": "https://coverr.co/videos/lN9PxFM0Bj"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Duct-tape Moving Van.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ADuct-tape_Moving_Van.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "View of a kitchen",
+      "url": "https://coverr.co/videos/4E2vdW7BEf"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Stuffing a turkey",
+      "url": "https://coverr.co/videos/aGfJlf9vL2"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:ONE FAMILY OF FOUR MOVED INTO THE ATTIC OF THEIR HOME TO SEE IF THEY COULD LIVE WITHOUT \"ESSENTIALS\" AND DO THEIR... - NARA - 555444.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3AONE_FAMILY_OF_FOUR_MOVED_INTO_THE_ATTIC_OF_THEIR_HOME_TO_SEE_IF_THEY_COULD_LIVE_WITHOUT_%22ESSENTIALS%22_AND_DO_THEIR..._-_NARA_-_555444.jpg"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Small urine storage tank (5966436771).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASmall_urine_storage_tank_%285966436771%29.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "A young man uses his smartphone standing on the street",
+      "url": "https://coverr.co/videos/pWpxw4G5a5"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Happy father preparing a baby room",
+      "url": "https://coverr.co/videos/UperpIsTzG"
+    }
+  ],
+  "url_video": "https://radassamanuel300-maker.github.io/vida-de-t1-/videos/2026-12-12.mp4"
+}

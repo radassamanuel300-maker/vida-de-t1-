@@ -1,12 +1,12 @@
 {
-  "pilar": "achados",
-  "formato": "lista de 3 dicas",
-  "ideia": "Três erros clássicos ao montar o primeiro T1 em Portugal e como evitá-los.",
+  "pilar": "custos",
+  "formato": "comparação de custos",
+  "ideia": "Comparar as expectativas reais de despesas fixas num T1 em Portugal sem inventar preços nem usar dados de pagamento.",
   "produto_id": null,
   "com_afiliado": false,
-  "hora_publicacao": "10:00",
-  "nota": "Foco no tema de erros de quem monta o primeiro T1, sem inventar preços.",
-  "data": "2026-12-11",
+  "hora_publicacao": "18:00",
+  "nota": "Foco no tema de estratégia Portugal vs Brasil de forma realista e sem preços inventados.",
+  "data": "2026-12-12",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }
