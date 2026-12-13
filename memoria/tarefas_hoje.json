@@ -1,12 +1,12 @@
 {
-  "pilar": "custos",
+  "pilar": "casa pequena",
   "formato": "comparação de custos",
-  "ideia": "Comparar as expectativas reais de despesas fixas num T1 em Portugal sem inventar preços nem usar dados de pagamento.",
-  "produto_id": null,
-  "com_afiliado": false,
+  "ideia": "Os erros mais comuns de quem monta o primeiro T1 em Portugal sem planear bem.",
+  "produto_id": "1005008489710437",
+  "com_afiliado": true,
   "hora_publicacao": "18:00",
-  "nota": "Foco no tema de estratégia Portugal vs Brasil de forma realista e sem preços inventados.",
-  "data": "2026-12-12",
+  "nota": "Foco em erros comuns no primeiro T1, seguindo o tema estratégico.",
+  "data": "2026-12-13",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }
