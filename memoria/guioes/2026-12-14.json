@@ -1,0 +1,158 @@
+{
+  "data": "2026-12-14",
+  "estado": "aprovado",
+  "pilar": "dicas",
+  "formato": "mini história do Mikey",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "titulo": "Erros comuns ao montar o primeiro T1 em Portugal",
+  "gancho": "O Mikey explica os três erros mais comuns de quem monta o primeiro T1 em Portugal sem planeamento.",
+  "linhas": [
+    "Montar o primeiro T1 em Portugal exige cuidado com o espaço. A gente chega querendo trazer tudo e acaba bloqueando a circulação. Menos é sempre mais quando o ambiente é compacto.",
+    "Outro detalhe é esquecer o isolamento térmico das paredes. Encostar móveis pesados direto na alvenaria úmida só cria mofo. Deixe um pequeno vão livre para o ar circular bem.",
+    "Muita gente também esquece de conferir o tamanho antes de encomendar grandes volumes. Para evitar dor de cabeça com entregas, passe na loja de essenciais em Portugal e veja tudo de perto.",
+    "Organizar o lar doce lar exige paciência e escolhas certas desde o início. Salve este vídeo para consultar depois e comente qual foi o seu maior desafio na mudança."
+  ],
+  "legenda": "Quem mora em Portugal sabe que cada detalhe faz diferença na rotina do T1. Conta nos comentários qual foi o seu maior desafio na mudança!\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#vidadet1",
+    "#moraremportugal",
+    "#brasileirosemportugal",
+    "#mudanca",
+    "#dicadeimigracao"
+  ],
+  "storyboard": {
+    "duracao_segundos": 55,
+    "formato": "9:16",
+    "estilo": "flat 2D",
+    "personagem": "Mikey",
+    "batidas": [
+      {
+        "inicio_segundos": 0,
+        "fim_segundos": 13,
+        "visual": "Gancho visual comparativo, respeitoso e sem estereótipos.",
+        "fala": [
+          "Montar o primeiro T1 em Portugal exige cuidado com o espaço. A gente chega querendo trazer tudo e acaba bloqueando a circulação. Menos é sempre mais quando o ambiente é compacto."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 13,
+        "fim_segundos": 26,
+        "visual": "Mostra uma dica prática para viver num T1.",
+        "fala": [
+          "Outro detalhe é esquecer o isolamento térmico das paredes. Encostar móveis pesados direto na alvenaria úmida só cria mofo. Deixe um pequeno vão livre para o ar circular bem."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 26,
+        "fim_segundos": 39,
+        "visual": "Ponte transparente para a loja de essenciais em Portugal.",
+        "fala": [
+          "Muita gente também esquece de conferir o tamanho antes de encomendar grandes volumes. Para evitar dor de cabeça com entregas, passe na loja de essenciais em Portugal e veja tudo de perto."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 39,
+        "fim_segundos": 50,
+        "visual": "Fecho falado que prepara o ecrã preto final.",
+        "fala": [
+          "Organizar o lar doce lar exige paciência e escolhas certas desde o início. Salve este vídeo para consultar depois e comente qual foi o seu maior desafio na mudança."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      }
+    ],
+    "aviso_afiliado": false,
+    "titulo": "Erros comuns ao montar o primeiro T1 em Portugal"
+  },
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "gemini/gemini-3.5-flash-lite",
+    "conformidade": "gemini/gemini-3.5-flash-lite"
+  },
+  "alteracoes_humanizador": [
+    "H",
+    "u",
+    "m"
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": false,
+      "motivos": [
+        "expressão não adaptada a português de Portugal"
+      ]
+    },
+    {
+      "ronda": 2,
+      "aprovado": true,
+      "motivos": []
+    }
+  ],
+  "idioma": "pt-BR",
+  "creditos_visuais": [
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Building covered in plants ",
+      "url": "https://coverr.co/videos/lN9PxFM0Bj"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Duct-tape Moving Van.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ADuct-tape_Moving_Van.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "View of a kitchen",
+      "url": "https://coverr.co/videos/4E2vdW7BEf"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Stuffing a turkey",
+      "url": "https://coverr.co/videos/aGfJlf9vL2"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:ONE FAMILY OF FOUR MOVED INTO THE ATTIC OF THEIR HOME TO SEE IF THEY COULD LIVE WITHOUT \"ESSENTIALS\" AND DO THEIR... - NARA - 555444.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3AONE_FAMILY_OF_FOUR_MOVED_INTO_THE_ATTIC_OF_THEIR_HOME_TO_SEE_IF_THEY_COULD_LIVE_WITHOUT_%22ESSENTIALS%22_AND_DO_THEIR..._-_NARA_-_555444.jpg"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Small urine storage tank (5966436771).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASmall_urine_storage_tank_%285966436771%29.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "A young man uses his smartphone standing on the street",
+      "url": "https://coverr.co/videos/pWpxw4G5a5"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Happy father preparing a baby room",
+      "url": "https://coverr.co/videos/UperpIsTzG"
+    }
+  ],
+  "url_video": "https://radassamanuel300-maker.github.io/vida-de-t1-/videos/2026-12-14.mp4"
+}
