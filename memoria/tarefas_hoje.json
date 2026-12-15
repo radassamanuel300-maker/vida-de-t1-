@@ -1,12 +1,12 @@
 {
   "pilar": "dicas",
-  "formato": "mini história do Mikey",
-  "ideia": "O Mikey explica os três erros mais comuns de quem monta o primeiro T1 em Portugal sem planear.",
+  "formato": "lista de 3 dicas",
+  "ideia": "Três erros comuns de quem monta o primeiro T1 em Portugal e acha que cabe tudo.",
   "produto_id": null,
   "com_afiliado": false,
   "hora_publicacao": "18:00",
-  "nota": "Foco nos erros do primeiro T1, variando o formato em relação aos dias anteriores.",
-  "data": "2026-12-14",
+  "nota": "Abordagem focada nos erros de quem monta o primeiro T1, respeitando o tema estratégico.",
+  "data": "2026-12-15",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }

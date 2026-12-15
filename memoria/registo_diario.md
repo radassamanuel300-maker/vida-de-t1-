@@ -8,3 +8,4 @@
 | 2026-12-12 | gemini/gemini-3.5-flash-lite | custos | comparação de custos | - | nao |
 | 2026-12-13 | gemini/gemini-3.5-flash-lite | casa pequena | comparação de custos | 1005008489710437 | sim |
 | 2026-12-14 | gemini/gemini-3.5-flash-lite | dicas | mini história do Mikey | - | nao |
+| 2026-12-15 | gemini/gemini-3.5-flash-lite | dicas | lista de 3 dicas | - | nao |
