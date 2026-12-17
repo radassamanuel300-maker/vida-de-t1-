@@ -1,0 +1,152 @@
+{
+  "data": "2026-12-17",
+  "estado": "aprovado",
+  "pilar": "custos",
+  "formato": "comparação de custos",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "titulo": "Custos invisíveis no primeiro T1 em Portugal",
+  "gancho": "Muita gente chega em Portugal achando que o aluguel do T1 é o único peso real do mês. A verdade é que a rotina aqui esconde gastos miúdos que ninguém avisa antes da mudança.",
+  "linhas": [
+    "Montar a cozinha exige atenção redobrada com os pequenos eletrodomésticos e os hábitos de consumo diários. Quem tenta manter o padrão exato que tinha no Brasil acaba se surpreendendo com a conta de luz.",
+    "Ajustar a forma de cozinhar e escolher bem cada categoria de despesa faz toda a diferença no orçamento. Pequenas trocas nos hábitos diários garantem mais tranquilidade para fechar o mês sem sustos.",
+    "Para quem quer organizar cada cantinho do T1 com praticidade, vale a pena conferir as opções da nossa loja parceira. Temos uma seleção completa de essenciais para facilitar a sua rotina em Portugal.",
+    "Comente aqui embaixo qual foi o seu maior susto nas contas ao chegar em Portugal. Salve este vídeo para não esquecer dessas dicas na sua próxima mudança."
+  ],
+  "legenda": "Controlar os custos no primeiro T1 em Portugal exige adaptar velhos hábitos à nova rotina. Conta pra gente nos comentários como tem sido essa experiência por aí.\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#vidarual",
+    "#moraremportugal",
+    "#brasileirosemportugal",
+    "#vidadet1"
+  ],
+  "storyboard": {
+    "duracao_segundos": 55,
+    "formato": "9:16",
+    "estilo": "flat 2D",
+    "personagem": "Mikey",
+    "batidas": [
+      {
+        "inicio_segundos": 0,
+        "fim_segundos": 13,
+        "visual": "Gancho visual comparativo, respeitoso e sem estereótipos.",
+        "fala": [
+          "Montar a cozinha exige atenção redobrada com os pequenos eletrodomésticos e os hábitos de consumo diários. Quem tenta manter o padrão exato que tinha no Brasil acaba se surpreendendo com a conta de luz."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 13,
+        "fim_segundos": 26,
+        "visual": "Mostra uma dica prática para viver num T1.",
+        "fala": [
+          "Ajustar a forma de cozinhar e escolher bem cada categoria de despesa faz toda a diferença no orçamento. Pequenas trocas nos hábitos diários garantem mais tranquilidade para fechar o mês sem sustos."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 26,
+        "fim_segundos": 39,
+        "visual": "Ponte transparente para a loja de essenciais em Portugal.",
+        "fala": [
+          "Para quem quer organizar cada cantinho do T1 com praticidade, vale a pena conferir as opções da nossa loja parceira. Temos uma seleção completa de essenciais para facilitar a sua rotina em Portugal."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 39,
+        "fim_segundos": 50,
+        "visual": "Fecho falado que prepara o ecrã preto final.",
+        "fala": [
+          "Comente aqui embaixo qual foi o seu maior susto nas contas ao chegar em Portugal. Salve este vídeo para não esquecer dessas dicas na sua próxima mudança."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      }
+    ],
+    "aviso_afiliado": false,
+    "titulo": "Custos invisíveis no primeiro T1 em Portugal"
+  },
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "gemini/gemini-3.5-flash-lite",
+    "conformidade": "gemini/gemini-3.5-flash-lite"
+  },
+  "alteracoes_humanizador": [
+    "H",
+    "u",
+    "m"
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: Roteirista: Campo linhas tem de ser uma lista com quatro blocos. (apos 2 auto-ajustes)."
+      ]
+    },
+    {
+      "ronda": 2,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidas 174 palavras; permitido 115 a 145 (folga para 95 a 165) (apos 2 auto-ajustes)."
+      ]
+    },
+    {
+      "ronda": 3,
+      "aprovado": true,
+      "motivos": []
+    }
+  ],
+  "idioma": "pt-BR",
+  "creditos_visuais": [
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Building covered in plants ",
+      "url": "https://coverr.co/videos/lN9PxFM0Bj"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "View of a kitchen",
+      "url": "https://coverr.co/videos/4E2vdW7BEf"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Stuffing a turkey",
+      "url": "https://coverr.co/videos/aGfJlf9vL2"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Small urine storage tank (5966436771).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASmall_urine_storage_tank_%285966436771%29.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "A young man uses his smartphone standing on the street",
+      "url": "https://coverr.co/videos/pWpxw4G5a5"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Happy father preparing a baby room",
+      "url": "https://coverr.co/videos/UperpIsTzG"
+    }
+  ],
+  "url_video": "https://radassamanuel300-maker.github.io/vida-de-t1-/videos/2026-12-17.mp4"
+}

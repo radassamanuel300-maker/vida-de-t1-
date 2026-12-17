@@ -10,3 +10,4 @@
 | 2026-12-14 | gemini/gemini-3.5-flash-lite | dicas | mini história do Mikey | - | nao |
 | 2026-12-15 | gemini/gemini-3.5-flash-lite | dicas | lista de 3 dicas | - | nao |
 | 2026-12-16 | gemini/gemini-3.5-flash-lite | dicas | pergunta e resposta | - | nao |
+| 2026-12-17 | gemini/gemini-3.5-flash-lite | custos | comparação de custos | - | nao |

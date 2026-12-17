@@ -1,12 +1,12 @@
 {
-  "pilar": "dicas",
-  "formato": "pergunta e resposta",
-  "ideia": "O maior erro ao montar o primeiro T1 em Portugal é encher a sala de mobília antes de medir cada centímetro.",
+  "pilar": "custos",
+  "formato": "comparação de custos",
+  "ideia": "Erros de quem monta o primeiro T1: achar que os pequenos eletrodomésticos não pesam no final do mês em Portugal.",
   "produto_id": null,
   "com_afiliado": false,
   "hora_publicacao": "18:00",
-  "nota": "Aborda os erros de quem monta o primeiro T1 sem inventar preços nem dados.",
-  "data": "2026-12-16",
+  "nota": "Tema focado em erros do primeiro T1, sem inventar preços ou descontos.",
+  "data": "2026-12-17",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }
