@@ -1,0 +1,64 @@
+{
+  "data": "2026-12-18",
+  "estado": "rejeitado",
+  "pilar": "casa pequena",
+  "formato": "antes e depois",
+  "produto_id": "1005008489710437",
+  "com_afiliado": true,
+  "hora_publicacao": "18:00",
+  "titulo": "Erros que apertam ainda mais o seu T1 em Portugal",
+  "gancho": "Montar o seu primeiro T1 em Portugal parece simples até você bloquear a passagem entre os móveis. Muita gente exagera no volume de caixas e esquece que cada centímetro faz falta no dia a dia. A circul",
+  "linhas": [
+    "Muita gente exagera no volume de caixas e esquece que cada cantinho faz falta no dia a dia. A circulação livre muda completamente a sensação de amplitude na sua nova casa.",
+    "O grande segredo nos apartamentos compactos é usar a verticalidade das paredes para organizar tudo. Substituir itens volumosos por alternativas automatizadas e compactas resolve a falta de espaço. Afinal, otimizar cada detalhe deixa o ambiente muito mais funcional e agradável.",
+    "Para quem precisa otimizar a rotina sem ocupar área útil, vale conhecer a Caixa de lixo inteligente totalmente automática, grande capacidade, semi-fechado, controle remoto do aplicativo. O link para conferir os detalhes está na nossa bio e nos stories.",
+    "Pense bem antes de comprar exageros para o seu espaço compacto em terras portuguesas. Conta aqui nos comentários qual cômodo do seu apartamento te dá mais dor de cabeça."
+  ],
+  "legenda": "Evite esses deslizes comuns ao mobiliar seu T1 em Portugal e ganhe muito mais conforto e praticidade no dia a dia. Link na bio.\n\nLink de afiliado: podemos receber uma comissão, sem custo extra para ti.\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#vidadet1",
+    "#moraremportugal",
+    "#brasileirosemportugal",
+    "#casapequena"
+  ],
+  "storyboard": null,
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "gemini/gemini-3.5-flash-lite",
+    "conformidade": ""
+  },
+  "alteracoes_humanizador": [
+    "H",
+    "u",
+    "m"
+  ],
+  "avisos_adicionados": [
+    "link na bio",
+    "aviso de afiliado",
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidos 3 blocos; sao necessarios quatro; foram devolvidas 83 palavras; permitido 115 a 145 (folga para 95 a 165); bloco 2 tem 1 frases; permitido 2 a 4 (apos 2 auto-ajustes)."
+      ]
+    },
+    {
+      "ronda": 2,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidas 104 palavras; permitido 115 a 145 (folga para 95 a 165); bloco 3 tem 1 frases; permitido 2 a 4; bloco 4 tem 1 frases; permitido 2 a 4 (apos 2 auto-ajustes)."
+      ]
+    },
+    {
+      "ronda": 3,
+      "aprovado": false,
+      "motivos": [
+        "expressão não adaptada a português de Portugal"
+      ]
+    }
+  ],
+  "idioma": "pt-BR"
+}

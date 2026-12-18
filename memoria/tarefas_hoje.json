@@ -1,12 +1,12 @@
 {
-  "pilar": "custos",
-  "formato": "comparação de custos",
-  "ideia": "Erros de quem monta o primeiro T1: achar que os pequenos eletrodomésticos não pesam no final do mês em Portugal.",
-  "produto_id": null,
-  "com_afiliado": false,
+  "pilar": "casa pequena",
+  "formato": "antes e depois",
+  "ideia": "Os erros mais comuns de quem monta o primeiro T1 e como o Mikey resolveu o espaço mal aproveitado.",
+  "produto_id": "1005008489710437",
+  "com_afiliado": true,
   "hora_publicacao": "18:00",
-  "nota": "Tema focado em erros do primeiro T1, sem inventar preços ou descontos.",
-  "data": "2026-12-17",
+  "nota": "Tema focado nos erros de quem monta o primeiro T1 sem repetir pilares recentes.",
+  "data": "2026-12-18",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }
