@@ -1,12 +1,12 @@
 {
-  "pilar": "casa pequena",
-  "formato": "antes e depois",
-  "ideia": "Os erros mais comuns de quem monta o primeiro T1 e como o Mikey resolveu o espaço mal aproveitado.",
-  "produto_id": "1005008489710437",
-  "com_afiliado": true,
-  "hora_publicacao": "18:00",
-  "nota": "Tema focado nos erros de quem monta o primeiro T1 sem repetir pilares recentes.",
-  "data": "2026-12-18",
+  "pilar": "dicas",
+  "formato": "lista de 3 dicas",
+  "ideia": "Três erros clássicos de quem monta o primeiro T1 em Portugal sem planear o espaço.",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "10:30",
+  "nota": "Foco no tema de erros do primeiro T1, variando o pilar em relação aos últimos dias.",
+  "data": "2026-12-19",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }

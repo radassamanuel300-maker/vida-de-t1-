@@ -1,0 +1,151 @@
+{
+  "data": "2026-12-19",
+  "estado": "aprovado",
+  "pilar": "dicas",
+  "formato": "lista de 3 dicas",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "10:30",
+  "titulo": "Erros ao montar o primeiro T1 em Portugal",
+  "gancho": "Muita gente erra feio na hora de mobiliar o primeiro T1 aqui em Portugal.",
+  "linhas": [
+    "Mobiliar o primeiro T1 aqui em Portugal exige cuidado redobrado com o tamanho dos móveis. Comprar peças grandes demais sufoca o espaço e estraga a circulação da casa. Cada centímetro faz diferença quando a sala e a cozinha dividem o mesmo ambiente.",
+    "Outro deslize perigoso é ignorar a umidade das paredes portuguesas no inverno. Encostar armários pesados direto no canto externo gera mofo e estraga tudo em pouco tempo. Deixar um bom espaço de respiro resolve esse problema simples.",
+    "Para quem busca praticidade sem complicação na rotina, organizar cada cantinho é essencial. Soluções inteligentes de armazenamento ajudam a manter a casa em ordem e otimizam cada espaço disponível. Pequenas escolhas garantem mais conforto no dia a dia.",
+    "Passar por essa fase exige paciência para acertar em cada detalhe da casa nova. Conta aqui nos comentários qual foi o seu maior desafio ao organizar seu cantinho."
+  ],
+  "legenda": "Montar a casa nova em Portugal exige paciência e escolhas inteligentes para o espaço do seu T1. Salve este vídeo para não esquecer essas dicas!\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#vidatetemportugal",
+    "#moraremportugal",
+    "#brasileirosemportugal",
+    "#dicasportugal",
+    "#vidadet1"
+  ],
+  "storyboard": {
+    "duracao_segundos": 55,
+    "formato": "9:16",
+    "estilo": "flat 2D",
+    "personagem": "Mikey",
+    "batidas": [
+      {
+        "inicio_segundos": 0,
+        "fim_segundos": 13,
+        "visual": "Gancho visual comparativo, respeitoso e sem estereótipos.",
+        "fala": [
+          "Mobiliar o primeiro T1 aqui em Portugal exige cuidado redobrado com o tamanho dos móveis. Comprar peças grandes demais sufoca o espaço e estraga a circulação da casa. Cada centímetro faz diferença quando a sala e a cozinha dividem o mesmo ambiente."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 13,
+        "fim_segundos": 26,
+        "visual": "Mostra uma dica prática para viver num T1.",
+        "fala": [
+          "Outro deslize perigoso é ignorar a umidade das paredes portuguesas no inverno. Encostar armários pesados direto no canto externo gera mofo e estraga tudo em pouco tempo. Deixar um bom espaço de respiro resolve esse problema simples."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 26,
+        "fim_segundos": 39,
+        "visual": "Ponte transparente para a loja de essenciais em Portugal.",
+        "fala": [
+          "Para quem busca praticidade sem complicação na rotina, organizar cada cantinho é essencial. Soluções inteligentes de armazenamento ajudam a manter a casa em ordem e otimizam cada espaço disponível. Pequenas escolhas garantem mais conforto no dia a dia."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 39,
+        "fim_segundos": 50,
+        "visual": "Fecho falado que prepara o ecrã preto final.",
+        "fala": [
+          "Passar por essa fase exige paciência para acertar em cada detalhe da casa nova. Conta aqui nos comentários qual foi o seu maior desafio ao organizar seu cantinho."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      }
+    ],
+    "aviso_afiliado": false,
+    "titulo": "Erros ao montar o primeiro T1 em Portugal"
+  },
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "gemini/gemini-3.5-flash-lite",
+    "conformidade": "gemini/gemini-3.5-flash-lite"
+  },
+  "alteracoes_humanizador": [
+    "H",
+    "u",
+    "m"
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": true,
+      "motivos": []
+    }
+  ],
+  "idioma": "pt-BR",
+  "creditos_visuais": [
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Building covered in plants ",
+      "url": "https://coverr.co/videos/lN9PxFM0Bj"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "View of a kitchen",
+      "url": "https://coverr.co/videos/4E2vdW7BEf"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Stuffing a turkey",
+      "url": "https://coverr.co/videos/aGfJlf9vL2"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:ONE FAMILY OF FOUR MOVED INTO THE ATTIC OF THEIR HOME TO SEE IF THEY COULD LIVE WITHOUT \"ESSENTIALS\" AND DO THEIR... - NARA - 555444.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3AONE_FAMILY_OF_FOUR_MOVED_INTO_THE_ATTIC_OF_THEIR_HOME_TO_SEE_IF_THEY_COULD_LIVE_WITHOUT_%22ESSENTIALS%22_AND_DO_THEIR..._-_NARA_-_555444.jpg"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Small urine storage tank (5966436771).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASmall_urine_storage_tank_%285966436771%29.jpg"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:The Ladies' home journal (1948) (14764605904).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3AThe_Ladies%27_home_journal_%281948%29_%2814764605904%29.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "A young man uses his smartphone standing on the street",
+      "url": "https://coverr.co/videos/pWpxw4G5a5"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Happy father preparing a baby room",
+      "url": "https://coverr.co/videos/UperpIsTzG"
+    }
+  ],
+  "url_video": "https://radassamanuel300-maker.github.io/vida-de-t1-/videos/2026-12-19.mp4"
+}
