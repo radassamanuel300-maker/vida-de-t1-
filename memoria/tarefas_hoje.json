@@ -1,12 +1,12 @@
 {
   "pilar": "dicas",
-  "formato": "lista de 3 dicas",
-  "ideia": "Três erros clássicos de quem monta o primeiro T1 em Portugal sem planear o espaço.",
+  "formato": "pergunta e resposta",
+  "ideia": "Os erros mais comuns de quem monta o primeiro T1 em Portugal sem planear o espaço.",
   "produto_id": null,
   "com_afiliado": false,
-  "hora_publicacao": "10:30",
-  "nota": "Foco no tema de erros do primeiro T1, variando o pilar em relação aos últimos dias.",
-  "data": "2026-12-19",
+  "hora_publicacao": "18:00",
+  "nota": "Aborda o tema de erros no primeiro T1 com tom prático e sem inventar preços.",
+  "data": "2026-12-20",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }

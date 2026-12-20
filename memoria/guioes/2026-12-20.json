@@ -1,0 +1,151 @@
+{
+  "data": "2026-12-20",
+  "estado": "aprovado",
+  "pilar": "dicas",
+  "formato": "pergunta e resposta",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "titulo": "Erros comuns ao montar o seu primeiro T1 em Portugal",
+  "gancho": "Muitos brasileiros cometem deslizes sérios ao organizar o espaço do primeiro T1 em Portugal. Ignorar a circulação e entulhar cômodos compactos estraga a rotina logo na chegada. Quer evitar dor de cabe",
+  "linhas": [
+    "Muitos brasileiros cometem deslizes sérios ao organizar o espaço do primeiro T1 em Portugal. Ignorar a circulação e entulhar cômodos compactos estraga a rotina logo na chegada. Quer evitar dor de cabeça na sua casa nova?",
+    "O maior erro é comprar móveis grandes antes de verificar cada parede com calma. Em Portugal, os cômodos costumam ser compactos e exigem planejamento inteligente. Prefira peças multifuncionais que otimizam cada centímetro livre.",
+    "Para quem está organizando os cômodos e busca praticidade no dia a dia, vale a pena conhecer soluções inteligentes. Nossa seleção reúne utilidades pensadas exatamente para otimizar apartamentos compactos.",
+    "Ajustar a casa nova leva tempo, mas pequenas escolhas mudam tudo. Deixe seu comentário contando qual é o seu maior desafio na mudança."
+  ],
+  "legenda": "Montar um T1 em Portugal exige escolhas inteligentes para aproveitar cada espaço. Conta nos comentários o que está mais difícil por aí! #vidadet1 #moraremportugal #brasileirosemportugal #casanova\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#vidadet1",
+    "#moraremportugal",
+    "#brasileirosemportugal",
+    "#casanova"
+  ],
+  "storyboard": {
+    "duracao_segundos": 55,
+    "formato": "9:16",
+    "estilo": "flat 2D",
+    "personagem": "Mikey",
+    "batidas": [
+      {
+        "inicio_segundos": 0,
+        "fim_segundos": 13,
+        "visual": "Gancho visual comparativo, respeitoso e sem estereótipos.",
+        "fala": [
+          "Muitos brasileiros cometem deslizes sérios ao organizar o espaço do primeiro T1 em Portugal. Ignorar a circulação e entulhar cômodos compactos estraga a rotina logo na chegada. Quer evitar dor de cabeça na sua casa nova?"
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 13,
+        "fim_segundos": 26,
+        "visual": "Mostra uma dica prática para viver num T1.",
+        "fala": [
+          "O maior erro é comprar móveis grandes antes de verificar cada parede com calma. Em Portugal, os cômodos costumam ser compactos e exigem planejamento inteligente. Prefira peças multifuncionais que otimizam cada centímetro livre."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 26,
+        "fim_segundos": 39,
+        "visual": "Ponte transparente para a loja de essenciais em Portugal.",
+        "fala": [
+          "Para quem está organizando os cômodos e busca praticidade no dia a dia, vale a pena conhecer soluções inteligentes. Nossa seleção reúne utilidades pensadas exatamente para otimizar apartamentos compactos."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 39,
+        "fim_segundos": 50,
+        "visual": "Fecho falado que prepara o ecrã preto final.",
+        "fala": [
+          "Ajustar a casa nova leva tempo, mas pequenas escolhas mudam tudo. Deixe seu comentário contando qual é o seu maior desafio na mudança."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      }
+    ],
+    "aviso_afiliado": false,
+    "titulo": "Erros comuns ao montar o seu primeiro T1 em Portugal"
+  },
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "gemini/gemini-3.5-flash-lite",
+    "conformidade": "gemini/gemini-3.5-flash-lite"
+  },
+  "alteracoes_humanizador": [
+    "H",
+    "u",
+    "m"
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidas 172 palavras; permitido 115 a 145 (folga para 95 a 165) (apos 2 auto-ajustes)."
+      ]
+    },
+    {
+      "ronda": 2,
+      "aprovado": true,
+      "motivos": []
+    }
+  ],
+  "idioma": "pt-BR",
+  "creditos_visuais": [
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Building covered in plants ",
+      "url": "https://coverr.co/videos/lN9PxFM0Bj"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "View of a kitchen",
+      "url": "https://coverr.co/videos/4E2vdW7BEf"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Stuffing a turkey",
+      "url": "https://coverr.co/videos/aGfJlf9vL2"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:ONE FAMILY OF FOUR MOVED INTO THE ATTIC OF THEIR HOME TO SEE IF THEY COULD LIVE WITHOUT \"ESSENTIALS\" AND DO THEIR... - NARA - 555444.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3AONE_FAMILY_OF_FOUR_MOVED_INTO_THE_ATTIC_OF_THEIR_HOME_TO_SEE_IF_THEY_COULD_LIVE_WITHOUT_%22ESSENTIALS%22_AND_DO_THEIR..._-_NARA_-_555444.jpg"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Small urine storage tank (5966436771).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASmall_urine_storage_tank_%285966436771%29.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "A young man uses his smartphone standing on the street",
+      "url": "https://coverr.co/videos/pWpxw4G5a5"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Happy father preparing a baby room",
+      "url": "https://coverr.co/videos/UperpIsTzG"
+    }
+  ],
+  "url_video": "https://radassamanuel300-maker.github.io/vida-de-t1-/videos/2026-12-20.mp4"
+}
