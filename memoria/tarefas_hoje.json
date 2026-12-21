@@ -1,12 +1,12 @@
 {
-  "pilar": "dicas",
-  "formato": "pergunta e resposta",
-  "ideia": "Os erros mais comuns de quem monta o primeiro T1 em Portugal sem planear o espaço.",
+  "pilar": "custos",
+  "formato": "comparação de custos",
+  "ideia": "Apanha os erros de quem monta o primeiro T1 focando na gestão realista das despesas mensais sem inventar valores.",
   "produto_id": null,
   "com_afiliado": false,
   "hora_publicacao": "18:00",
-  "nota": "Aborda o tema de erros no primeiro T1 com tom prático e sem inventar preços.",
-  "data": "2026-12-20",
+  "nota": "Abordagem focada em erros do primeiro T1 e custos reais sem dados inventados.",
+  "data": "2026-12-21",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }

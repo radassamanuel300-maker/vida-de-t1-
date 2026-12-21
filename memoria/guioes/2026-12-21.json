@@ -1,0 +1,158 @@
+{
+  "data": "2026-12-21",
+  "estado": "aprovado",
+  "pilar": "custos",
+  "formato": "comparação de custos",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "titulo": "Organizando os custos do primeiro T1 em Portugal",
+  "gancho": "Muita gente toma susto com as despesas mensais ao alugar o primeiro T1 em Portugal.",
+  "linhas": [
+    "Muita gente toma um susto grande com as despesas mensais ao alugar o primeiro T1 em Portugal. O erro clássico é esquecer que os custos mudam totalmente entre o Brasil e aqui. Ajustar a rotina exige paciência.",
+    "Na prática, a conta fixa de luz e gás pesa bastante no orçamento de quem mora sozinho. Mudar pequenos hábitos de consumo dentro de casa faz toda a diferença para aliviar o valor no fim do mês.",
+    "Para quem está organizando cada detalhe do novo lar, vale a pena conferir nossas seleções de itens essenciais. Temos várias opções práticas e simples para deixar o seu espaço muito mais funcional.",
+    "Gerenciar bem as categorias de gastos evita aquela dor de cabeça na hora de fechar as contas. Comenta aqui embaixo qual despesa te surpreendeu mais desde que chegou."
+  ],
+  "legenda": "Controlar os custos no primeiro T1 exige adaptação de hábitos e foco nas despesas essenciais do dia a dia em Portugal.\n\nConteúdo criado com ajuda de IA.",
+  "hashtags": [
+    "#vidadet1",
+    "#moraremportugal",
+    "#brasileirosemportugal",
+    "#custosportugal"
+  ],
+  "storyboard": {
+    "duracao_segundos": 55,
+    "formato": "9:16",
+    "estilo": "flat 2D",
+    "personagem": "Mikey",
+    "batidas": [
+      {
+        "inicio_segundos": 0,
+        "fim_segundos": 13,
+        "visual": "Gancho visual comparativo, respeitoso e sem estereótipos.",
+        "fala": [
+          "Muita gente toma um susto grande com as despesas mensais ao alugar o primeiro T1 em Portugal. O erro clássico é esquecer que os custos mudam totalmente entre o Brasil e aqui. Ajustar a rotina exige paciência."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 13,
+        "fim_segundos": 26,
+        "visual": "Mostra uma dica prática para viver num T1.",
+        "fala": [
+          "Na prática, a conta fixa de luz e gás pesa bastante no orçamento de quem mora sozinho. Mudar pequenos hábitos de consumo dentro de casa faz toda a diferença para aliviar o valor no fim do mês."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 26,
+        "fim_segundos": 39,
+        "visual": "Ponte transparente para a loja de essenciais em Portugal.",
+        "fala": [
+          "Para quem está organizando cada detalhe do novo lar, vale a pena conferir nossas seleções de itens essenciais. Temos várias opções práticas e simples para deixar o seu espaço muito mais funcional."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      },
+      {
+        "inicio_segundos": 39,
+        "fim_segundos": 50,
+        "visual": "Fecho falado que prepara o ecrã preto final.",
+        "fala": [
+          "Gerenciar bem as categorias de gastos evita aquela dor de cabeça na hora de fechar as contas. Comenta aqui embaixo qual despesa te surpreendeu mais desde que chegou."
+        ],
+        "formato": "9:16",
+        "estilo": "flat 2D",
+        "personagem": "Mikey"
+      }
+    ],
+    "aviso_afiliado": false,
+    "titulo": "Organizando os custos do primeiro T1 em Portugal"
+  },
+  "modelos": {
+    "roteirista": "gemini/gemini-3.5-flash-lite",
+    "humanizador": "gemini/gemini-3.5-flash-lite",
+    "conformidade": "gemini/gemini-3.5-flash-lite"
+  },
+  "alteracoes_humanizador": [
+    "H",
+    "u",
+    "m"
+  ],
+  "avisos_adicionados": [
+    "aviso de IA"
+  ],
+  "rondas": [
+    {
+      "ronda": 1,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Humanizador: ValueError: Humanizador falhou (Humanizador: foram devolvidas 86 palavras; permitido 115 a 145 (folga para 95 a 165) (apos 2 auto-ajustes).); reserva do Roteirista reprovada: falta o aviso de conteúdo criado com IA"
+      ]
+    },
+    {
+      "ronda": 2,
+      "aprovado": false,
+      "motivos": [
+        "falha tecnica em Roteirista: ValueError: Roteirista: foram devolvidas 148 palavras; permitido 115 a 145 (folga para 95 a 165); bloco 4 tem 1 frases; permitido 2 a 4 (apos 2 auto-ajustes)."
+      ]
+    },
+    {
+      "ronda": 3,
+      "aprovado": true,
+      "motivos": []
+    }
+  ],
+  "idioma": "pt-BR",
+  "creditos_visuais": [
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Building covered in plants ",
+      "url": "https://coverr.co/videos/lN9PxFM0Bj"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "View of a kitchen",
+      "url": "https://coverr.co/videos/4E2vdW7BEf"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Stuffing a turkey",
+      "url": "https://coverr.co/videos/aGfJlf9vL2"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:ONE FAMILY OF FOUR MOVED INTO THE ATTIC OF THEIR HOME TO SEE IF THEY COULD LIVE WITHOUT \"ESSENTIALS\" AND DO THEIR... - NARA - 555444.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3AONE_FAMILY_OF_FOUR_MOVED_INTO_THE_ATTIC_OF_THEIR_HOME_TO_SEE_IF_THEY_COULD_LIVE_WITHOUT_%22ESSENTIALS%22_AND_DO_THEIR..._-_NARA_-_555444.jpg"
+    },
+    {
+      "provider": "Wikimedia Commons",
+      "author": "Wikimedia Commons",
+      "title": "File:Small urine storage tank (5966436771).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASmall_urine_storage_tank_%285966436771%29.jpg"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "A young man uses his smartphone standing on the street",
+      "url": "https://coverr.co/videos/pWpxw4G5a5"
+    },
+    {
+      "provider": "Coverr",
+      "author": "",
+      "title": "Happy father preparing a baby room",
+      "url": "https://coverr.co/videos/UperpIsTzG"
+    }
+  ],
+  "url_video": "https://radassamanuel300-maker.github.io/vida-de-t1-/videos/2026-12-21.mp4"
+}
