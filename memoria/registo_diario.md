@@ -15,3 +15,4 @@
 | 2026-12-19 | gemini/gemini-3.5-flash-lite | dicas | lista de 3 dicas | - | nao |
 | 2026-12-20 | gemini/gemini-3.5-flash-lite | dicas | pergunta e resposta | - | nao |
 | 2026-12-21 | gemini/gemini-3.5-flash-lite | custos | comparação de custos | - | nao |
+| 2026-12-22 | gemini/gemini-3.5-flash-lite | casa pequena | comparação de custos | - | nao |

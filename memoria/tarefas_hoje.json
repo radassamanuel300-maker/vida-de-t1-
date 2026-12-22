@@ -1,12 +1,12 @@
 {
-  "pilar": "custos",
+  "pilar": "casa pequena",
   "formato": "comparação de custos",
-  "ideia": "Apanha os erros de quem monta o primeiro T1 focando na gestão realista das despesas mensais sem inventar valores.",
+  "ideia": "Comparação respeitosa das despesas fixas entre Portugal e Brasil num T1, focando nos itens do dia a dia sem inventar valores exatos.",
   "produto_id": null,
   "com_afiliado": false,
-  "hora_publicacao": "18:00",
-  "nota": "Abordagem focada em erros do primeiro T1 e custos reais sem dados inventados.",
-  "data": "2026-12-21",
+  "hora_publicacao": "09:30",
+  "nota": "Abordagem baseada no tema de estratégia Portugal vs Brasil sem inventar preços.",
+  "data": "2026-12-22",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }

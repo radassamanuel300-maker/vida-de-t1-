@@ -51,3 +51,4 @@
 
 - 2026-12-18: guiao rejeitado depois de 3 rondas (expressão não adaptada a português de Portugal).
 - 2026-12-18 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
+- 2026-12-22 | Falha na etapa CEO gerar | gerar | Parou sem repetição automática | A geracao do guiao falhou; o video nao sera renderizado.
