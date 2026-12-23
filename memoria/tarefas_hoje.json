@@ -1,12 +1,12 @@
 {
-  "pilar": "casa pequena",
-  "formato": "comparação de custos",
-  "ideia": "Comparação respeitosa das despesas fixas entre Portugal e Brasil num T1, focando nos itens do dia a dia sem inventar valores exatos.",
+  "pilar": "dicas",
+  "formato": "lista de 3 dicas",
+  "ideia": "Erros comuns ao montar o primeiro T1 em Portugal e como evitá-los.",
   "produto_id": null,
   "com_afiliado": false,
-  "hora_publicacao": "09:30",
-  "nota": "Abordagem baseada no tema de estratégia Portugal vs Brasil sem inventar preços.",
-  "data": "2026-12-22",
+  "hora_publicacao": "09:00",
+  "nota": "Foco nos erros de quem monta o primeiro T1, respeitando o tema estratégico.",
+  "data": "2026-12-23",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }
