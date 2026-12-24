@@ -1,12 +1,12 @@
 {
   "pilar": "dicas",
-  "formato": "lista de 3 dicas",
-  "ideia": "Erros comuns ao montar o primeiro T1 em Portugal e como evitá-los.",
-  "produto_id": null,
-  "com_afiliado": false,
-  "hora_publicacao": "09:00",
-  "nota": "Foco nos erros de quem monta o primeiro T1, respeitando o tema estratégico.",
-  "data": "2026-12-23",
+  "formato": "mini história do Mikey",
+  "ideia": "Os erros mais comuns de quem monta o primeiro T1 em Portugal e acha que cabe tudo.",
+  "produto_id": "1005008489710437",
+  "com_afiliado": true,
+  "hora_publicacao": "10:30",
+  "nota": "Foco no tema de erros do primeiro T1, evitando repetições dos dias anteriores.",
+  "data": "2026-12-24",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }
