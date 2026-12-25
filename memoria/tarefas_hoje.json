@@ -1,12 +1,12 @@
 {
-  "pilar": "dicas",
-  "formato": "mini história do Mikey",
-  "ideia": "Os erros mais comuns de quem monta o primeiro T1 em Portugal e acha que cabe tudo.",
-  "produto_id": "1005008489710437",
-  "com_afiliado": true,
-  "hora_publicacao": "10:30",
-  "nota": "Foco no tema de erros do primeiro T1, evitando repetições dos dias anteriores.",
-  "data": "2026-12-24",
+  "pilar": "custos",
+  "formato": "comparação de custos",
+  "ideia": "Ajudar o Mikey a perceber os erros clássicos de quem monta o primeiro T1 em Portugal sem inventar valores exatos.",
+  "produto_id": null,
+  "com_afiliado": false,
+  "hora_publicacao": "18:00",
+  "nota": "Abordagem focada em erros de quem monta o primeiro T1 sem usar produtos afiliados hoje.",
+  "data": "2026-12-25",
   "modelo": "gemini/gemini-3.5-flash-lite",
   "origem": "modelo"
 }
