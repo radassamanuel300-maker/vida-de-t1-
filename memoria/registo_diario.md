@@ -19,3 +19,4 @@
 | 2026-12-23 | gemini/gemini-3.5-flash-lite | dicas | lista de 3 dicas | - | nao |
 | 2026-12-24 | gemini/gemini-3.5-flash-lite | dicas | mini história do Mikey | 1005008489710437 | sim |
 | 2026-12-25 | gemini/gemini-3.5-flash-lite | custos | comparação de custos | - | nao |
+| 2026-12-26 | gemini/gemini-3.5-flash-lite | dicas | mini história do Mikey | - | nao |
